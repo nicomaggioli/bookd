@@ -331,9 +331,9 @@ return r.data && r.data.length ? { ok: true } : { ok: false, code: 'forbidden' }
 }));
 },
 removeArtist: function (id) {
-return _.guard(sb.from('djs').delete().eq('id', id).select('id').then(function (r) {
+return _.guard(sb.from('djs').delete().eq('id', id).eq('status', 'draft').is('owner_id', null).select('id').then(function (r) {
 if (r.error) return _.bad(r);
-if (!r.data || !r.data.length) return { ok: false, code: 'forbidden' };
+if (!r.data || !r.data.length) return { ok: false, code: 'kept' };
 return B.admin.clearPhotos(id, []).then(function () { return { ok: true }; });
 }));
 },
@@ -691,7 +691,7 @@ function dbMeta(row, a) {
 var t = tidy(a), p = row.private || null;
 IDS[row.slug] = row.id;
 a.dates = datesOf(row);
-a.meta = { origin: 'database', changed: '', siteChanged: false, id: row.id, updated: row.updated_at || '', canRemove: true, canReset: false,
+a.meta = { origin: 'database', changed: '', siteChanged: false, id: row.id, updated: row.updated_at || '', canRemove: row.status === 'draft' && !row.owner_id, canReset: false,
 missing: t.missing, notes: t.notes, lostPhotos: [],
 claimed: !!row.owner_id,
 private: { contact_email: (p && p.contact_email) || '', agent_name: (p && p.agent_name) || '', agent_email: (p && p.agent_email) || '', claim_code: (p && p.claim_code) || '' } };
@@ -1123,9 +1123,9 @@ var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 var PARTS = {
 basics: { title: 'Name and details.', side: 'right', at: '.k6copy', fields: ['name', 'first', 'tag', 'genres', 'home'] },
 photo: { title: 'Your photo.', side: 'left', at: '.k6rec', fields: ['img', 'alt', 'pos'] },
-about: { title: 'About you.', side: 'left', at: '.k6aboutbody', fields: ['bio', 'links'] },
-sets: { title: 'Your sets.', side: 'left', at: '.k6songs', fields: ['sets', 'find'] },
-rider: { title: 'What you need.', side: 'left', at: '[id$="-needs"]', fields: ['rider', 'riderNote', 'riderLink'] },
+about: { title: 'About you.', side: 'right', at: '.k6aboutbody', fields: ['bio', 'links'] },
+sets: { title: 'Your sets.', side: 'right', at: '.k6songs', fields: ['sets', 'find'] },
+rider: { title: 'What you need.', side: 'right', at: '[id$="-needs"]', fields: ['rider', 'riderNote', 'riderLink'] },
 look: { title: 'Your second picture.', side: 'left', at: '', fields: ['look'] }
 };
 var NEEDS = { tag: 'your sound', home: 'a home city', img: 'a photo', bio: 'a few words about you' };

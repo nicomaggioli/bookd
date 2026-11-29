@@ -188,7 +188,7 @@ var PLACES = [
 { key: 'chi', names: ['chicago', 'chi', 'evanston', 'wicker park', 'logan square'] }
 ];
 var L = { slug: 60, name: 120, first: 24, tag: 60, genres: 6, home: 120, alt: 200, bioParas: 8, bioChars: 2000,
-sets: 5, setTitle: 120, url: 500, findLabel: 60, links: 8, linkLabel: 40, rider: 12, riderLine: 160, riderNote: 160 };
+sets: 4, setTitle: 120, url: 500, findLabel: 60, links: 8, linkLabel: 40, rider: 12, riderLine: 160, riderNote: 160 };
 var SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 var NEEDED = ['tag', 'home', 'img', 'bio'];
 function str(v) { return v == null ? '' : String(v); }

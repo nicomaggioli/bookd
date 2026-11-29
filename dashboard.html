@@ -595,6 +595,8 @@ html .k6ed ~ * .pe-dates li{display:grid !important;grid-template-columns:minmax
 html .k6ed ~ * .pe-dates li > .pe-when{grid-column:1;grid-row:1;overflow-wrap:normal;word-break:normal}
 html .k6ed ~ * .pe-dates li > .pe-city{grid-column:1;grid-row:2;overflow-wrap:normal;word-break:normal}
 html .k6ed ~ * .pe-dates li > .btn,html .k6ed ~ * .pe-dates li > button{grid-column:2;grid-row:1 / span 2;margin:0}
+html .pe-focusbox{flex:none !important;align-self:center !important;width:fit-content !important;max-width:100% !important}
+html .pe-focusbox img{width:auto !important;max-width:100% !important;max-height:46vh !important;object-fit:initial !important}
 .foot6{position:relative;isolation:isolate}
 .foot6::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(211,17,16,0) 0,rgba(211,17,16,.008) 10%,rgba(211,17,16,.03) 20%,rgba(211,17,16,.07) 31%,rgba(211,17,16,.115) 42%,rgba(211,17,16,.14) 52%,rgba(211,17,16,.12) 63%,rgba(211,17,16,.075) 75%,rgba(211,17,16,.03) 87%,rgba(211,17,16,0) 100%)}</style>
 <style>@media (max-width:359px){html .ns-acts .btn-main{padding:0 10px;font-size:15px}}</style>
@@ -992,7 +994,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </sc-if>
 
 <sc-if value="{{ed.is.sets}}" hint-placeholder-val="{{ false }}">
-<span class="pe-hint">Up to five sets, from SoundCloud. Hosts press play right on your&nbsp;page.</span>
+<span class="pe-hint">Up to four sets, from SoundCloud. Hosts press play right on your&nbsp;page.</span>
 <sc-for list="{{ed.sets}}" as="t" hint-placeholder-count="2"><div class="pe-row"><label class="field"><span class="field-l">Set {{t.n}}, title</span><input type="text" value="{{t.title}}" onInput="{{t.setA}}" maxlength="120" placeholder="Live at the loft" autocomplete="off" aria-invalid="{{t.inv}}"></label><label class="field"><span class="field-l">SoundCloud link</span><input type="text" inputmode="url" value="{{t.url}}" onInput="{{t.setB}}" placeholder="soundcloud.com/you/your-set" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="{{t.inv}}"></label><button type="button" class="btn btn-sm btn-quiet" onClick="{{t.remove}}" aria-label="{{t.removeAria}}">Remove</button><sc-if value="{{t.bad}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{t.err}}</span></sc-if></div></sc-for>
 <sc-if value="{{ed.err.sets}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.sets}}</span></sc-if>
 <sc-if value="{{ed.canAddSet}}" hint-placeholder-val="{{ false }}"><div class="pe-acts"><button type="button" class="btn btn-quiet" onClick="{{ed.addSet}}">Add a set</button></div></sc-if>
@@ -1780,7 +1782,7 @@ var d = this.cur();
 if (!d) return Object.assign({ hasDj: false, noDj: this.ready && !this.ed, footPad: '22px', ed: this.ed ? this.ed.vals() : K6_NOED }, nav6Vals(this, {}));
 var name = String(d.name || ''), dj = {
 slug: d.slug, name: name, first: String(d.first || name.split(' ')[0] || ''), tag: String(d.tag || ''), home: String(d.home || ''),
-img: String(d.img || ''), alt: String(d.alt || name), pos: d.pos || '50% 50%'
+img: String(d.img || ''), alt: String(d.alt || name), pos: d.pos || '50% 50%', dates: d.dates || []
 };
 var sets = d.sets || [], hasSets = sets.length > 0, links = d.links || [], rider = d.rider || [], bio = d.bio || [];
 var live = s.playing !== null && sets[s.playing] ? sets[s.playing] : null, on = !!live;

@@ -1572,7 +1572,7 @@ var d = this.cur();
 if (!d) return Object.assign({ hasDj: false, noDj: this.ready && !this.ed, footPad: '22px', ed: this.ed ? this.ed.vals() : K6_NOED }, nav6Vals(this, {}));
 var name = String(d.name || ''), dj = {
 slug: d.slug, name: name, first: String(d.first || name.split(' ')[0] || ''), tag: String(d.tag || ''), home: String(d.home || ''),
-img: String(d.img || ''), alt: String(d.alt || name), pos: d.pos || '50% 50%'
+img: String(d.img || ''), alt: String(d.alt || name), pos: d.pos || '50% 50%', dates: d.dates || []
 };
 var sets = d.sets || [], hasSets = sets.length > 0, links = d.links || [], rider = d.rider || [], bio = d.bio || [];
 var live = s.playing !== null && sets[s.playing] ? sets[s.playing] : null, on = !!live;
