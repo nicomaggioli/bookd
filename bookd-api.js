@@ -572,6 +572,38 @@ showDb: showDb, datesOf: datesOf }
 };
 })();
 (function () {
+if (typeof document === 'undefined' || typeof window === 'undefined') return;
+var root = document.documentElement, mine = false;
+function nativeWorks() {
+if (mine) return false;
+var z = parseFloat(getComputedStyle(root).zoom);
+return !(window.innerWidth > 1441 && (!z || z === 1));
+}
+function apply() {
+if (!mine && nativeWorks()) return;
+var w = window.innerWidth, h = window.innerHeight;
+var bz = w > 1440 ? Math.max(1, Math.min(w / 1440, h / 680)) : 1;
+var s = root.style;
+if (bz === 1) {
+if (mine) ['zoom', '--bz', '--vw', '--vh', '--svh', '--dvh', '--lvh', '--q'].forEach(function (p) { s.removeProperty(p); });
+mine = false;
+return;
+}
+mine = true;
+var vw = (w / 100 / bz).toFixed(3) + 'px', vh = (h / 100 / bz).toFixed(3) + 'px';
+s.setProperty('--bz', bz.toFixed(5));
+s.setProperty('--vw', vw);
+s.setProperty('--vh', vh); s.setProperty('--svh', vh); s.setProperty('--dvh', vh); s.setProperty('--lvh', vh);
+if (root.classList.contains('cqz')) s.setProperty('--q', (1 / bz).toFixed(5));
+s.zoom = bz.toFixed(5);
+}
+var wait = 0;
+function soon() { clearTimeout(wait); wait = setTimeout(apply, 60); }
+apply();
+window.addEventListener('resize', soon);
+window.addEventListener('load', apply);
+})();
+(function () {
 if (typeof document === 'undefined' || typeof window === 'undefined' || !window.matchMedia) return;
 if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
 var PICK = 'button,a.btn,.btn,label.btn,.go,.ink,.paper,.ghost,.btn-main,.btn-quiet,.btn-pale,.btn-ink,.btn-red,.btn-ghost';
@@ -943,4 +975,73 @@ return _.bad(r) || { ok: true };
 }));
 }
 };
+})();
+(function () {
+if (typeof document === 'undefined' || typeof window === 'undefined' || !window.NodeFilter) return;
+var BLOCKS = 'p, h1, h2, h3, h4, h5, h6, li, dd, dt, blockquote, figcaption, label, .lede, [class*="lede"], [class*="-sub"], [class*="-hint"], [class*="-note"]';
+var SKIP = 'input, textarea, select, option, script, style, svg, code, pre, [contenteditable], [contenteditable] *, [aria-hidden="true"], .vh, .sr-only';
+var NB = ' ';
+var seen = typeof WeakMap === 'function' ? new WeakMap() : null;
+function textNodes(el) {
+var out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+acceptNode: function (n) {
+var p = n.parentElement;
+if (!p || (p !== el && p.closest(SKIP)) || p.closest('input, textarea, select, script, style, svg, [contenteditable]')) return NodeFilter.FILTER_REJECT;
+return NodeFilter.FILTER_ACCEPT;
+}
+});
+for (var n = w.nextNode(); n; n = w.nextNode()) out.push(n);
+return out;
+}
+function bind(el) {
+var nodes = textNodes(el);
+if (!nodes.length) return false;
+var full = nodes.map(function (n) { return n.data; }).join('');
+var trimmed = full.replace(/\s+$/, '');
+if (trimmed.split(/\s+/).length < 3) return false;
+var end = trimmed.length, i = end - 1;
+while (i >= 0 && !/\s/.test(trimmed.charAt(i))) i--;
+if (i < 0) return false;
+if (trimmed.charAt(i) === NB) return false;
+var lastWord = trimmed.slice(i + 1), prev = trimmed.slice(0, i).replace(/\s+$/, ''), j = prev.length - 1;
+while (j >= 0 && !/\s/.test(prev.charAt(j))) j--;
+var pair = prev.slice(j + 1) + ' ' + lastWord;
+if (pair.length > 26) return false;
+var at = 0;
+for (var k = 0; k < nodes.length; k++) {
+var d = nodes[k].data;
+if (i < at + d.length) {
+var off = i - at;
+nodes[k].data = d.slice(0, off) + NB + d.slice(off + 1);
+break;
+}
+at += d.length;
+}
+if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).overflowX !== 'visible') {
+for (var m = 0; m < nodes.length; m++) {
+var p2 = nodes[m].data.lastIndexOf(NB);
+if (p2 > -1) { nodes[m].data = nodes[m].data.slice(0, p2) + ' ' + nodes[m].data.slice(p2 + 1); break; }
+}
+return false;
+}
+return true;
+}
+function run() {
+var els = document.querySelectorAll(BLOCKS);
+for (var i = 0; i < els.length; i++) {
+var el = els[i];
+if (el.closest(SKIP)) continue;
+if (el.querySelector(BLOCKS)) continue;
+var sig = el.textContent;
+if (seen && seen.get(el) === sig) continue;
+bind(el);
+if (seen) seen.set(el, el.textContent);
+}
+}
+var wait = 0;
+function soon() { clearTimeout(wait); wait = setTimeout(run, 120); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+window.addEventListener('load', soon);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+if (window.MutationObserver) new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();

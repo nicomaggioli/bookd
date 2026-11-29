@@ -39,6 +39,8 @@ a:focus-visible{outline:2px solid #d31110;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.go:hover{background:#a50d0c;color:#ffffff}.back:hover{filter:brightness(.88)}}
 @media (max-width:420px){.pill input{padding-left:14px;font-size:16px}.go{padding:0 18px}}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important}}
+/* Big screens: wider than 1440 the page scales up as one piece, as every other page does (Nov 28) */
+@supports (zoom:calc(100vw / 1440px)){@media (min-width:1441px){html{zoom:max(1, min(calc(100vw / 1440px), calc(100vh / 680px)))}}}
 </style>
 <style>.back{background:#fffde9;color:#000000}
 @media (hover:hover) and (pointer:fine){.back:hover{background:#e2dfc9;color:#000000;filter:none;opacity:1}}</style>
@@ -90,6 +92,10 @@ a:focus-visible{outline:2px solid #d31110;outline-offset:3px}
   });
   box.addEventListener('input', function () { note.textContent = ''; });
 })();
+</script>
+<script>
+/* the same scale in a browser that cannot work it out in the styles */
+(function(){var r=document.documentElement,m=false;function f(){var w=innerWidth,h=innerHeight,z=parseFloat(getComputedStyle(r).zoom);if(!m&&!(w>1441&&(!z||z===1)))return;var b=w>1440?Math.max(1,Math.min(w/1440,h/680)):1;if(b===1){r.style.zoom='';m=false;return}m=true;r.style.zoom=b.toFixed(5)}f();addEventListener('resize',f)})();
 </script>
 </body>
 </html>

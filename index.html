@@ -82,7 +82,15 @@ html .qf-cal-b{background:#000000 !important;color:#ffffff !important}
 html .qf-day-today:not(.qf-day-on){background:transparent !important;color:#d31110 !important}
 html #artists .ap-form .btn-quiet{background:#fffde9 !important;color:#000000 !important}
 @media (hover:hover) and (pointer:fine){html #artists .ap-form .btn-quiet:hover{background:#e2dfc9 !important;color:#000000 !important;opacity:1 !important}}
-html .qf .qf-l{color:#000000}</style>
+html .qf .qf-l{color:#000000}
+@media (max-width:760px){
+html #artists.art-red:not(:has(.ap-form)) .arttext{min-height:max(calc(100 * var(--svh)),780px) !important}
+html .hc-calm{box-sizing:border-box;padding-bottom:64px}
+html .hc-calm .hc-acts{flex-direction:row !important;flex-wrap:nowrap !important;gap:8px !important}
+html .hc-calm .hc-acts .btn{flex:1 1 0;min-width:0;width:auto !important;padding-left:8px;padding-right:8px}
+}
+html .iv-big{line-height:0 !important}
+html .iv-big > span{line-height:.83}</style>
 <style>@media (hover:hover) and (pointer:fine){#artists .ghost.onred:hover{background:#fffde9 !important;color:#000000 !important;opacity:1 !important}html #artists.art-red .ink:hover{background:#a50d0c !important;color:#ffffff !important;opacity:1 !important}}</style>
 <style>html #artists .ap-form input:-webkit-autofill{-webkit-text-fill-color:#fffde9;-webkit-box-shadow:0 0 0 60px #000000 inset;caret-color:#d31110}</style>
 <style>html #artists .ap-form .field{padding:12px 0 10px;border-radius:0;background:none !important;color:#fffde9;box-shadow:none !important;border-bottom:2px solid rgba(255,253,233,.55);transition:border-color .15s}
