@@ -704,6 +704,7 @@ if (typeof document === 'undefined' || typeof window === 'undefined') return;
 if (/^\/(login|account|admin|requests|inbox|dashboard|enter|waitlist|messages|cancel|build)(\.html)?\/?$/.test(location.pathname)) return;
 var PAPER = '/assets/cf699f6d9a6dbdaeda4a3bf15b059089.webp';
 var INK = '/assets/4ee977fd2a36a4622cc8b5daf4397af7.webp';
+var INK_K = '/assets/405e93944cc776c647a72c223516ece6.webp';
 var T = 512;
 var PINNED = '.reveal-stage';
 var EASE_IN = '#how, .hc-chaos';
@@ -711,7 +712,7 @@ var VEIL = { k: 'linear-gradient(#000000 0,rgba(0,0,0,.86) 60px,rgba(0,0,0,.5) 1
 var LOOK = {
 l: { img: 'url(' + PAPER + ')', blend: 'multiply', n: 1 },
 r: { img: 'url(' + INK + '),url(' + PAPER + ')', blend: 'screen,multiply', n: 2 },
-k: { img: 'url(' + INK + ')', blend: 'screen', n: 1 }
+k: { img: 'url(' + INK_K + ')', blend: 'screen', n: 1 }
 };
 var seen = typeof WeakSet === 'function' ? new WeakSet() : { has: function () { return false; }, add: function () {} };
 var done = [];
