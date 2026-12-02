@@ -15,29 +15,14 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
-<link rel="preload" href="bookd-manage.js?v=269fc45c" as="script">
+<link rel="preload" href="bookd-api.js?v=1bee170d" as="script">
+<link rel="preload" href="bookd-manage.js?v=dfc357e6" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
-<style>@media (hover:hover) and (pointer:fine){
-html .go:not([aria-disabled="true"]):not([aria-busy="true"]):hover,html .btn-main:not([aria-busy="true"]):not([aria-disabled="true"]):hover,html .btn-red:hover{background:#a50d0c !important;color:#ffffff !important;box-shadow:none !important}
-html .ink:not([aria-disabled="true"]):hover,html .btn-ink:hover{background:#000000 !important;color:#ffffff !important;box-shadow:none !important;opacity:.78}
-html .paper:not([aria-disabled="true"]):hover,html .btn-pale:hover,html .btn-quiet:hover,html .btn-ghost:hover{background:#e2dfc9 !important;color:#000000 !important;box-shadow:none !important}
-}</style>
-<style>html .btn-pale,html .btn-quiet{background:#000000 !important;color:#ffffff !important;box-shadow:none !important}
-html .btn-pale:focus-visible,html .btn-quiet:focus-visible,html .pe-pick:focus-within,html .pe-pill:focus-visible,html .pe-chip:focus-visible{outline:0 !important;opacity:.78}
-@media (hover:hover) and (pointer:fine){
-html .btn-pale:hover,html .btn-quiet:hover{background:#000000 !important;color:#ffffff !important;opacity:.78}
-}
-html .field:not(:focus-within){background:#e3e3e0 !important;box-shadow:none !important}
-html button:focus-visible,html a.btn:focus-visible,html .btn:focus-visible,html a.go:focus-visible,html a.ink:focus-visible,html a.paper:focus-visible,html a.ghost:focus-visible,html [role="button"]:focus-visible{outline:0 !important;opacity:.78}
-html .col-info .btn-ink{background:#fffde9 !important;color:#000000 !important}
-@media (hover:hover) and (pointer:fine){html .col-info .btn-ink:not([aria-busy="true"]):hover{background:#e2dfc9 !important;color:#000000 !important;opacity:1 !important;box-shadow:none !important}}
-html .col-info .btn-ghost{background:#fffde9 !important;color:#000000 !important;box-shadow:none !important}
-@media (hover:hover) and (pointer:fine){html .send:not(.send-off):hover{background:#a50d0c !important;color:#ffffff !important}}
-html .send-off{background:#000000 !important;color:#ffffff !important;opacity:.35}
-html .col-info .decl,html .col-list .listlink{background:#fffde9 !important;color:#000000 !important}
-@media (hover:hover) and (pointer:fine){html .col-info .decl:hover,html .col-list .listlink:hover{background:#e2dfc9 !important;color:#000000 !important;opacity:1}}</style>
+<style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
+html button[aria-disabled="true"]:focus-visible{background:#e3e3e0 !important;color:#000000 !important;opacity:1 !important}
+::selection{background:#d31110;color:#ffffff}
+html input,html textarea{caret-color:#d31110}</style>
 </head>
 <body>
 <x-dc>
@@ -58,52 +43,57 @@ a{color:inherit}
 body,.bub,dd{text-wrap:pretty}
 h1,h2,h3,h4{text-wrap:balance}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-input::placeholder{color:#636665}
+input::placeholder,textarea::placeholder{color:rgba(0,0,0,.6)}
 a:focus-visible,button:focus-visible{outline:2px solid #d31110;outline-offset:3px}
 [tabindex="-1"]:focus{outline:none}
 .col-chat :focus-visible{outline-color:#d31110}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 20px;border-radius:999px;font:700 15px/1.1 'Inter',sans-serif;text-align:center;text-decoration:none;cursor:pointer;border:0}
-.btn-lg{min-height:56px;padding:0 28px;font-size:17px}
-.btn-sm{min-height:40px;padding:0 14px;font-size:14px}
-.btn-red{background:#d31110;color:#ffffff}
-.btn-ghost{background:transparent;color:#000000;box-shadow:inset 0 0 0 1.5px #000000}
-.btn-ink{background:#000000;color:#ffffff}
-.decl{display:inline-flex;align-items:center;background:none;border:0;padding:0 2px;min-height:44px;font:700 15px 'Inter',sans-serif;color:#000000;cursor:pointer}
-.chip{flex:1 1 0;min-width:0;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid #2f2f31;background:transparent;color:#a2a5a4;font:700 13px 'Inter',sans-serif;white-space:nowrap;cursor:pointer}
-.chip[aria-pressed="true"]{background:#ffffff;color:#000000;border-color:#ffffff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 20px;border:0;border-radius:999px;font:700 15px/1.1 'Inter',sans-serif;text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
 .btn:active,.send:active{transform:translateY(1px)}
+.btn-lg{min-height:56px;padding:0 28px;font-size:17px}
+.go,.btn-red{background:#d31110;color:#ffffff}
+.btn-ink{background:#000000;color:#ffffff}
+.btn-cream{background:#fffde9;color:#000000}
+.rq-quiet{padding:0 18px}
+.chip{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;border:0;border-radius:999px;background:rgba(255,253,233,.16);color:#fffde9;font:700 13px 'Inter',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.chip[aria-pressed="true"]{background:#fffde9;color:#000000;cursor:default}
+.chip[aria-pressed="false"]:focus-visible{background:#ffffff;color:#000000}
+.chip[aria-pressed="true"]:focus-visible{background:#d31110;color:#ffffff}
 .skip{position:absolute;left:16px;top:-80px;z-index:70;background:#d31110;color:#ffffff;padding:10px 14px;font-weight:700;text-decoration:none;border-radius:999px}
-.skip:focus{top:12px}
+.skip:focus{top:12px;outline:0}
 .nav6{position:sticky;top:0;z-index:45;background:#000000}
-.navgrid{max-width:1440px;margin:0 auto;padding:12px var(--gut);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.navgrid{box-sizing:border-box;max-width:1440px;margin:0 auto;padding:12px var(--gut);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
 .navc{justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 30px}
-.nl{text-decoration:none;font-size:15px;padding:10px 4px;color:#ffffff;white-space:nowrap}
+.nl{text-decoration:none;font-size:15px;line-height:18px;padding:13px 4px;color:#ffffff;white-space:nowrap}
 .nl[aria-current="page"]{font-weight:700;color:#d31110}
-.nlc{display:inline-flex;align-items:center;gap:8px}
-.navcount{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#d31110;color:#000000;font-size:12px;font-weight:700;line-height:1;letter-spacing:0}
 .navend{justify-self:end;display:flex;align-items:center;gap:18px}
-.navmenu{display:none;background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#ffffff;font:700 14px 'Inter',sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
-#mnav{position:absolute;left:0;right:0;top:100%;box-sizing:border-box;max-height:calc(calc(100 * var(--vh)) - 68px);max-height:calc(calc(100 * var(--dvh)) - 68px);overflow-y:auto;overscroll-behavior:contain;background:#000000;border-top:1px solid #333333;display:flex;flex-direction:column;padding:8px var(--gut) 16px;border-radius:0 0 var(--r-card) var(--r-card)}
-#mnav .nl{font-size:20px;font-weight:700;letter-spacing:-0.03em;padding:14px 0;border-bottom:1px solid #222222}
-.mscrim{position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.72)}
+.navmenu{display:none;background:#ffffff;border:0;border-radius:999px;color:#000000;font:700 14px 'Inter',sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
+#mnav{position:absolute;left:0;right:0;top:100%;box-sizing:border-box;max-height:calc(calc(100 * var(--vh)) - 68px);max-height:calc(calc(100 * var(--dvh)) - 68px);overflow-y:auto;overscroll-behavior:contain;background:#000000;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;padding:8px var(--gut) 16px;border-radius:0 0 var(--r-card) var(--r-card)}
+#mnav .nl{font-size:20px;font-weight:700;line-height:normal;letter-spacing:-0.03em;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.mscrim{position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.72);touch-action:none}
+html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
+.nlc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-top:0;padding-bottom:0}
+.navcount{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#d31110;color:#ffffff;font-size:12px;font-weight:700;line-height:1;letter-spacing:0}
 .acctwrap{position:relative;flex:0 0 auto}
 .acct{width:44px;height:44px;border-radius:50%;border:0;background:#fffde9;color:#000000;font:700 12px 'Inter',sans-serif;cursor:pointer}
-.acctmenu{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:max-content;max-width:min(260px,calc(calc(100 * var(--vw)) - 32px));background:#151516;border-radius:var(--r-bar);box-shadow:0 20px 40px rgba(0,0,0,.6),inset 0 0 0 1px #2f2f31;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.acctmenu{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:max-content;max-width:min(260px,calc(calc(100 * var(--vw)) - 32px));background:#000000;border-radius:var(--r-bar);box-shadow:0 20px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.2);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .acctwho{font-size:13px;line-height:1.4;color:#a2a5a4}
 .acctwho strong{color:#ffffff;font-weight:700}
 .acctmenu a{display:block;padding:13px 0 0;font-size:15px;font-weight:700;color:#ffffff}
 .acctmenu a:last-child{padding-bottom:13px}
-.acctmenu a[aria-current="page"]{color:#d31110}
+.acctmenu a:focus-visible{outline:0;color:#d31110}
+@media (max-width:1100px){.nav6-in .navbook{display:none}}
 @media (max-width:760px){.navgrid{grid-template-columns:auto 1fr}.navc,.navlogin{display:none !important}.navmenu{display:inline-flex;align-items:center}.nav6 .navbook{padding:0 14px;font-size:14px}}
 @media (min-width:761px){#mnav,.mscrim{display:none !important}}
 @media (max-width:359px){.navgrid{gap:10px}.navend{gap:8px}.navhome svg{width:100px !important}}
-@media (max-width:1100px){.nav6-in .navbook{display:none}}
 @media (min-width:761px) and (max-width:807px){.nav6:not(.nav6-in) .navc{gap:4px 16px}}
-@media (hover:hover) and (pointer:fine){.nl:hover,.acctmenu a:hover{color:#d31110}.navmenu:hover{border-color:#ffffff}}
-.nav6{position:relative}
-.go{background:#d31110;color:#ffffff}
+.nl:focus-visible,.navhome:focus-visible{outline:0}
+.nl:focus-visible{color:#000000;background:#fffde9;border-radius:999px;box-shadow:-8px 0 0 #fffde9,8px 0 0 #fffde9}
+.navhome:focus-visible svg{fill:#d31110 !important}
+@media (hover:hover) and (pointer:fine){.navhome:hover svg{fill:#d31110 !important}}
+@media (hover:hover) and (pointer:fine){.acctmenu a:hover{color:#d31110}.nl:hover{color:#000000;background:#fffde9;border-radius:999px;box-shadow:-8px 0 0 #fffde9,8px 0 0 #fffde9}.nl{transition:background-color .15s ease-out,color .15s ease-out,box-shadow .15s ease-out}.navmenu:hover{background:#d31110;color:#ffffff}}
+@media (min-width:761px){.nav6{position:relative}}
 .inbox{flex:1 1 auto;display:grid;grid-template-columns:320px minmax(0,1fr) 300px;gap:12px;padding:0 12px 12px;box-sizing:border-box}
-@media (min-width:761px){.inbox{width:100%;max-width:1536px;margin-inline:auto;padding-inline:calc(var(--gut) - clamp(16px,calc(1.6 * var(--vw)),22px))}}
+@media (min-width:761px){.inbox{width:100%;max-width:1440px;margin-inline:auto;padding-inline:calc(var(--gut) - clamp(16px,calc(1.6 * var(--vw)),22px))}}
 .inbox > *{min-width:0}
 .panel{background:transparent}
 .col-list{display:flex;flex-direction:column;overflow:hidden}
@@ -114,148 +104,169 @@ a:focus-visible,button:focus-visible{outline:2px solid #d31110;outline-offset:3p
 .listhead h1{margin:0;font-size:44px;line-height:.9;font-weight:700;letter-spacing:-0.065em}
 .filters{display:flex;gap:6px}
 .rows{display:flex;flex-direction:column;gap:4px;padding:0 10px 10px}
-.thread{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;box-sizing:border-box;padding:12px;border:0;border-radius:var(--r-bar);background:transparent;color:#ffffff;font:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.thread{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;box-sizing:border-box;padding:12px;border:0;border-radius:var(--r-bar);background:transparent;color:#ffffff;font:inherit;text-align:left;cursor:pointer;text-decoration:none;transition:background-color .15s ease-out}
 .thread.on{background:#1c1c1e}
+.thread:focus-visible{background:rgba(255,253,233,.16);box-shadow:inset 0 0 0 2px #fffde9}
 .tav{display:block;width:48px;height:48px;margin:4px;border-radius:50%;overflow:hidden;background:#000000}
-.thread.on .tav{box-shadow:0 0 0 2px #1c1c1e,0 0 0 4px #d31110}
-.tname{font-size:17px;font-weight:700;letter-spacing:-0.03em;min-width:0}
+.tini{display:grid;place-items:center;width:100%;height:100%;background:#fffde9;color:#000000;font-size:15px;font-weight:700;letter-spacing:-0.02em}
+.tname{font-size:17px;font-weight:700;letter-spacing:-0.03em;min-width:0;color:#ffffff}
 .tstat{display:block;font-size:13px;font-weight:700;line-height:1.35}
+.nudge{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#d31110;vertical-align:1px}
 .preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.35;font-size:14px;color:#a2a5a4}
-.listfoot{margin-top:auto;padding:10px clamp(16px,calc(1.6 * var(--vw)),22px) 15px}
-.listlink{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:15px;font-weight:700;color:#ffffff}
-.pastnote{margin:0;padding:6px clamp(16px,calc(1.6 * var(--vw)),22px) 12px;font-size:13px;line-height:1.4;color:#a2a5a4}
-.chathead{padding:20px clamp(16px,calc(3 * var(--vw)),36px) 18px;display:flex;flex-direction:column;gap:16px;border-bottom:1px solid rgba(0,0,0,.12)}
+.listfoot{padding:10px clamp(16px,calc(1.6 * var(--vw)),22px) 15px}
+.chathead{padding:20px clamp(16px,calc(3 * var(--vw)),36px) 18px;border-bottom:1px solid rgba(0,0,0,.12)}
 @media (min-width:761px){.chathead{position:sticky;top:0;z-index:2;background:#fffde9}}
 .whohead{display:flex;align-items:center;gap:14px;min-width:0}
-.whohead .tav{flex:none;width:56px;height:56px;box-shadow:0 0 0 2px #fffde9,0 0 0 4px #d31110}
+.whohead .tav{flex:none;width:56px;height:56px}
+.whohead .tini{background:#000000;color:#fffde9}
 .whohead h2{margin:0;font-size:40px;line-height:.95;font-weight:700;letter-spacing:-0.06em}
+@media (max-width:1199px){.chathead{padding-top:14px;padding-bottom:14px}.whohead .tav{width:44px;height:44px}.whohead h2{font-size:28px}}
 .metaline{font-size:14px;line-height:1.4}
-.outcome{margin:0;font-size:15px;font-weight:700;line-height:1.35}
-.metaline a{font-weight:700}
-.metaline a{position:relative}
+.metaline a{position:relative;font-weight:700}
+.metaline a:focus-visible{outline:0;color:#d31110}
 .metaline a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
-.steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.steps li{display:flex;flex-direction:column;gap:6px;min-width:0}
-.steps .bar{height:6px;border-radius:999px}
-.steplbl{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:420px){.steplbl{font-size:11px}}
 .log{flex:1 1 auto;padding:24px clamp(16px,calc(3 * var(--vw)),36px);display:flex;flex-direction:column;justify-content:flex-start;gap:12px}
 .log > *{flex-shrink:0}
 .chatbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .log::before{content:"";flex:1 0 0;margin-bottom:-12px}
-.bub{max-width:min(78%,520px);padding:12px 16px;font-size:15px;line-height:1.45;border-radius:20px;overflow-wrap:anywhere}
+.bub{max-width:min(78%,520px);padding:12px 16px;font-size:15px;line-height:1.45;border-radius:20px;overflow-wrap:anywhere;white-space:pre-line}
 .bub strong{display:block;font-size:12px;margin-bottom:4px}
 .bub-me{align-self:flex-end;background:#000000;color:#ffffff;border-bottom-right-radius:6px}
 .bub-them{align-self:flex-start;background:#ffffff;color:#000000;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);border-bottom-left-radius:6px}
-.sysline{align-self:center;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.06);font-size:12px;font-weight:700;color:#4d504f}
+.bub-cont{margin-top:-8px}
+.bub-wait{opacity:.6}
+.dayline{align-self:center;padding:4px 0;font-size:12px;font-weight:700;color:rgba(0,0,0,.6)}
+.sysline{align-self:center;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.06);font-size:12px;font-weight:700;color:rgba(0,0,0,.7)}
 .sysline.red{background:#d31110;color:#ffffff}
-.note{align-self:center;max-width:520px;font-size:13px;line-height:1.4;color:#4d504f;text-align:center}
-.field{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 16px 10px;border-radius:18px;background:#f2f2f0;color:#000000;cursor:text}
-.field-l{font-size:12px;font-weight:700;color:#4d504f}
+.field{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 16px 10px;border-radius:var(--r-field);background:#e3e3e0;color:#000000;cursor:text}
+.field-l{font-size:12px;font-weight:700;color:rgba(0,0,0,.7)}
 .field-money{display:flex;align-items:baseline;gap:2px;font:700 20px 'Inter',sans-serif;letter-spacing:-0.03em}
 .field input{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:2px 0 0;border:0;border-radius:0;background:transparent;font:700 20px 'Inter',sans-serif;letter-spacing:-0.03em;color:#000000;outline:none}
-.field:focus-within{background:#ffffff;box-shadow:inset 0 0 0 2px #d31110;outline:2px solid transparent;outline-offset:-2px}
+.field:focus-within{background:#ffffff;box-shadow:inset 0 0 0 2px #000000;outline:2px solid transparent;outline-offset:-2px}
 .field:has(input[aria-invalid="true"]){box-shadow:inset 0 0 0 2px #d31110}
 .ferr{display:block;padding:6px 8px 0;font-size:13px;line-height:1.35;font-weight:700;color:#d31110}
 .composer{position:sticky;bottom:0;z-index:2;padding:12px clamp(12px,calc(2.4 * var(--vw)),28px) 14px;background:#fffde9;border-top:1px solid rgba(0,0,0,.12)}
-.composer-in{display:flex;align-items:center;gap:8px;padding:6px;border-radius:999px;background:#ffffff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
-.composer-in:focus-within{box-shadow:inset 0 0 0 2px #d31110}
-.att{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.06);cursor:pointer;display:grid;place-items:center}
-.att-off{opacity:.4;cursor:default}
-.composer input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:400 16px 'Inter',sans-serif;color:#000000;padding:10px 4px;outline:none}
-.send{flex:none;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#d31110;color:#ffffff;font:700 15px 'Inter',sans-serif;cursor:pointer}
-.send-off{background:rgba(0,0,0,.06);color:#6b6e6d;cursor:default}
-.col-info h2{margin:0;font-size:24px;line-height:1;font-weight:700;letter-spacing:-0.04em}
-.flag{margin:0;padding:12px 14px;border-radius:var(--r-bar);font-size:15px;font-weight:700;line-height:1.35}
-.flag-red{box-shadow:inset 0 0 0 1.5px #d31110}
-.flag-cream{background:#fffde9;color:#000000}
-.infocard{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #2f2f31}
-.infocard h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-0.02em}
-#rider:target h3{color:#d31110}
-.rider{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:14px;line-height:1.4}
-.rider dt{color:#a2a5a4}.rider dd{margin:0}
-.small{margin:0;font-size:13px;line-height:1.4;color:#a2a5a4}
-.col-info .small a{color:#ffffff;position:relative}
-.col-info .small a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
+.composer-in{display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:28px;background:#ffffff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.composer-in:has(textarea:focus){box-shadow:inset 0 0 0 2px #000000}
+.say{flex:1 1 auto;min-width:0;display:grid}
+.say::after,.composer textarea{grid-area:1 / 1;box-sizing:border-box;max-height:154px;padding:11px 4px 11px 14px;font:400 16px/22px 'Inter',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.say::after{content:attr(data-value) " ";visibility:hidden;overflow:hidden}
+.composer textarea{display:block;width:100%;min-width:0;margin:0;border:0;background:transparent;color:#000000;resize:none;overflow-y:auto;outline:none}
+.rq-count{margin:6px 10px 0;text-align:right;font-size:12px;font-weight:700;color:rgba(0,0,0,.6)}
+.send{flex:none;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#d31110;color:#ffffff;font:700 15px 'Inter',sans-serif;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.send-off{background:#f2f2f0;color:rgba(0,0,0,.6);cursor:default}
+.rq-sayerr{margin:0;padding:0 8px 8px}
+.rq-closed{margin:0;padding:14px clamp(16px,calc(3 * var(--vw)),36px) 18px;border-top:1px solid rgba(0,0,0,.12);font-size:14px;line-height:1.4;color:rgba(0,0,0,.7)}
 .dots{display:block;clip-path:inset(-24px -24px -24px -3px)}
 .dots > span{display:flex;flex-wrap:wrap;margin-left:-.9em}
 .dots > span > span{position:relative;min-width:0;padding-left:.9em}
 .dots > span > span::before{content:"\00b7";position:absolute;left:0;width:.9em;text-align:center}
-.app{min-height:1000px}
+.col-info h2{margin:0;font-size:24px;line-height:1.05;font-weight:700;letter-spacing:-0.04em}
+.small{margin:0;font-size:13px;line-height:1.4;color:#a2a5a4}
+.rq-top{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rq-tag{margin:0;font-size:13px;line-height:1.2;font-weight:700}
+.rq-price{margin-top:6px;font-size:48px;line-height:1;font-weight:700;letter-spacing:-0.06em;font-variant-numeric:tabular-nums}
+.rq-price-long{font-size:36px}
+.rq-price-text{font-size:30px;line-height:1.05;letter-spacing:-0.05em}
+.steps{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps li{display:flex;flex-direction:column;gap:6px;min-width:0}
+.steps .bar{height:6px;border-radius:999px}
+.steplbl{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.steplbl{font-size:11px}}
+.rq-facts{margin:0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;font-size:15px;line-height:1.35}
+.rq-facts div{display:contents}
+.rq-facts dt{color:#a2a5a4}
+.rq-facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.rq-act{padding-top:16px;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:10px}
+.rq-stack{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.rq-btns{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rq-btns .btn-lg{flex:1 1 150px}
+.rq-strong{font-size:15px;line-height:1.35;font-weight:700}
+.box{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.box .field{align-self:stretch}
+.col-info .ferr{padding:0;color:#fffde9}
+.col-info button[aria-busy="true"]{opacity:.55;pointer-events:none}
+.rq-fine a{color:#ffffff;position:relative}
+.rq-fine a:focus-visible{outline:0;color:#d31110}
+.rq-fine a::after{content:"";position:absolute;left:-5px;right:-5px;top:-14px;bottom:-14px}
+.rq-fine-out{display:none}
+.rq-plain{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:100%;max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(40px,calc(8 * var(--vw)),96px) var(--gut)}
+.rq-plain h1{margin:0;font-size:clamp(40px,calc(6 * var(--vw)),84px);line-height:.9;font-weight:700;letter-spacing:-0.065em}
+.rq-plain p{margin:0;max-width:30em;font-size:18px;line-height:1.4;color:#a2a5a4}
+.rq-none{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px clamp(16px,calc(1.6 * var(--vw)),22px)}
+.rq-none h2{margin:0;font-size:40px;line-height:.95;font-weight:700;letter-spacing:-0.06em;color:#fffde9}
+.rq-none .small{font-size:15px;max-width:26em}
+.rq-none .btn{margin-top:6px}
+.app{min-height:calc(100 * var(--svh))}
 @media (min-width:1200px){
 .app{height:calc(100 * var(--svh));min-height:640px}
 .chathead,.composer{position:relative}
 .inbox{grid-template-rows:minmax(0,1fr);min-height:0}
 .col-list,.col-chat{min-height:0}
-.col-info{min-height:0;overflow-y:auto}
+.col-chat{grid-column:2;grid-row:1}
+.col-info{grid-column:3;grid-row:1}
+.rq-none{grid-column:2 / 4;grid-row:1}
 .log{min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.col-info{gap:12px;padding-bottom:28px}
-.rows{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:6px}
+.col-info{min-height:0;overflow-y:auto;padding-bottom:28px;scroll-padding-bottom:28px}
+.col-info.cut{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+.rows{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:6px;scroll-padding-block:6px}
 .listhead{padding-bottom:8px}
-.rows{scroll-padding-block:6px}
 }
 @media (hover: hover) and (pointer: fine){
-.go:hover{background:#ffffff;color:#000000}
-.btn-red:hover,.send:not(.send-off):hover{background:#000000;color:#ffffff}
-.listlink:hover{color:#d31110}
-.btn-ghost:hover{background:#000000;color:#ffffff}
-.btn-ink:hover{background:#d31110}
-.thread:not(.on):hover{background:#151516}
-.chip[aria-pressed="false"]:hover{color:#ffffff;border-color:#a2a5a4}
-.att:not(.att-off):hover{background:#000000}
-.att:not(.att-off):hover svg{stroke:#ffffff}
-.decl:hover{color:#d31110}
+.thread:not(.on):hover{background:rgba(255,253,233,.16)}
+.chip[aria-pressed="false"]:hover{background:#ffffff;color:#000000}
+.metaline a:hover,.rq-fine a:hover{color:#d31110}
 }
 @media (max-width:1199px){
-.inbox{grid-template-columns:300px minmax(0,1fr)}
+.inbox{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr auto}
+.col-list{grid-column:1;grid-row:1 / 3}
+.col-info{grid-column:2;grid-row:1;background:#1c1c1e;border-radius:var(--r-card);padding:20px clamp(16px,calc(3 * var(--vw)),36px) 22px}
+.col-chat{grid-column:2;grid-row:2}
+.rq-none{grid-column:2;grid-row:1}
+.rq-btns .btn-lg{padding:0 20px}
+.rq-fine-in{display:none}
+.rq-fine-out{display:block;grid-column:1 / -1;grid-row:3;padding:6px clamp(16px,calc(1.6 * var(--vw)),22px) 10px}
 }
-@media (min-width:761px) and (max-width:1199px){.col-list{overflow:visible}.listin{display:block}.listfoot{margin-top:0}}
+@media (min-width:900px) and (max-width:1199px){
+.col-info{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px 32px;align-items:start}
+.rq-top{grid-column:1;grid-row:1 / 4}
+.rq-facts{grid-column:2;grid-row:1;padding-top:0;border-top:0}
+.rq-act{grid-column:2;grid-row:2}
+.rq-note{grid-column:2;grid-row:3}
+.rq-stack{flex-direction:row;flex-wrap:wrap;align-items:center}
+.rq-stack > .rq-btns{display:contents}
+}
+@media (min-width:761px) and (max-width:1199px){.col-list{overflow:visible}.listin{display:block}}
 @media (min-width:761px) and (max-width:1199px) and (min-height:720px){.listin{position:sticky;top:12px}}
-@media (max-width:1199px){.log *{scroll-margin:210px 0 140px}}
-@media (max-width:760px){.log *{scroll-margin:16px 0 140px}}
-@media (max-width:760px){.nav6{position:sticky;top:0}.app{height:auto;min-height:calc(100 * var(--svh))}.col-info,.col-list,.col-chat{scroll-margin-top:76px}}
+@media (max-width:1199px){.log *{scroll-margin:120px 0 140px}}
 @media (max-width:760px){
-.inbox{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:0 16px 16px;gap:8px}
+.inbox{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;padding:0 16px 16px;gap:8px}
+.col-list,.rq-none,.col-info,.col-chat,.rq-fine-out{grid-column:1;grid-row:auto}
+.rq-fine-out{padding-inline:4px}
+.rq-none h2{font-size:32px}
+.app{height:auto;min-height:calc(100 * var(--svh))}
+.col-info,.col-list,.col-chat{scroll-margin-top:76px}
+.log *{scroll-margin:16px 0 140px}
 .listhead h1{font-size:32px}
 .rows{padding:0 0 10px}
 .rows .preview{display:none}
 .thread.on{box-shadow:inset 0 0 0 1.5px #fffde9}
 .col-list{overflow:visible}
-.whohead h2{font-size:30px}
 }
 @media (max-width:400px){.composer{padding-left:10px;padding-right:10px}.composer-in{gap:6px}.send{padding:0 16px}}
 @media (orientation:landscape) and (max-height:500px){
 .chathead{position:static}
-.composer{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
-.asrow{flex:none;margin:0}
-.composer-in{flex:1 1 auto;min-width:0;gap:6px}
+.composer{padding-top:8px;padding-bottom:8px}
+.composer-in{gap:6px}
 .send{padding:0 16px}
 .log *{scroll-margin:16px 0 84px}
 }
-@media (orientation:landscape) and (max-height:500px) and (min-width:761px) and (max-width:899px){.asrow > span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}
-.tini{display:grid;place-items:center;width:100%;height:100%;background:#fffde9;color:#000000;font-size:15px;font-weight:700;letter-spacing:-0.02em}
-.whohead .tini{background:#000000;color:#fffde9}
-.tav,.thread .tav,.thread.on .tav,.whohead .tav{box-shadow:none !important}
-.bub-mara{align-self:flex-end;background:#2f2f31;color:#ffffff;border-bottom-right-radius:6px}
-.asrow{display:flex;align-items:center;gap:6px;margin:0 0 8px 6px;font-size:13px;color:#4d504f}
-.asrow > span{margin-right:4px}
-.aschip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,0,0,.3);background:transparent;color:#000000;font:700 14px 'Inter',sans-serif;cursor:pointer}
-@media (pointer:coarse){.aschip{min-height:44px}}
-.aschip[aria-pressed="true"]{background:#000000;color:#ffffff;border-color:#000000}
-.cardyes{font-size:14px;line-height:1.35;font-weight:700;color:#d31110}
-.cardno{font-size:14px;line-height:1.35;font-weight:700;color:#000000}
-@media (hover: hover) and (pointer: fine){.aschip[aria-pressed="false"]:hover{background:#000000;color:#ffffff}}
 .app.app-new{height:auto;min-height:calc(100 * var(--vh));min-height:calc(100 * var(--svh))}
 .innew{flex:1 1 auto;display:flex;flex-direction:column}
 .in{flex:1 1 auto;position:relative;isolation:isolate;overflow:hidden;background:#d31110;color:#fffde9;min-height:min(calc(calc(100 * var(--svh)) - 68px),832px);box-sizing:border-box;padding:clamp(24px,calc(3 * var(--vw)),44px) 0 clamp(56px,calc(6 * var(--vw)),88px)}
 .in :focus-visible{outline-color:#ffffff}
+.in ::selection{background:#000000;color:#ffffff}
 .in-wrap{max-width:1440px;margin:0 auto;padding:0 var(--gut);box-sizing:border-box}
-.in-room{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 78% 66%,#d31110 0%,rgba(255,59,47,0) 72%)}
-.in-disc{position:absolute;z-index:-1;right:calc(clamp(300px,calc(42 * var(--vw)),640px) * -.3);bottom:calc(clamp(300px,calc(42 * var(--vw)),640px) * -.16);width:clamp(300px,calc(42 * var(--vw)),640px);aspect-ratio:1 / 1;border-radius:50%;filter:drop-shadow(0 24px 40px rgba(0,0,0,.4))}
-.in-spin{position:absolute;inset:0;display:block;border-radius:50%;animation:inspin 7s linear infinite}
-@keyframes inspin{to{transform:rotate(360deg)}}
-.in-spin img,.in-spin svg{position:absolute;inset:0;display:block;width:100%;height:100%}
-.in-spin text{font-family:'Inter',sans-serif;font-weight:700;fill:#fffde9}
 .in-h{margin:0 0 0 -0.04em;font-size:clamp(84px,calc(15.2 * var(--vw)),219px);line-height:.84;font-weight:700;letter-spacing:-0.075em;padding-bottom:.06em;color:#fffde9;text-wrap:balance}
 .in-p{margin:clamp(20px,calc(2.4 * var(--vw)),32px) 0 0;max-width:24em;font-size:clamp(20px,calc(1.9 * var(--vw)),27px);line-height:1.2;letter-spacing:-0.025em;font-weight:700;color:#ffffff}
 .in-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,calc(2.4 * var(--vw)),32px)}
@@ -263,25 +274,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d31110;outline-offset:3p
 .in-next li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:baseline;gap:4px 24px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.4);font-size:17px;line-height:1.4}
 .in-next b{font-weight:700;color:#000000;font-size:19px}
 .in-fine{margin:clamp(28px,calc(3 * var(--vw)),40px) 0 0;font-size:13px;line-height:1.4;color:#ffffff}
-.in-fine a{color:#ffffff;font-weight:700}
-@media (hover: hover) and (pointer: fine){.in .btn-ink:hover{background:#ffffff;color:#000000}.in-fine a:hover{color:#000000}}
-@media (max-width:1199px){.in-room{background:radial-gradient(ellipse 60% 56% at 88% 86%,#d31110 0%,rgba(255,59,47,0) 72%)}}
-@media (max-width:760px){.in-h{font-size:clamp(84px,calc(27 * var(--vw)),200px)}.in-disc{display:block;position:relative;right:auto;bottom:auto;width:min(calc(78 * var(--vw)),340px);margin:44px calc(min(calc(78 * var(--vw)),340px) * -.2) calc(min(calc(78 * var(--vw)),340px) * -.24) auto;z-index:0}.in{padding-bottom:0}.in-room{background:radial-gradient(ellipse 90% 34% at 78% 92%,#d31110 0%,rgba(255,59,47,0) 72%)}}
-@media (max-width:480px){.in-acts,.in-acts .btn{width:100%}.in-next li{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion: reduce){.in-spin{animation:none}}</style>
-<style>@media (max-width:759px){.ft-decks,.r6-close{display:none !important}}</style>
-<style>.btn{white-space:nowrap}
-.chip{min-height:44px}
-@media (pointer:coarse),(max-width:760px){.btn-sm{min-height:44px}}
-.decl{min-width:44px;justify-content:center}
-.col-info .small a::after{left:-5px;right:-5px;top:-14px;bottom:-14px}
-.in-fine a{position:relative}
+.in-fine a{position:relative;color:#ffffff;font-weight:700}
 .in-fine a::after{content:"";position:absolute;left:-5px;right:-5px;top:-14px;bottom:-14px}
-@media (min-width:1200px){.col-info{scroll-padding-bottom:28px}.col-info.cut{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}}
-.in-disc{pointer-events:none}
-.navgrid{box-sizing:border-box}
-@media (min-width:761px){.inbox{max-width:1440px}}
-.field{border-radius:var(--r-field)}</style>
+.in-fine a:focus-visible{outline:0;color:#000000}
+@media (hover: hover) and (pointer: fine){.in-fine a:hover{color:#000000}}
+@media (max-width:760px){.in-h{font-size:clamp(84px,calc(27 * var(--vw)),200px)}}
+@media (max-width:480px){.in-acts,.in-acts .btn{width:100%}.in-next li{grid-template-columns:minmax(0,1fr)}}</style>
 <style>@media (max-width:760px){
 html .navgrid{grid-template-columns:minmax(0,1fr) 44px !important;gap:12px !important}
 html .navend{display:contents !important}
@@ -295,78 +293,12 @@ html .navmenu[aria-expanded="true"]::before{top:21px;box-shadow:none;transform:r
 html .navmenu[aria-expanded="true"]::after{top:21px;transform:rotate(-45deg)}
 html .navhome{grid-column:1;grid-row:1;justify-self:start !important}
 html #mnav .mbook{margin-top:16px;min-height:52px;font-size:17px}
+html .navmenu:focus-visible::before,html .navmenu:focus-visible::after{background:#d31110}
+html .navmenu:not([aria-expanded="true"]):focus-visible::before{box-shadow:0 7px 0 #d31110}
 }
 @media (prefers-reduced-motion: reduce){html .navmenu::before,html .navmenu::after{transition:none}}</style>
 <style>html body *,html body *:hover,html body *:focus{text-decoration-line:none !important}
-html body .k6dtaken .k6dcity{text-decoration-line:line-through !important}
-html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:not([class]),html .ja-login a,html .k6mine a,html .k6dask,html .djlink{font-weight:700}
-html .decl,html .bk-quiet,html .listlink{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(128,128,128,.2);background:color-mix(in srgb,currentColor 12%,transparent);font-weight:700;line-height:1.1;transition:background .15s ease-out,color .15s ease-out}
-html .decl:active,html .bk-quiet:active,html .listlink:active{transform:translateY(1px)}
-@media (hover:hover) and (pointer:fine){
-html .decl:hover,html .bk-quiet:hover,html .listlink:hover{background:#d31110;color:#ffffff}
-html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
-}</style>
-<style>.steps3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.filters .chip{flex:1 1 auto}
-.rq-plain{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:100%;max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(40px,calc(8 * var(--vw)),96px) var(--gut)}
-.rq-plain h1{margin:0;font-size:clamp(40px,calc(6 * var(--vw)),84px);line-height:.9;font-weight:700;letter-spacing:-0.065em}
-.rq-plain p{margin:0;max-width:30em;font-size:18px;line-height:1.4;color:#a2a5a4}
-.tname{color:#ffffff}
-.col-chat button[aria-busy="true"]{opacity:.55;pointer-events:none}
-.rq-sayerr{margin:0;padding:0 8px 8px}
-.composer input{padding-left:14px}
-.rq-closed{margin:0;padding:14px clamp(16px,calc(3 * var(--vw)),36px) 18px;border-top:1px solid rgba(0,0,0,.12);font-size:14px;line-height:1.4;color:#4d504f}
-@media (hover: hover) and (pointer: fine){.in .btn-ink:hover{background:#ffffff;color:#000000}}</style>
-<style>.col-info{gap:16px}
-.col-info h2{line-height:1.05}
-.rq-top{display:flex;flex-direction:column;gap:8px;min-width:0}
-.rq-tag{margin:0;font-size:13px;line-height:1.2;font-weight:700}
-.rq-price{margin-top:6px;font-size:48px;line-height:1;font-weight:700;letter-spacing:-0.06em;font-variant-numeric:tabular-nums}
-.rq-price-long{font-size:36px}
-.rq-price-text{font-size:30px;line-height:1.05;letter-spacing:-0.05em}
-.rq-facts{margin:0;padding-top:16px;border-top:1px solid #2f2f31;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;font-size:15px;line-height:1.35}
-.rq-facts div{display:contents}
-.rq-facts dt{color:#a2a5a4}
-.rq-facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.rq-act{padding-top:16px;border-top:1px solid #2f2f31;display:flex;flex-direction:column;gap:10px}
-.rq-stack{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.rq-btns{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.rq-btns .btn-lg{flex:1 1 150px}
-.rq-strong{font-size:15px;line-height:1.35;font-weight:700}
-.box{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.box .field{align-self:stretch}
-.col-info .btn-ghost{color:#ffffff;box-shadow:inset 0 0 0 1.5px #ffffff}
-.col-info .btn-ink{background:#ffffff;color:#000000}
-.col-info .decl{color:#ffffff}
-.col-info .ferr{padding:0;color:#d31110}
-.col-info button[aria-busy="true"]{opacity:.55;pointer-events:none}
-@media (hover: hover) and (pointer: fine){
-.col-info .btn-red:hover,.col-info .btn-ghost:hover{background:#ffffff;color:#000000}
-.col-info .btn-ink:hover{background:#d31110;color:#ffffff}
-}
-.rq-fine a{color:#ffffff;position:relative}
-.rq-fine a::after{content:"";position:absolute;left:-5px;right:-5px;top:-14px;bottom:-14px}
-.rq-fine-out{display:none}
-@media (max-width:1199px){
-.inbox{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr auto}
-.col-list{grid-column:1;grid-row:1 / 3}
-.col-info{grid-column:2;grid-row:1;background:#1c1c1e;border-radius:var(--r-card);padding:20px clamp(16px,calc(3 * var(--vw)),36px) 22px}
-.col-chat{grid-column:2;grid-row:2}
-.rq-fine-in{display:none}
-.rq-fine-out{display:block;grid-column:1 / -1;grid-row:3;padding:6px clamp(16px,calc(1.6 * var(--vw)),22px) 10px}
-}
-@media (min-width:900px) and (max-width:1199px){
-.col-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:start}
-.rq-top{grid-column:1;grid-row:1}
-.rq-act{grid-column:1;grid-row:2}
-.rq-facts{grid-column:2;grid-row:1 / 3;padding-top:0;border-top:0}
-.rq-note{grid-column:1 / -1}
-}
-@media (max-width:760px){
-.inbox{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-.col-list,.col-info,.col-chat,.rq-fine-out{grid-column:1;grid-row:auto}
-.col-list{order:1}.col-info{order:2}.col-chat{order:3}.rq-fine-out{order:4;padding-inline:4px}
-}</style>
+html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:not([class]){font-weight:700}</style>
 </helmet>
 
 <div class="{{appCls}}" style="background: #000000; color: #ffffff; font-family: 'Inter', Helvetica, Arial, sans-serif; display: flex; flex-direction: column;">
@@ -387,7 +319,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <button class="navmenu" type="button" aria-expanded="{{menuExpanded}}" aria-controls="mnav" ref="{{menuBtnRef}}" onClick="{{toggleMenu}}">{{menuLabel}}</button>
 <sc-if value="{{isHost}}" hint-placeholder-val="{{ false }}"><a class="btn go navbook" href="roster.html">Book a DJ</a></sc-if>
 <div class="acctwrap" ref="{{acctWrapRef}}">
-<button type="button" class="acct" ref="{{acctBtnRef}}" aria-label="Your account" aria-expanded="{{acctExpanded}}" onClick="{{toggleAcct}}">YOU</button>
+<button type="button" class="acct" ref="{{acctBtnRef}}" aria-label="Your account" aria-expanded="{{acctExpanded}}" onClick="{{toggleAcct}}">{{acctText}}</button>
 <sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
 <div class="acctmenu">
 <span class="acctwho">Signed in as <strong>{{whoName}}</strong></span>
@@ -404,7 +336,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <a class="nl" href="roster.html" onClick="{{closeMenu}}">The roster</a>
 <sc-if value="{{isDj}}" hint-placeholder-val="{{ true }}"><a class="nl" href="dashboard.html" onClick="{{closeMenu}}">Dashboard</a></sc-if>
 <sc-if value="{{isHost}}" hint-placeholder-val="{{ false }}"><a class="nl" href="index.html#how" onClick="{{closeMenu}}">How it works</a></sc-if>
-<sc-if value="{{isHost}}" hint-placeholder-val="{{ false }}"><a class="nl" href="artists.html" onClick="{{closeMenu}}">For artists</a><a class="nl" href="about.html">About</a></sc-if>
+<sc-if value="{{isHost}}" hint-placeholder-val="{{ false }}"><a class="nl" href="artists.html" onClick="{{closeMenu}}">For artists</a><a class="nl" href="about.html" onClick="{{closeMenu}}">About</a></sc-if>
 <a class="nl nlc" href="inbox.html" aria-current="page" onClick="{{closeMenu}}">{{navHere}}<sc-if value="{{navWaiting}}" hint-placeholder-val="{{ false }}"><span class="navcount" aria-hidden="true">{{navCount}}</span><span class="vh">{{navWaitingText}}</span></sc-if></a>
 <a class="nl" href="account.html" onClick="{{closeMenu}}">Your account</a>
 <a class="nl" href="index.html" onClick="{{logOut}}">Log out</a>
@@ -423,7 +355,6 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}">
 <main id="main" class="innew">
 <section class="in" aria-labelledby="in-h">
-<span class="in-room" aria-hidden="true"></span>
 <div class="in-wrap">
 <h1 id="in-h" class="in-h">Quiet in&nbsp;here.</h1>
 <p class="in-p">{{newLine}}</p>
@@ -450,43 +381,43 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <h1>{{listTitle}}</h1>
 <div class="filters" role="group" aria-label="Show requests">
 <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
-<button type="button" class="chip" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}}&nbsp;·&nbsp;{{f.count}}</button>
+<button type="button" class="chip" aria-pressed="{{f.on}}" onClick="{{f.pick}}"><sc-if value="{{f.dot}}" hint-placeholder-val="{{ false }}"><span class="nudge" aria-hidden="true"></span></sc-if>{{f.label}}&nbsp;·&nbsp;{{f.count}}<sc-if value="{{f.dot}}" hint-placeholder-val="{{ false }}"><span class="vh">{{f.waitText}}</span></sc-if></button>
 </sc-for>
 </div>
 </div>
 <div class="rows">
 <sc-for list="{{threads}}" as="t" hint-placeholder-count="3">
 <button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-current="{{t.current}}">
-<span class="tav"><span class="tini">{{t.ini}}</span></span>
+<span class="tav" aria-hidden="true"><span class="tini">{{t.ini}}</span></span>
 <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
 <span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px;"><span class="tname">{{t.name}}</span><span style="font-size: 12px; color: #a2a5a4; white-space: nowrap;">{{t.time}}</span></span>
-<span class="tstat dots"><span><span style="color: {{t.statusColor}};">{{t.status}}</span><span style="color: #a2a5a4; font-weight: 400;">{{t.date}}</span></span></span>
+<span class="tstat dots"><span><span style="color: {{t.statusColor}};"><sc-if value="{{t.nudge}}" hint-placeholder-val="{{ false }}"><span class="nudge" aria-hidden="true"></span></sc-if>{{t.status}}</span><span style="color: #a2a5a4; font-weight: 400;">{{t.date}}</span></span></span>
 <span class="preview">{{t.preview}}</span>
 </span>
 </button>
 </sc-for>
 </div>
-<sc-if value="{{listEmpty}}" hint-placeholder-val="{{ false }}">
-<p class="small" id="{{emptyId}}" style="padding: 8px clamp(16px, calc(1.6 * var(--vw)), 22px);">{{emptyText}}</p>
-</sc-if>
-<div class="listfoot"><a class="listlink" href="{{footHref}}">{{footText}}</a></div>
+<div class="listfoot"><a class="btn btn-cream rq-quiet" href="{{footHref}}">{{footText}}</a></div>
 </div>
 </aside>
 
-<sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}">
-<main class="col-chat" id="main" ref="{{chatRef}}">
+<sc-if value="{{tabEmpty}}" hint-placeholder-val="{{ false }}">
+<section class="rq-none" id="main" aria-labelledby="rq-none-h">
+<h2 id="rq-none-h">{{emptyText}}</h2>
+<p class="small">{{emptyMore}}</p>
+<sc-if value="{{emptyJump}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-cream" onClick="{{emptyGo}}">{{emptyJumpText}}</button></sc-if>
+</section>
+</sc-if>
 
-<div class="chathead">
-<div class="whohead">
-<span class="tav"><span class="tini">{{activeIni}}</span></span>
-<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
-<h2>{{activeName}}</h2>
-<span class="metaline">{{activeRole}}<sc-if value="{{pageOn}}" hint-placeholder-val="{{ false }}"> <a href="{{pageHref}}">See their&nbsp;page</a></sc-if></span>
-</div>
-</div>
-<sc-if value="{{outcomeOn}}" hint-placeholder-val="{{ false }}"><p class="outcome">{{outcome}}</p></sc-if>
+<sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}">
+<aside class="col-info panel" id="main" aria-label="The request" data-bg="black" ref="{{infoRef}}">
+<div class="rq-top">
+<p class="rq-tag" style="color: {{cardTagColor}};"><sc-if value="{{cardNudge}}" hint-placeholder-val="{{ true }}"><span class="nudge" aria-hidden="true"></span></sc-if>{{cardTag}}</p>
+<h2 tabindex="-1" ref="{{titleRef}}">{{cardTitle}}</h2>
+<div class="{{priceCls}}">{{cardPrice}}</div>
+<p class="small">{{cardSub}}</p>
 <sc-if value="{{stepsOn}}" hint-placeholder-val="{{ true }}">
-<ol class="steps steps3" aria-label="Request status">
+<ol class="steps" aria-label="Request status">
 <sc-for list="{{steps}}" as="step" hint-placeholder-count="3">
 <li aria-current="{{step.current}}">
 <span class="bar" style="background: {{step.bar}};"></span>
@@ -495,39 +426,6 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </sc-for>
 </ol>
 </sc-if>
-</div>
-
-<div class="chatbody">
-<div class="log" role="log" aria-label="Messages" ref="{{logRef}}">
-<sc-for list="{{lines}}" as="m" hint-placeholder-count="2">
-<sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}"><div class="sysline">{{m.text}}</div></sc-if>
-<sc-if value="{{m.isBub}}" hint-placeholder-val="{{ true }}"><div class="{{m.cls}}"><strong>{{m.head}}</strong>{{m.text}}</div></sc-if>
-</sc-for>
-<sc-if value="{{threadWait}}" hint-placeholder-val="{{ false }}"><div class="sysline" role="status">Getting the chat</div></sc-if>
-<sc-if value="{{threadFail}}" hint-placeholder-val="{{ false }}"><div class="sysline red" role="alert">The chat didn't load. It tries again in a moment.</div></sc-if>
-</div>
-
-<sc-if value="{{composerOn}}" hint-placeholder-val="{{ true }}">
-<form class="composer" onSubmit="{{send}}" aria-label="Write a message">
-<sc-if value="{{sayFail}}" hint-placeholder-val="{{ false }}"><p class="ferr rq-sayerr" role="alert">{{sayFailText}}</p></sc-if>
-<div class="composer-in">
-<label style="flex: 1 1 auto; display: flex; min-width: 0;"><span class="vh">Message</span><input type="text" value="{{draft}}" onInput="{{typeDraft}}" placeholder="{{draftHint}}" maxlength="2000" autocomplete="off" ref="{{composerRef}}"></label>
-<button class="{{sendCls}}" type="submit" aria-disabled="{{sendDisabled}}">Send</button>
-</div>
-</form>
-</sc-if>
-<sc-if value="{{closedNote}}" hint-placeholder-val="{{ false }}"><p class="rq-closed">This request is closed, so the chat is too.</p></sc-if>
-</div>
-</main>
-</sc-if>
-
-<sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}">
-<aside class="col-info panel" aria-label="The request" ref="{{infoRef}}">
-<div class="rq-top">
-<p class="rq-tag" style="color: {{cardTagColor}};">{{cardTag}}</p>
-<h2>{{cardTitle}}</h2>
-<div class="{{priceCls}}">{{cardPrice}}</div>
-<p class="small">{{cardSub}}</p>
 </div>
 <dl class="rq-facts">
 <sc-for list="{{factRows}}" as="r" hint-placeholder-count="3">
@@ -538,10 +436,10 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <sc-if value="{{showActions}}" hint-placeholder-val="{{ true }}">
 <div class="rq-stack">
 <div class="rq-btns">
-<sc-if value="{{canAccept}}" hint-placeholder-val="{{ true }}"><button class="btn btn-red btn-lg" type="button" onClick="{{accept}}" aria-busy="{{busy}}">{{acceptLabel}}</button></sc-if>
-<sc-if value="{{canOffer}}" hint-placeholder-val="{{ true }}"><button class="btn btn-ghost btn-lg" type="button" onClick="{{startOffer}}" ref="{{offerBtnRef}}">{{offerLabel}}</button></sc-if>
+<sc-if value="{{canAccept}}" hint-placeholder-val="{{ true }}"><button class="btn btn-red btn-lg" type="button" onClick="{{askAccept}}" ref="{{acceptBtnRef}}">{{acceptLabel}}</button></sc-if>
+<sc-if value="{{canOffer}}" hint-placeholder-val="{{ true }}"><button class="btn btn-cream btn-lg" type="button" onClick="{{startOffer}}" ref="{{offerBtnRef}}">{{offerLabel}}</button></sc-if>
 </div>
-<button class="decl" type="button" onClick="{{askDecline}}">{{declineLabel}}</button>
+<button class="btn btn-cream rq-quiet" type="button" onClick="{{askDecline}}" ref="{{declineBtnRef}}">{{declineLabel}}</button>
 </div>
 </sc-if>
 <sc-if value="{{offering}}" hint-placeholder-val="{{ false }}">
@@ -551,32 +449,81 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </label>
 <sc-if value="{{offerErr}}" hint-placeholder-val="{{ false }}"><span id="err-offer" class="ferr" role="alert">Type a number first, like&nbsp;2,400.</span></sc-if>
 <div class="rq-btns">
-<button class="btn btn-red" type="submit" aria-busy="{{busy}}">Send offer</button>
-<button class="decl" type="button" onClick="{{cancelOffer}}">Never mind</button>
+<button class="btn btn-red" type="submit" aria-busy="{{busy}}">{{sendOfferText}}</button>
+<button class="btn btn-cream rq-quiet" type="button" onClick="{{cancelOffer}}">Never mind</button>
 </div>
 </form>
 </sc-if>
-<sc-if value="{{declining}}" hint-placeholder-val="{{ false }}">
-<div class="box" role="group" aria-label="{{declineAsk}}">
-<span class="rq-strong">{{declineAsk}}</span>
+<sc-if value="{{accepting}}" hint-placeholder-val="{{ false }}">
+<div class="box" role="group" aria-labelledby="rq-ask-yes" onKeyDown="{{askKey}}">
+<span class="rq-strong" id="rq-ask-yes" tabindex="-1" ref="{{acceptAskRef}}">{{acceptAsk}}</span>
 <div class="rq-btns">
-<button class="btn btn-ink btn-sm" type="button" onClick="{{decline}}" ref="{{declineRef}}" aria-busy="{{busy}}">{{declineYes}}</button>
-<button class="decl" type="button" onClick="{{cancelDecline}}">Keep it</button>
+<button class="btn btn-red" type="button" onClick="{{accept}}" aria-busy="{{busy}}">{{yesAccept}}</button>
+<button class="btn btn-cream rq-quiet" type="button" onClick="{{cancelAccept}}">Not yet</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{declining}}" hint-placeholder-val="{{ false }}">
+<div class="box" role="group" aria-labelledby="rq-ask-no" onKeyDown="{{askKey}}">
+<span class="rq-strong" id="rq-ask-no" tabindex="-1" ref="{{declineAskRef}}">{{declineAsk}}</span>
+<div class="rq-btns">
+<button class="btn btn-red" type="button" onClick="{{decline}}" aria-busy="{{busy}}">{{declineYes}}</button>
+<button class="btn btn-cream rq-quiet" type="button" onClick="{{cancelDecline}}">Keep it</button>
 </div>
 </div>
 </sc-if>
 <sc-if value="{{showBox}}" hint-placeholder-val="{{ false }}">
-<div class="box" role="status">
+<div class="box">
 <span class="rq-strong">{{boxLine}}</span>
 <sc-if value="{{boxSubOn}}" hint-placeholder-val="{{ false }}"><span class="small">{{boxSub}}</span></sc-if>
-<sc-if value="{{canCallOff}}" hint-placeholder-val="{{ false }}"><button class="decl" type="button" onClick="{{askDecline}}">Call it off</button></sc-if>
+<sc-if value="{{canCallOff}}" hint-placeholder-val="{{ false }}"><button class="btn btn-cream rq-quiet" type="button" onClick="{{askDecline}}" ref="{{callOffRef}}">Call it off</button></sc-if>
 </div>
 </sc-if>
 <sc-if value="{{actFail}}" hint-placeholder-val="{{ false }}"><span class="ferr" role="alert">{{actFailText}}</span></sc-if>
 </div>
-<sc-if value="{{changeOn}}" hint-placeholder-val="{{ true }}"><p class="small rq-note">Something changed? Sort it out in the&nbsp;chat.</p></sc-if>
+<sc-if value="{{nextOn}}" hint-placeholder-val="{{ true }}"><p class="small rq-note">{{nextLine}}</p></sc-if>
+<p class="vh" role="status">{{said}}</p>
 <p class="small rq-fine rq-fine-in" style="text-wrap: wrap;">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
 </aside>
+</sc-if>
+
+<sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}">
+<main class="col-chat" ref="{{chatRef}}">
+
+<div class="chathead">
+<div class="whohead">
+<span class="tav" aria-hidden="true"><span class="tini">{{activeIni}}</span></span>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+<h2>{{activeName}}</h2>
+<span class="metaline">{{activeRole}}<sc-if value="{{pageOn}}" hint-placeholder-val="{{ false }}"> <a href="{{pageHref}}">See their&nbsp;page</a></sc-if></span>
+</div>
+</div>
+</div>
+
+<div class="chatbody">
+<div class="log" role="log" aria-label="{{logName}}" aria-live="{{logLive}}" ref="{{logRef}}">
+<sc-for list="{{lines}}" as="m" hint-placeholder-count="2">
+<sc-if value="{{m.isDay}}" hint-placeholder-val="{{ false }}"><div class="dayline">{{m.text}}</div></sc-if>
+<sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}"><div class="sysline">{{m.text}}</div></sc-if>
+<sc-if value="{{m.isBub}}" hint-placeholder-val="{{ true }}"><div class="{{m.cls}}"><strong class="{{m.headCls}}">{{m.head}}</strong>{{m.text}}</div></sc-if>
+</sc-for>
+<sc-if value="{{threadWait}}" hint-placeholder-val="{{ false }}"><div class="sysline" role="status">Getting the chat</div></sc-if>
+<sc-if value="{{threadFail}}" hint-placeholder-val="{{ false }}"><div class="sysline red" role="alert">The chat didn't load. It tries again in a moment.</div></sc-if>
+</div>
+
+<sc-if value="{{composerOn}}" hint-placeholder-val="{{ true }}">
+<form class="composer" onSubmit="{{send}}" aria-label="Write a message">
+<sc-if value="{{sayFail}}" hint-placeholder-val="{{ false }}"><p class="ferr rq-sayerr" role="alert">{{sayFailText}}</p></sc-if>
+<div class="composer-in">
+<label class="say" data-value="{{draft}}"><span class="vh">{{draftHint}}</span><textarea rows="1" value="{{draft}}" onInput="{{typeDraft}}" onKeyDown="{{draftKey}}" placeholder="{{draftHint}}" maxlength="2000" autocomplete="off" ref="{{composerRef}}" aria-describedby="{{countId}}"></textarea></label>
+<button class="{{sendCls}}" type="submit" aria-disabled="{{sendDisabled}}">Send</button>
+</div>
+<sc-if value="{{countOn}}" hint-placeholder-val="{{ false }}"><p class="rq-count" id="rq-count">{{countText}}</p></sc-if>
+</form>
+</sc-if>
+<sc-if value="{{closedNote}}" hint-placeholder-val="{{ false }}"><p class="rq-closed">This request is closed, so the chat is too.</p></sc-if>
+</div>
+</main>
 </sc-if>
 <p class="small rq-fine rq-fine-out" style="text-wrap: wrap;">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
 
@@ -588,10 +535,11 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 var RQ_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 var RQ_FILTERS = [{ key: 'open', label: 'Open' }, { key: 'accepted', label: 'Accepted' }, { key: 'closed', label: 'Closed' }];
 var RQ_STEPS = [{ key: 'sent', label: 'Sent' }, { key: 'offer', label: 'Offer' }, { key: 'accepted', label: 'Accepted' }];
+var RQ_GROUP_MS = 10 * 60 * 1000;
+var RQ_SLOW_MS = 20000, RQ_QUICK_MS = 6000, RQ_LIVE_MS = 5 * 60 * 1000;
 function rqApi() { var b = typeof window !== 'undefined' ? window.BOOKD : null; return b && b.ready && b.inbox ? b.inbox : null; }
 function rqMoney(n) { return n == null ? '' : '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function rqGroup(status) { return status === 'accepted' ? 'accepted' : (status === 'closed' ? 'closed' : 'open'); }
-function rqMove(q) { return q.status === 'sent' ? 'dj' : (q.status === 'offer' ? 'host' : ''); }
 function rqNight(iso) {
 var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
 if (!m) return '';
@@ -607,16 +555,25 @@ if (rqSameDay(d, now)) return rqClock(d);
 if (rqSameDay(d, y)) return 'Yesterday';
 return RQ_MON[d.getMonth()] + '\u00a0' + d.getDate();
 }
-function rqWhen(ts) {
-var d = new Date(ts);
+function rqTime(ts) { var d = new Date(ts); return isNaN(d) ? '' : rqClock(d); }
+function rqDay(ts) {
+var d = new Date(ts), now = new Date(), y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
 if (isNaN(d)) return '';
-return rqSameDay(d, new Date()) ? rqClock(d) : RQ_MON[d.getMonth()] + '\u00a0' + d.getDate() + ', ' + rqClock(d);
+if (rqSameDay(d, now)) return 'Today';
+if (rqSameDay(d, y)) return 'Yesterday';
+return RQ_DOW[d.getDay()] + ', ' + RQ_MON[d.getMonth()] + '\u00a0' + d.getDate() + (d.getFullYear() === now.getFullYear() ? '' : ', ' + d.getFullYear());
 }
+function rqDayKey(ts) { var d = new Date(ts); return isNaN(d) ? '' : d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function rqIni(name) { return (String(name || '').replace(/[^A-Za-z0-9]/g, '').charAt(0) || '?').toUpperCase(); }
-function rqPreview(q, mine, who) {
+function rqInitials(name, email) {
+var w = String(name || '').trim().split(/\s+/).filter(Boolean);
+if (w.length) return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+return String(email || '').trim().charAt(0).toUpperCase();
+}
+function rqPreview(q, who) {
 if (q.lastKind === 'offer') return who + ' named a price: ' + rqMoney(q.fee) + '.';
 if (q.lastKind === 'yes') return who + ' said yes' + (q.fee ? ' at ' + rqMoney(q.fee) : '') + '.';
-if (q.lastKind === 'no') return who + ' closed this one.';
+if (q.lastKind === 'no') return q.fee != null ? who + ' closed this one.' : (q.lastSide === 'dj' ? who + ' declined.' : who + ' took it back.');
 return q.lastText ? who + ': ' + q.lastText : who + ' asked.';
 }
 function rqAnswer(m, who, passed, agreed) {
@@ -625,11 +582,12 @@ if (m.kind === 'yes') return who + ' said yes' + (m.amount ? ' at ' + rqMoney(m.
 if (agreed) return who + ' called off the night';
 return m.side === 'dj' ? who + ' declined' : (passed ? who + ' passed on the price' : who + ' took the request back');
 }
-function rqPassed(q) {
-var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-return !!q && /^\d{4}-\d{2}-\d{2}$/.test(q.date || '') && q.date < today;
+function rqSaid(action, status, isDj, amount) {
+if (action === 'accept') return 'You said yes at ' + rqMoney(amount) + '.';
+if (action === 'offer') return 'Your price of ' + rqMoney(amount) + ' is sent.';
+if (status === 'accepted') return 'You called off the night.';
+return isDj ? 'You declined this one.' : (status === 'offer' ? 'You passed on the price.' : 'You took this one back.');
 }
-function rqNew(q) { var b = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.inbox : null; return !!(b && b.isNew && b.isNew(q)); }
 function rqFail(code) {
 if (code === 'offline') return "You're offline. Try again once you're\u00a0back.";
 if (code === 'rate') return 'Too many in the last hour. Try again\u00a0later.';
@@ -638,13 +596,25 @@ if (code === 'signedOut') return 'You were logged out. Log in again, then try\u0
 if (code === 'passed') return 'This night has passed, so it can only be\u00a0closed.';
 return 'Something went wrong on our side. Try\u00a0again.';
 }
-var NAV6_DEFAULTS = {
-inboxHref: 'inbox.html', curInbox: 'false', curAccount: 'false',
-dashHref: 'dashboard.html', curDash: 'false', reqHref: 'account.html', curReq: 'false',
-seeOn: true, seeHref: 'account.html', signedIn: 'Kaytran',
-curRoster: 'false', curJoin: 'false', curLogin: 'false', loginHref: 'login.html', bookHref: 'roster.html', bookNow: null,
-waiting: 0, shell: ''
-};
+var RQ_DRAFTS = 'bookd.inbox.drafts';
+function rqDrafts() { try { var m = JSON.parse(sessionStorage.getItem(RQ_DRAFTS) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
+function rqDraftGet(id) { return id ? String(rqDrafts()[id] || '') : ''; }
+function rqDraftSet(id, text) {
+if (!id) return;
+try {
+var m = rqDrafts();
+if (String(text || '').trim()) m[id] = String(text).slice(0, 2000); else delete m[id];
+sessionStorage.setItem(RQ_DRAFTS, JSON.stringify(m));
+} catch (e) {}
+}
+function rqAddress(id) {
+if (typeof window === 'undefined' || !window.history || !window.history.replaceState) return;
+var want = id ? '#' + id : '';
+if (String(window.location.hash || '') === want) return;
+try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + want); } catch (e) {}
+}
+function rqTouch() { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches; }
+var NAV6_DEFAULTS = { waiting: 0 };
 function nav6Init(self) {
 var n = self.nav6 = { btn: null, acctBtn: null, acctWrap: null, on: false };
 if (!self.state) self.state = {};
@@ -656,17 +626,23 @@ n.acctWrapRef = function (el) { n.acctWrap = el; };
 n.key = function (e) { nav6Key(self, e); };
 n.focusIn = function (e) { nav6FocusIn(self, e); };
 n.down = function (e) { nav6Down(self, e); };
+n.resize = function () { if (self.state.menuOpen && !nav6Items(n)) nav6Set(self, { menuOpen: false }); };
 n.toggleMenu = function () { nav6Set(self, { menuOpen: !self.state.menuOpen, acctOpen: false }); };
 n.closeMenu = function () { nav6Set(self, { menuOpen: false }); };
 n.toggleAcct = function () { nav6Set(self, { acctOpen: !self.state.acctOpen, menuOpen: false }); };
-self.setMenu = function (open) { nav6Set(self, { menuOpen: !!open, acctOpen: false }); };
+}
+function nav6Behind(open) {
+if (typeof document === 'undefined') return;
+var head = document.querySelector('header'), kids = head && head.parentNode ? head.parentNode.children : [];
+for (var i = 0; i < kids.length; i++) if (kids[i] !== head) { if (open) kids[i].setAttribute('inert', ''); else kids[i].removeAttribute('inert'); }
+document.documentElement.classList.toggle('nav6-open', !!open);
 }
 function nav6Set(self, patch) {
 var st = self.state || {};
 var menu = 'menuOpen' in patch ? !!patch.menuOpen : !!st.menuOpen;
 var acct = 'acctOpen' in patch ? !!patch.acctOpen : !!st.acctOpen;
 if (menu !== !!st.menuOpen || acct !== !!st.acctOpen) self.setState({ menuOpen: menu, acctOpen: acct });
-nav6Listen(self, menu || acct);
+nav6Listen(self, menu || acct); nav6Behind(menu);
 }
 function nav6Listen(self, on) {
 var n = self.nav6;
@@ -676,8 +652,9 @@ var f = on ? 'addEventListener' : 'removeEventListener';
 document[f]('keydown', n.key);
 document[f]('focusin', n.focusIn);
 document[f]('pointerdown', n.down, true);
+window[f]('resize', n.resize);
 }
-function nav6Off(self) { nav6Listen(self, false); }
+function nav6Off(self) { nav6Listen(self, false); nav6Behind(false); }
 function nav6Items(n) {
 var m = typeof document !== 'undefined' ? document.getElementById('mnav') : null;
 if (!n.btn || !m || !n.btn.getClientRects().length || !m.getClientRects().length) return null;
@@ -721,14 +698,7 @@ menuOpen: !!st.menuOpen, menuExpanded: st.menuOpen ? 'true' : 'false', menuLabel
 menuBtnRef: n.btnRef, toggleMenu: n.toggleMenu, closeMenu: n.closeMenu,
 acctOpen: !!st.acctOpen, acctExpanded: st.acctOpen ? 'true' : 'false',
 acctBtnRef: n.acctBtnRef, acctWrapRef: n.acctWrapRef, toggleAcct: n.toggleAcct,
-inboxHref: c.inboxHref, curInbox: c.curInbox, curAccount: c.curAccount,
-dashHref: c.dashHref, curDash: c.curDash, reqHref: c.reqHref, curReq: c.curReq,
-seeOn: !!c.seeOn, seeHref: c.seeHref, signedIn: c.signedIn,
-navWaiting: count > 0, navCount: String(count), navWaitingText: ' (' + count + ' waiting on you)',
-curRoster: c.curRoster, curJoin: c.curJoin, curLogin: c.curLogin, loginHref: c.loginHref, bookHref: c.bookHref,
-bookNow: typeof c.bookNow === 'function' ? c.bookNow : n.closeMenu,
-pubNav: c.shell === 'public', hostNav: c.shell === 'host', djNav: c.shell === 'dj',
-outsideDown: undefined
+navWaiting: count > 0, navCount: String(count), navWaitingText: ' (' + count + ' waiting on you)'
 };
 }
 class Component extends DCLogic {
@@ -738,20 +708,29 @@ var self = this;
 this.state = {
 phase: 'loading', code: '', me: null, side: '',
 reqs: [], active: '', filter: 'open',
-lines: [], linesFor: '', linesPhase: '',
-draft: '', drafts: {}, saying: false, sayFail: '',
-offering: false, offerAmt: '', offerErr: false, declining: false, busy: false, actFail: ''
+lines: [], linesFor: '', linesPhase: '', liveFor: '',
+draft: '', saying: false, sayFail: '', pending: null,
+offering: false, offerAmt: '', offerErr: false, accepting: false, declining: false, busy: false, actFail: '', said: ''
 };
 this.alive = false;
 this.els = {};
+this.keys = {};
+this.seq = 0;
+this.touched = 0;
+this.logEnd = true;
 this.wantFocus = '';
 this.viewSig = '';
-this.logRef = function (el) { self.logEl = el; };
+var ref = function (name) { return function (el) { self.els[name] = el; }; };
+this.composerRef = ref('composer'); this.offerRef = ref('offer'); this.offerBtnRef = ref('offerBtn'); this.titleRef = ref('title');
+this.acceptBtnRef = ref('acceptBtn'); this.acceptAskRef = ref('acceptAsk');
+this.declineBtnRef = ref('declineBtn'); this.declineAskRef = ref('declineAsk'); this.callOffRef = ref('callOff');
 this.chatRef = function (el) { self.chatEl = el; };
-this.composerRef = function (el) { self.els.composer = el; };
-this.offerRef = function (el) { self.els.offer = el; };
-this.offerBtnRef = function (el) { self.els.offerBtn = el; };
-this.declineRef = function (el) { self.els.decline = el; };
+this.onLogScroll = function () { var l = self.logEl; if (l) self.logEnd = l.scrollHeight - l.clientHeight - l.scrollTop < 80; };
+this.logRef = function (el) {
+if (self.logEl && self.logEl !== el) self.logEl.removeEventListener('scroll', self.onLogScroll);
+self.logEl = el;
+if (el) el.addEventListener('scroll', self.onLogScroll, { passive: true });
+};
 this.infoCut = function () { var el = self.infoEl; if (el && el.classList) el.classList.toggle('cut', el.scrollHeight - el.clientHeight - el.scrollTop > 28); };
 this.infoRef = function (el) {
 if (self.infoEl && self.infoEl !== el) self.infoEl.removeEventListener('scroll', self.infoCut);
@@ -759,6 +738,10 @@ self.infoEl = el;
 if (el) { el.addEventListener('scroll', self.infoCut, { passive: true }); self.infoCut(); }
 };
 this.onSeen = function () { if (typeof document !== 'undefined' && !document.hidden) self.refresh(); };
+this.onHash = function () {
+var id = String(window.location.hash || '').replace(/^#/, ''), list = self.state.reqs, i;
+for (i = 0; i < list.length; i++) if (list[i].id === id && id !== self.state.active) self.pickThread(id, rqGroup(list[i].status));
+};
 this.logOut = function (e) {
 if (e && e.preventDefault) e.preventDefault();
 var b = window.BOOKD, home = function () { window.location.href = 'index.html'; };
@@ -770,25 +753,38 @@ componentDidMount() {
 var self = this;
 this.alive = true;
 this.load(true);
-this.timer = setInterval(function () { self.refresh(); }, 20000);
+this.timer = setInterval(function () { self.refresh(); }, RQ_SLOW_MS);
+this.quick = setInterval(function () { self.quickLook(); }, RQ_QUICK_MS);
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onSeen);
-if (typeof window !== 'undefined') window.addEventListener('resize', this.infoCut);
+if (typeof window !== 'undefined') { window.addEventListener('resize', this.infoCut); window.addEventListener('hashchange', this.onHash); }
 }
 componentWillUnmount() {
 this.alive = false;
 if (this.timer) clearInterval(this.timer);
+if (this.quick) clearInterval(this.quick);
 if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onSeen);
-if (typeof window !== 'undefined') window.removeEventListener('resize', this.infoCut);
+if (typeof window !== 'undefined') { window.removeEventListener('resize', this.infoCut); window.removeEventListener('hashchange', this.onHash); }
 if (this.infoEl) this.infoEl.removeEventListener('scroll', this.infoCut);
+if (this.logEl) this.logEl.removeEventListener('scroll', this.onLogScroll);
 this.infoEl = null;
+this.logEl = null;
 nav6Off(this);
 this.els = {};
 }
 componentDidUpdate() {
 this.syncView();
 this.infoCut();
-var st = this.state;
-if (st.side && typeof document !== 'undefined') { var t = (st.side === 'dj' ? 'Requests' : 'Inbox') + ' \u00b7 BOOKD'; if (document.title !== t) document.title = t; }
+var st = this.state, IN = rqApi(), open = this.cur();
+if (IN && open && st.linesFor === open.id && st.linesPhase === 'ready' && IN.isNew(open)) {
+IN.markSeen(open);
+if (!IN.isNew(open)) this.forceUpdate();
+}
+if (st.linesPhase === 'ready' && st.linesFor === st.active && st.liveFor !== st.active) this.setState({ liveFor: st.active });
+if (IN && st.side && typeof document !== 'undefined') {
+var waiting = st.phase === 'ready' ? st.reqs.filter(IN.wants).length : 0;
+var t = (waiting ? '(' + waiting + ') ' : '') + (st.side === 'dj' ? 'Requests' : 'Inbox') + ' \u00b7 BOOKD';
+if (document.title !== t) document.title = t;
+}
 if (this.wantChat) {
 this.wantChat = false;
 var top = this.infoEl || this.chatEl;
@@ -798,22 +794,35 @@ var name = this.wantFocus;
 if (!name) return;
 this.wantFocus = '';
 var el = this.els[name];
-if (el && el.focus) {
+if (!el || !el.focus) return;
+if (name === 'title') {
+var phone = window.innerWidth <= 760;
+if (phone && this.infoEl && this.infoEl.scrollIntoView) this.infoEl.scrollIntoView({ block: 'start' });
+el.focus({ preventScroll: phone });
+return;
+}
 el.focus();
 if (name === 'offer' && el.select) el.select();
 var box = el.closest ? (el.closest('.box') || el) : el;
 if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
 }
-}
 syncView() {
 var st = this.state, log = this.logEl;
-var req = this.cur(), n = st.linesFor === st.active ? st.lines.length : 0;
+var req = this.cur(), n = (st.linesFor === st.active ? st.lines.length : 0) + (st.pending && st.pending.id === st.active ? 1 : 0);
 var sig = st.active + ':' + n + ':' + (req ? req.status : '') + ':' + st.linesPhase;
 if (sig === this.viewSig || !log) return;
-var grew = this.viewFor === st.active && n > (this.viewN || 0);
+var opened = this.viewFor !== st.active, grew = !opened && n > (this.viewN || 0), mine = this.ownLine;
+this.ownLine = false;
 this.viewSig = sig; this.viewFor = st.active; this.viewN = n;
-if (log.scrollHeight > log.clientHeight + 2) log.scrollTop = log.scrollHeight;
-else if (grew && log.lastElementChild && log.lastElementChild.scrollIntoView && log.getBoundingClientRect().top < (window.innerHeight || 0) - 120) log.lastElementChild.scrollIntoView({ block: 'nearest' });
+if (opened) this.logEnd = true;
+if (log.scrollHeight > log.clientHeight + 2) {
+if (opened || mine || this.logEnd) log.scrollTop = log.scrollHeight;
+return;
+}
+var last = st.linesFor === st.active ? st.lines[st.lines.length - 1] : null;
+if (!grew || (!mine && last && last.side === st.side && last.kind !== 'msg') || !log.lastElementChild || !log.lastElementChild.scrollIntoView) return;
+var r = log.getBoundingClientRect(), vh = window.innerHeight || 0;
+if (mine || (r.top < vh - 120 && r.bottom < vh + 160)) log.lastElementChild.scrollIntoView({ block: 'nearest' });
 }
 cur() {
 var id = this.state.active, list = this.state.reqs, i;
@@ -837,17 +846,23 @@ var reqs = r.requests.filter(function (q) { return q.side === side; });
 var patch = { phase: 'ready', code: '', me: r.me, side: side, reqs: reqs };
 var still = st.active && reqs.some(function (q) { return q.id === st.active; });
 var here = st.phase === 'ready' && !st.active && reqs.length ? reqs.filter(function (q) { return rqGroup(q.status) === st.filter; }) : null;
-if (here) {
-patch.active = here[0] ? here[0].id : '';
-patch.lines = []; patch.linesFor = patch.active; patch.linesPhase = here[0] ? 'loading' : '';
-} else if (!still) {
+var pick = null;
+if (here) pick = here[0] || null;
+else if (!still) {
 var want = String(window.location.hash || '').replace(/^#/, ''), by = function (f) { return reqs.filter(f)[0] || null; };
-var pick = by(function (q) { return q.id === want; }) || by(function (q) { return rqMove(q) === side; }) || by(function (q) { return rqGroup(q.status) === 'open'; }) || reqs[0] || null;
-patch.active = pick ? pick.id : '';
+var ahead = function (q) { return !api.passed(q); };
+pick = by(function (q) { return q.id === want; }) || by(function (q) { return api.waitsOn(q) === side && ahead(q); }) || by(api.isNew)
+|| by(function (q) { return rqGroup(q.status) === 'open' && ahead(q); }) || by(function (q) { return q.status === 'accepted' && ahead(q); }) || reqs[0] || null;
 patch.filter = pick ? rqGroup(pick.status) : 'open';
+}
+if (here || !still) {
+patch.active = pick ? pick.id : '';
 patch.lines = []; patch.linesFor = patch.active; patch.linesPhase = pick ? 'loading' : '';
+patch.draft = rqDraftGet(patch.active);
+self.touched = Date.now();
 }
 self.setState(patch);
+if (here || !still) rqAddress(patch.active);
 var id = still ? st.active : patch.active;
 if (id) self.loadThread(id);
 });
@@ -857,24 +872,34 @@ var st = this.state;
 if (!this.alive || st.phase !== 'ready' || st.busy || st.saying || (typeof document !== 'undefined' && document.hidden)) return;
 this.load(false);
 }
+quickLook() {
+var st = this.state;
+if (!this.alive || st.phase !== 'ready' || !st.active || st.busy || st.saying || (typeof document !== 'undefined' && document.hidden)) return;
+if (Date.now() - this.touched > RQ_LIVE_MS) return;
+this.loadThread(st.active);
+}
 loadThread(id) {
 var self = this, api = rqApi();
 if (!api) return;
 api.thread(id).then(function (r) {
 if (!self.alive || self.state.active !== id) return;
 if (!r || !r.ok) { if (self.state.linesPhase !== 'ready') self.setState({ linesFor: id, linesPhase: 'failed' }); return; }
+var st = self.state, had = st.linesFor === id && st.linesPhase === 'ready' ? st.lines.length : r.lines.length;
+var theirs = r.lines.slice(had).filter(function (m) { return m.side !== st.side; });
+if (theirs.length) self.touched = Date.now();
 self.setState({ lines: r.lines, linesFor: id, linesPhase: 'ready' });
+if (theirs.some(function (m) { return m.kind !== 'msg'; })) self.load(false);
 });
 }
-pickThread(id) {
-var st = this.state;
-if (st.active === id) return;
-var drafts = {}, k;
-for (k in st.drafts) drafts[k] = st.drafts[k];
-drafts[st.active] = st.draft;
+pickThread(id, filter) {
+if (this.state.active === id) return;
 this.wantChat = true;
-this.setState({ active: id, drafts: drafts, draft: drafts[id] || '', lines: [], linesFor: id, linesPhase: 'loading',
-offering: false, offerErr: false, declining: false, actFail: '', sayFail: '' });
+this.touched = Date.now();
+var patch = { active: id, draft: rqDraftGet(id), lines: [], linesFor: id, linesPhase: 'loading',
+offering: false, offerErr: false, accepting: false, declining: false, actFail: '', sayFail: '', said: '' };
+if (filter) patch.filter = filter;
+this.setState(patch);
+rqAddress(id);
 this.loadThread(id);
 }
 pickFilter(key) {
@@ -885,25 +910,28 @@ var open = this.cur();
 if (open && rqGroup(open.status) === key) return;
 var first = st.reqs.filter(function (q) { return rqGroup(q.status) === key; })[0];
 if (first) return this.pickThread(first.id);
-var drafts = {}, k;
-for (k in st.drafts) drafts[k] = st.drafts[k];
-if (st.active) drafts[st.active] = st.draft;
-this.setState({ active: '', drafts: drafts, draft: '', lines: [], linesFor: '', linesPhase: '',
-offering: false, offerErr: false, declining: false, actFail: '', sayFail: '' });
+this.setState({ active: '', draft: '', lines: [], linesFor: '', linesPhase: '',
+offering: false, offerErr: false, accepting: false, declining: false, actFail: '', sayFail: '', said: '' });
+rqAddress('');
 }
 act(action, fee) {
-var self = this, api = rqApi(), id = this.state.active;
-if (!api || !id || this.state.busy) return;
-this.setState({ busy: true, actFail: '' });
+var self = this, api = rqApi(), st = this.state, id = st.active, req = this.cur();
+if (!api || !id || !req || st.busy) return;
+var isDj = st.side === 'dj', status = req.status;
+this.touched = Date.now();
+this.setState({ busy: true, actFail: '', said: '' });
 api.answer(id, action, fee).then(function (r) {
 if (!self.alive) return;
 if (!r || !r.ok) {
-var code = (r && r.code) || 'unknown';
-self.setState({ busy: false, actFail: code, offering: code === 'invalid' ? false : self.state.offering, declining: false });
+var code = (r && r.code) || 'unknown', form = action === 'offer' && code !== 'invalid';
+self.wantFocus = code === 'invalid' ? 'title' : (form ? 'offer' : (action === 'accept' ? 'acceptBtn' : (status === 'accepted' ? 'callOff' : 'declineBtn')));
+self.setState({ busy: false, actFail: code, offering: form, accepting: false, declining: false });
 if (code === 'invalid') self.load(false);
 return;
 }
-self.setState({ busy: false, actFail: '', offering: false, offerAmt: '', offerErr: false, declining: false, filter: rqGroup(r.status) });
+self.wantFocus = 'title';
+self.setState({ busy: false, actFail: '', offering: false, offerAmt: '', offerErr: false, accepting: false, declining: false,
+filter: rqGroup(r.status), said: rqSaid(action, status, isDj, fee) });
 self.load(false);
 });
 }
@@ -911,33 +939,42 @@ say(e) {
 if (e && e.preventDefault) e.preventDefault();
 var self = this, api = rqApi(), st = this.state, id = st.active, text = String(st.draft || '').trim();
 if (!api || !id || !text || st.saying) return;
-this.setState({ saying: true, sayFail: '' });
+var key = 'mine-' + (++this.seq);
+rqDraftSet(id, '');
+this.ownLine = true;
+this.touched = Date.now();
+this.wantFocus = 'composer';
+this.setState({ saying: true, sayFail: '', draft: '', pending: { key: key, id: id, text: text, at: new Date().toISOString() } });
 api.say(id, text).then(function (r) {
 if (!self.alive) return;
-var now = self.state;
+var now = self.state, here = now.active === id;
 if (!r || !r.ok) {
-self.setState({ saying: false, sayFail: (r && r.code) || 'unknown' });
+var since = here ? String(now.draft || '') : rqDraftGet(id), back = since.trim() ? text + '\n' + since : text;
+rqDraftSet(id, back);
+if (here) self.wantFocus = 'composer';
+self.setState({ saying: false, pending: null, sayFail: here ? ((r && r.code) || 'unknown') : '', draft: here ? back : now.draft });
 if (r && r.code === 'invalid') self.load(false);
 return;
 }
-var here = now.active === id;
-self.setState({ saying: false, sayFail: '', draft: here ? '' : now.draft,
+self.keys[r.line.id] = key;
+self.setState({ saying: false, sayFail: '', pending: null,
 lines: here && now.linesFor === id ? now.lines.concat([r.line]) : now.lines });
-self.wantFocus = here ? 'composer' : '';
 self.load(false);
 });
 }
 renderVals() {
-var self = this, st = this.state;
+var self = this, st = this.state, IN = rqApi();
 var side = st.side || 'dj', isDj = side === 'dj', ready = st.phase === 'ready';
 var reqs = st.reqs || [], req = this.cur();
 var appOn = ready && reqs.length > 0, isNew = ready && !appOn;
 var first = function (q) { return String((isDj ? q.hostName : q.djName) || '').split(' ')[0] || (isDj ? 'The host' : 'The DJ'); };
-var waiting = reqs.filter(function (q) { return (rqMove(q) === side && !rqPassed(q)) || rqNew(q); }).length;
+var waiting = ready ? reqs.filter(IN.wants).length : 0;
 var nav = nav6Vals(this, { waiting: waiting });
+var who = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.who : null;
 var base = {
 appCls: appOn ? 'app' : 'app app-new',
 isDj: isDj, isHost: !isDj, navHere: isDj ? 'Requests' : 'Inbox', whoName: (st.me && st.me.name) || 'you', logOut: this.logOut,
+acctText: rqInitials((st.me && st.me.name) || (who && who.name) || '', st.me && st.me.email) || 'YOU',
 loading: st.phase === 'loading', failed: st.phase === 'failed', failText: rqFail(st.code === 'invalid' ? 'unknown' : st.code), retry: function () { self.load(true); },
 isNew: isNew, appOn: appOn,
 newLine: isDj ? 'Hosts find you through your page and your dates. When one asks, the request lands\u00a0here.' : 'Ask a DJ about your night and the answer lands\u00a0here.',
@@ -947,39 +984,42 @@ newSteps: isDj
 : [{ key: 'a', k: 'Your request', v: 'The night, the place and your\u00a0budget.' }, { key: 'b', k: 'Their answer', v: 'A yes, a no or a\u00a0price.' }, { key: 'c', k: 'The chat', v: 'You and the DJ. No email\u00a0chains.' }]
 };
 if (!appOn) return Object.assign(base, nav);
-var counts = { open: 0, accepted: 0, closed: 0 };
-reqs.forEach(function (q) { counts[rqGroup(q.status)]++; });
+var counts = { open: 0, accepted: 0, closed: 0 }, wants = { open: 0, accepted: 0, closed: 0 };
+reqs.forEach(function (q) { var g = rqGroup(q.status); counts[g]++; if (IN.wants(q)) wants[g]++; });
 var filters = RQ_FILTERS.map(function (f) {
-return { key: f.key, label: f.label, count: counts[f.key], on: st.filter === f.key ? 'true' : 'false', pick: function () { self.pickFilter(f.key); } };
+return { key: f.key, label: f.label, count: counts[f.key], on: st.filter === f.key ? 'true' : 'false',
+dot: wants[f.key] > 0, waitText: ' (' + wants[f.key] + ' waiting on you)', pick: function () { self.pickFilter(f.key); } };
 });
 var threads = reqs.filter(function (q) { return rqGroup(q.status) === st.filter; }).map(function (q) {
-var gone = rqPassed(q) && q.status !== 'accepted' && q.status !== 'closed';
-var mine = rqMove(q) === side && !gone, on = q.id === st.active, name = (isDj ? q.hostName : q.djName) || (isDj ? 'A host' : 'A DJ');
-var fresh = !on && rqNew(q), theyWrote = q.lastKind === 'msg' && q.lastSide !== side;
+var gone = IN.passed(q) && q.status !== 'accepted' && q.status !== 'closed';
+var mine = IN.waitsOn(q) === side && !gone, on = q.id === st.active, name = (isDj ? q.hostName : q.djName) || (isDj ? 'A host' : 'A DJ');
+var fresh = !on && IN.isNew(q), theyWrote = q.lastKind === 'msg' && q.lastSide !== side;
 return {
 key: q.id, cls: 'thread' + (on ? ' on' : ''), current: on ? 'true' : 'false', ini: rqIni(name), name: name, time: rqShort(q.at),
 status: q.status === 'closed' ? 'Closed' : (mine ? 'Your move' : (fresh && theyWrote ? 'New message' : (q.status === 'accepted' ? 'Accepted' : (gone ? 'Night passed' : (theyWrote ? first(q) + ' wrote' : 'Waiting on ' + first(q)))))),
-statusColor: mine || fresh ? '#d31110' : '#ffffff', date: rqNight(q.date),
-preview: rqPreview(q, q.lastSide === side, q.lastSide === side ? 'You' : first(q)),
+statusColor: mine || fresh ? '#fffde9' : '#ffffff', nudge: mine || fresh, date: rqNight(q.date),
+preview: rqPreview(q, q.lastSide === side ? 'You' : first(q)),
 pick: function () { self.pickThread(q.id); }
 };
 });
+var jump = req ? null : RQ_FILTERS.filter(function (f) { return f.key !== st.filter && counts[f.key] > 0; })[0] || null;
 var listVals = {
 listAria: isDj ? 'Requests' : 'Inbox', listTitle: isDj ? 'Requests.' : 'Inbox.',
-filters: filters, threads: threads, listEmpty: threads.length === 0,
-emptyText: { open: 'Nothing open. Enjoy the\u00a0quiet.', accepted: 'Nothing accepted\u00a0yet.', closed: 'Nothing closed.' }[st.filter],
-emptyId: req ? '' : 'main',
+filters: filters, threads: threads,
 footHref: isDj ? 'dashboard.html' : 'roster.html', footText: isDj ? 'Back to my dashboard' : 'See the roster',
-reqOn: !!req
+reqOn: !!req, tabEmpty: !req,
+emptyText: { open: 'Nothing open. Enjoy the\u00a0quiet.', accepted: 'Nothing accepted\u00a0yet.', closed: 'Nothing closed.' }[st.filter],
+emptyMore: { open: isDj ? 'New requests from hosts land\u00a0here.' : 'Ask a DJ about your night and it lands\u00a0here.', accepted: 'A night moves here once you both say\u00a0yes.', closed: 'Requests that were declined, taken back or called off land\u00a0here.' }[st.filter],
+emptyJump: !!jump, emptyJumpText: jump ? 'Show ' + jump.label.toLowerCase() + ' requests' : '', emptyGo: function () { if (jump) self.pickFilter(jump.key); }
 };
 if (!req) return Object.assign(base, listVals, nav);
 var other = first(req), otherName = (isDj ? req.hostName : req.djName) || other;
-var status = req.status, closed = status === 'closed';
-var gone = rqPassed(req) && !closed && status !== 'accepted', myMove = rqMove(req) === side && !gone;
+var status = req.status, closed = status === 'closed', past = IN.passed(req);
+var gone = past && !closed && status !== 'accepted', myMove = IN.waitsOn(req) === side && !gone;
 var cur = { sent: 0, offer: 1, accepted: 2 }[status];
 var steps = RQ_STEPS.map(function (x, i) {
 var on = i === cur;
-return { key: x.key, label: x.label, bar: on ? '#d31110' : (i < cur ? '#000000' : '#a2a5a4'), text: on ? '#d31110' : (i < cur ? '#000000' : '#6b6e6d'), current: on ? 'step' : 'false' };
+return { key: x.key, label: x.label, bar: on ? '#d31110' : (i < cur ? '#fffde9' : '#a2a5a4'), text: on ? '#ffffff' : (i < cur ? '#fffde9' : '#a2a5a4'), current: on ? 'step' : 'false' };
 });
 var byMe = req.closedBy === side;
 var chatIn = st.linesFor === req.id && st.linesPhase === 'ready';
@@ -987,18 +1027,33 @@ var agreed = chatIn && st.lines.some(function (m) { return m.kind === 'yes'; });
 var hostWhy = req.fee == null ? 'back' : (!chatIn ? 'unsure' : (agreed ? 'back' : 'passed'));
 var hostOut = hostWhy === 'passed' ? ' passed on the price.' : (hostWhy === 'unsure' ? ' closed this one.' : ' took this one back.');
 var outcome = !closed ? '' : (agreed ? (byMe ? 'You' : other) + ' called off the\u00a0night.' : (req.closedBy === 'dj' ? (byMe ? 'You declined this one.' : other + ' declined this one.') : (byMe ? 'You' : other) + hostOut));
-if (chatIn && window.BOOKD && window.BOOKD.inbox && window.BOOKD.inbox.markSeen) window.BOOKD.inbox.markSeen(req);
-var lines = [{ key: 'sent', isSys: true, isBub: false, text: 'Request sent \u00b7 ' + rqWhen(req.sentAt), cls: '', head: '' }];
-if (req.note) lines.push({ key: 'note', isSys: false, isBub: true, cls: isDj ? 'bub bub-them' : 'bub bub-me', head: (isDj ? other : 'You') + ' \u00b7 ' + rqWhen(req.sentAt), text: req.note });
-var have = st.linesFor === req.id, named = false, said = false;
+var lines = [], lastDay = rqDayKey(req.sentAt), prev = null;
+var put = function (o, ts) {
+var day = rqDayKey(ts);
+if (day && day !== lastDay) {
+lastDay = day; prev = null;
+lines.push({ key: 'day-' + day, isDay: true, isSys: false, isBub: false, text: rqDay(ts), cls: '', head: '', headCls: '' });
+}
+o.isDay = false;
+if (o.isBub) {
+o.t = Date.parse(ts) || 0;
+if (!o.pend && prev && prev.isBub && prev.mine === o.mine && o.t - prev.t < RQ_GROUP_MS) { o.headCls = 'vh'; o.cls += ' bub-cont'; }
+}
+lines.push(o); prev = o;
+};
+put({ key: 'sent', isSys: true, isBub: false, text: 'Request sent \u00b7 ' + rqDay(req.sentAt) + ', ' + rqTime(req.sentAt), cls: '', head: '', headCls: '' }, req.sentAt);
+if (req.note) put({ key: 'note', isSys: false, isBub: true, mine: !isDj, cls: isDj ? 'bub bub-them' : 'bub bub-me', head: (isDj ? other : 'You') + ' \u00b7 ' + rqTime(req.sentAt), headCls: '', text: req.note }, req.sentAt);
+var have = st.linesFor === req.id, named = false, saidYes = false;
 (have ? st.lines : []).forEach(function (m) {
 var me = m.side === side, who = me ? 'You' : other;
-var passed = m.kind === 'no' && named && !said, saidBefore = said;
+var passed = m.kind === 'no' && named && !saidYes, yesBefore = saidYes;
 if (m.kind === 'offer') named = true;
-if (m.kind === 'yes') said = true;
-if (m.kind === 'msg') lines.push({ key: m.id, isSys: false, isBub: true, cls: me ? 'bub bub-me' : 'bub bub-them', head: who + ' \u00b7 ' + rqWhen(m.at), text: m.text });
-else lines.push({ key: m.id, isSys: true, isBub: false, text: rqAnswer(m, who, passed, m.kind === 'no' && saidBefore) + ' \u00b7 ' + rqWhen(m.at), cls: '', head: '' });
+if (m.kind === 'yes') saidYes = true;
+if (m.kind === 'msg') put({ key: self.keys[m.id] || m.id, isSys: false, isBub: true, mine: me, cls: me ? 'bub bub-me' : 'bub bub-them', head: who + ' \u00b7 ' + rqTime(m.at), headCls: '', text: m.text }, m.at);
+else put({ key: m.id, isSys: true, isBub: false, text: rqAnswer(m, who, passed, m.kind === 'no' && yesBefore) + ' \u00b7 ' + rqTime(m.at), cls: '', head: '', headCls: '' }, m.at);
 });
+var p = st.pending;
+if (p && p.id === req.id) put({ key: p.key, isSys: false, isBub: true, mine: true, pend: true, cls: 'bub bub-me bub-wait', head: 'You \u00b7 Sending', headCls: '', text: p.text }, p.at);
 var fee = req.fee, priced = status !== 'sent' && fee != null;
 var price = priced ? rqMoney(fee) : (req.budget != null ? rqMoney(req.budget) : (isDj ? 'Name your price' : 'Open budget'));
 var priceCls = 'rq-price' + (!priced && req.budget == null ? ' rq-price-text' : (price.length > 8 ? ' rq-price-long' : ''));
@@ -1012,67 +1067,90 @@ cardTitle = status === 'accepted' || (closed && agreed) ? 'Your night with ' + o
 cardTag = closed ? 'Closed' : (status === 'accepted' ? 'Accepted' : (gone ? 'This night has passed' : (myMove ? 'Waiting on you' : 'Waiting on ' + other)));
 cardSub = priced ? other + "'s price for the night. BOOKD's fee comes on\u00a0top." : (req.budget != null ? 'Your budget for the\u00a0night.' : 'You left the budget open. ' + other + ' names a\u00a0price.');
 }
-if (closed) cardSub = priced ? (isDj ? 'Your fee for the\u00a0night.' : other + "'s price for the\u00a0night.") : (req.budget != null ? (isDj ? 'Their budget for the\u00a0night.' : 'Your budget for the\u00a0night.') : 'No budget was\u00a0given.');
-var idle = !st.offering && !st.declining;
-var canAccept = idle && myMove && (isDj ? req.budget != null : true);
+if (closed || gone) cardSub = priced ? (isDj ? 'Your fee for the\u00a0night.' : other + "'s price for the\u00a0night.") : (req.budget != null ? (isDj ? 'Their budget for the\u00a0night.' : 'Your budget for the\u00a0night.') : 'No budget was\u00a0given.');
+var idle = !st.offering && !st.declining && !st.accepting;
+var yesTo = isDj ? req.budget : fee;
+var canAccept = idle && myMove && yesTo != null;
 var canOffer = idle && isDj && !gone && (status === 'sent' || status === 'offer');
 var showActions = idle && !closed && status !== 'accepted';
 var showBox = idle && (closed || status === 'accepted');
 var declineAsk = status === 'accepted' ? 'Call this night off? It closes for both of\u00a0you.'
 : (isDj ? 'Decline this request? It closes for both of\u00a0you.' : (status === 'offer' ? 'Pass on this price? The request closes for both of\u00a0you.' : 'Take this request back? It closes for both of\u00a0you.'));
+var next = !showActions ? '' : (gone ? 'This night has passed, so it can only be\u00a0closed.'
+: (isDj ? (status === 'sent' ? 'Questions first? Ask ' + other + ' in the\u00a0chat.' : other + ' can take your price or\u00a0pass.')
+: (status === 'offer' ? 'Too high? Say so in the chat. ' + other + ' can send a new\u00a0price.' : other + ' answers here with a yes, a no or a\u00a0price.')));
+var closeBtn = status === 'accepted' ? 'callOff' : 'declineBtn';
+var putAway = function () {
+if (self.state.accepting) { self.wantFocus = 'acceptBtn'; self.setState({ accepting: false }); }
+else if (self.state.declining) { self.wantFocus = closeBtn; self.setState({ declining: false }); }
+};
 var factRows = [{ k: 'When', v: rqNight(req.date) }, { k: 'Where', v: req.place }, { k: 'Guests', v: req.guests != null ? String(req.guests).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : 'Not said' }];
 if (priced) factRows.push({ k: isDj ? 'Their budget' : 'Your budget', v: req.budget != null ? rqMoney(req.budget) : 'Open' });
 factRows = factRows.map(function (f) { return { key: f.k, k: f.k, v: f.v }; });
-var draftBlank = !String(st.draft || '').trim();
+var draft = String(st.draft || ''), draftBlank = !draft.trim(), nearCap = draft.length >= 1800;
 return Object.assign(base, listVals, {
-chatRef: this.chatRef, logRef: this.logRef, infoRef: this.infoRef,
+chatRef: this.chatRef, logRef: this.logRef, infoRef: this.infoRef, titleRef: this.titleRef,
 activeIni: rqIni(otherName), activeName: otherName, activeRole: isDj ? 'The host.' : 'The DJ.',
 pageOn: !isDj && !!req.djSlug, pageHref: 'artist.html#' + req.djSlug,
-outcomeOn: closed, outcome: outcome, stepsOn: !closed, steps: steps,
+stepsOn: !closed, steps: steps,
 lines: lines, threadWait: st.linesPhase === 'loading', threadFail: st.linesPhase === 'failed',
-cardTitle: cardTitle, cardTag: cardTag, cardTagColor: myMove ? '#d31110' : (status === 'accepted' ? '#ffffff' : '#a2a5a4'),
+logName: 'Chat with ' + other, logLive: st.liveFor === req.id ? 'polite' : 'off',
+cardTitle: cardTitle, cardTag: cardTag, cardTagColor: myMove ? '#fffde9' : (status === 'accepted' ? '#ffffff' : '#a2a5a4'), cardNudge: myMove,
 cardPrice: price, priceCls: priceCls, cardSub: cardSub,
 showActions: showActions, canAccept: canAccept, canOffer: canOffer,
-acceptLabel: isDj ? 'Accept' : 'Accept ' + rqMoney(fee),
+acceptLabel: 'Accept ' + rqMoney(yesTo), acceptBtnRef: this.acceptBtnRef,
+askAccept: function () { self.wantFocus = 'acceptAsk'; self.setState({ accepting: true, declining: false, offering: false, offerErr: false, actFail: '' }); },
+accepting: st.accepting, acceptAsk: 'Accept ' + rqMoney(yesTo) + ' for ' + rqNight(req.date) + '?', acceptAskRef: this.acceptAskRef,
+yesAccept: st.busy ? 'Sending' : 'Yes, accept',
+accept: function () { self.act('accept', yesTo); },
+cancelAccept: putAway,
 offerLabel: status === 'offer' ? 'Send a new offer' : 'Send an offer', offerBtnRef: this.offerBtnRef,
-declineLabel: isDj ? 'Decline' : (status === 'offer' ? 'Pass' : 'Take it back'),
+declineLabel: isDj ? 'Decline' : (status === 'offer' ? 'Pass' : 'Take it back'), declineBtnRef: this.declineBtnRef,
 busy: st.busy ? 'true' : 'false',
-accept: function () { self.act('accept'); },
-startOffer: function () { self.wantFocus = 'offer'; self.setState({ offering: true, declining: false, offerErr: false, actFail: '', offerAmt: String(fee != null ? fee : (req.budget != null ? req.budget : '')).replace(/\B(?=(\d{3})+(?!\d))/g, ',') }); },
+startOffer: function () { self.wantFocus = 'offer'; self.setState({ offering: true, accepting: false, declining: false, offerErr: false, actFail: '', offerAmt: String(fee != null ? fee : (req.budget != null ? req.budget : '')).replace(/\B(?=(\d{3})+(?!\d))/g, ',') }); },
 offering: st.offering, offerAmt: st.offerAmt, offerRef: this.offerRef, offerErr: st.offerErr,
 offerInvalid: st.offerErr ? 'true' : 'false', offerDescribe: st.offerErr ? 'err-offer' : '',
+sendOfferText: st.busy ? 'Sending' : 'Send offer',
 typeOffer: function (e) { var v = e.target.value; self.setState({ offerAmt: v, offerErr: self.state.offerErr && !/[1-9]/.test(v) }); },
 sendOffer: function (e) {
 if (e && e.preventDefault) e.preventDefault();
-var b = window.BOOKD, n = b && b.requests && b.requests.whole ? b.requests.whole(self.state.offerAmt) : parseInt(String(self.state.offerAmt).replace(/\D/g, ''), 10);
-if (!(n >= 1)) { self.wantFocus = 'offer'; self.setState({ offerErr: true }); return; }
+var n = IN.whole(self.state.offerAmt);
+if (!n) { self.wantFocus = 'offer'; self.setState({ offerErr: true }); return; }
 self.act('offer', n);
 },
 offerKey: function (e) { if (e && (e.key === 'Escape' || e.key === 'Esc')) { e.preventDefault(); self.wantFocus = 'offerBtn'; self.setState({ offering: false, offerErr: false }); } },
 cancelOffer: function () { self.wantFocus = 'offerBtn'; self.setState({ offering: false, offerErr: false }); },
-declining: st.declining, declineAsk: declineAsk, declineRef: this.declineRef,
-declineYes: status === 'accepted' ? 'Yes, call it off' : (isDj ? 'Yes, decline' : (status === 'offer' ? 'Yes, pass' : 'Yes, take it back')),
-askDecline: function () { self.wantFocus = 'decline'; self.setState({ declining: true, offering: false, offerErr: false, actFail: '' }); },
-cancelDecline: function () { self.setState({ declining: false }); },
+declining: st.declining, declineAsk: declineAsk, declineAskRef: this.declineAskRef,
+declineYes: st.busy ? 'Sending' : (status === 'accepted' ? 'Yes, call it off' : (isDj ? 'Yes, decline' : (status === 'offer' ? 'Yes, pass' : 'Yes, take it back'))),
+askDecline: function () { self.wantFocus = 'declineAsk'; self.setState({ declining: true, accepting: false, offering: false, offerErr: false, actFail: '' }); },
+cancelDecline: putAway,
+askKey: function (e) { if (e && (e.key === 'Escape' || e.key === 'Esc')) { e.preventDefault(); putAway(); } },
 decline: function () { self.act('decline'); },
-showBox: showBox, canCallOff: showBox && !closed,
-boxLine: closed ? outcome : "You're agreed at " + rqMoney(fee) + '.',
-boxSubOn: !closed, boxSub: 'Paying the deposit here opens soon. Until then, sort the details out in the\u00a0chat.',
+showBox: showBox, canCallOff: showBox && !closed && !past, callOffRef: this.callOffRef,
+boxLine: closed ? outcome : (past ? 'That night has\u00a0passed.' : "You're agreed at " + rqMoney(fee) + '.'),
+boxSubOn: !closed && !past, boxSub: 'Paying the deposit here opens soon. Until then, sort the details out in the\u00a0chat.',
 actFail: !!st.actFail, actFailText: rqFail(st.actFail),
+said: st.said, nextOn: !!next, nextLine: next,
 composerOn: !closed, closedNote: closed,
-draft: st.draft, draftHint: 'Message ' + other, composerRef: this.composerRef,
-typeDraft: function (e) { self.setState({ draft: e.target.value, sayFail: '' }); },
+draft: draft, draftHint: 'Message ' + other, composerRef: this.composerRef,
+typeDraft: function (e) { var v = e.target.value; rqDraftSet(self.state.active, v); self.touched = Date.now(); self.setState({ draft: v, sayFail: '' }); },
+draftKey: function (e) {
+if (!e || e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.keyCode === 229 || rqTouch()) return;
+e.preventDefault();
+self.say();
+},
 send: function (e) { self.say(e); },
 sendCls: draftBlank || st.saying ? 'send send-off' : 'send', sendDisabled: draftBlank || st.saying ? 'true' : 'false',
 sayFail: !!st.sayFail, sayFailText: st.sayFail === 'invalid' ? "That didn't send. This request may have closed." : rqFail(st.sayFail),
-factRows: factRows, changeOn: !closed && status !== 'accepted'
+countOn: nearCap, countId: nearCap ? 'rq-count' : '', countText: String(draft.length).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' of 2,000',
+factRows: factRows
 }, nav);
 }
 }</script>
 <script src="bookd-config.js?v=1b3953fd"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=5e36255e"></script>
-<script src="bookd-manage.js?v=269fc45c"></script>
+<script src="bookd-api.js?v=1bee170d"></script>
+<script src="bookd-manage.js?v=dfc357e6"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

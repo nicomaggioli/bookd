@@ -1,14 +1,15 @@
 (function () {
 var B = window.BOOKD;
 if (!B || !B.ready) return;
-var _ = B._, sb = _.sb;
-function session() {
-return sb.auth.getSession().then(function (r) {
-return r && r.data && r.data.session ? r.data.session.user : null;
-});
+var _ = B._, sb = _.sb, session = _.session;
+function signedOut() { return { ok: false, code: 'signedOut' }; }
+function phoneOk(v) {
+v = String(v == null ? '' : v).trim();
+return !v || (/^[0-9 ().+-]+$/.test(v) && v.replace(/[^0-9]/g, '').length >= 7);
 }
-var out = { ok: false, code: 'expired' };
+var PHOTO_MAX = 80000;
 B.account = {
+phoneOk: phoneOk, photoMax: PHOTO_MAX,
 load: function () {
 return _.guard(session().then(function (u) {
 if (!u) return { ok: true, user: null };
@@ -26,9 +27,9 @@ notifyText: p.notify_text !== false, notifyEmail: p.notify_email !== false, phot
 },
 save: function (o) {
 return _.guard(session().then(function (u) {
-if (!u) return out;
+if (!u) return signedOut();
 var row = { display_name: _.clip(o.name, 120), phone: _.clip(o.phone, 40) || null };
-if (row.phone && (!/^[0-9 ().+-]+$/.test(row.phone) || row.phone.replace(/[^0-9]/g, '').length < 7)) return { ok: false, code: 'invalid', field: 'phone' };
+if (!phoneOk(row.phone)) return { ok: false, code: 'invalid', field: 'phone' };
 if (typeof o.city === 'string') row.city = _.clip(o.city, 80) || null;
 return sb.from('profiles').update(row).eq('id', u.id).select('display_name, phone').maybeSingle().then(function (r) {
 var b = _.bad(r);
@@ -38,12 +39,11 @@ var saved = { name: r.data.display_name || '', phone: r.data.phone || '' };
 return _.describe(u).then(null, function () {}).then(function () {
 var email = _.clip(o.email, 200).toLowerCase(), old = String(u.email || '');
 if (!email || email === old.toLowerCase()) return { ok: true, name: saved.name, phone: saved.phone, email: old, emailSent: false };
-var back = location.href.split('#')[0].split('?')[0].replace(/\/([A-Za-z0-9-]+)$/, '/$1.html');
-return sb.auth.updateUser({ email: email }, { emailRedirectTo: back }).then(function (e) {
+return sb.auth.updateUser({ email: email }).then(function (e) {
 if (e.error) { var f = _.fail(e.error); f.part = 'email'; f.name = saved.name; f.phone = saved.phone; return f; }
-var now = e.data && e.data.user ? String(e.data.user.email || '') : old;
-var changed = now.toLowerCase() === email;
-return { ok: true, name: saved.name, phone: saved.phone, email: changed ? now : old, emailSent: !changed, pendingEmail: changed ? '' : email };
+var current = e.data && e.data.user ? String(e.data.user.email || '') : old;
+var changed = current.toLowerCase() === email;
+return { ok: true, name: saved.name, phone: saved.phone, email: changed ? current : old, emailSent: !changed, pendingEmail: changed ? '' : email };
 });
 });
 });
@@ -51,9 +51,9 @@ return { ok: true, name: saved.name, phone: saved.phone, email: changed ? now : 
 },
 setPhoto: function (photo) {
 return _.guard(session().then(function (u) {
-if (!u) return out;
+if (!u) return signedOut();
 var v = String(photo || '');
-if (v && (v.length > 80000 || !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/]+=*$/.test(v))) return { ok: false, code: 'invalid' };
+if (v && (v.length > PHOTO_MAX || !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/]+=*$/.test(v))) return { ok: false, code: 'invalid' };
 return sb.from('profiles').update({ photo: v || null }).eq('id', u.id).select('photo').maybeSingle().then(function (r) {
 var b = _.bad(r);
 if (b) return b;
@@ -64,23 +64,25 @@ return { ok: true, photo: r.data.photo || '' };
 },
 resendEmail: function (email) {
 return _.guard(session().then(function (u) {
-if (!u) return out;
-var back = location.href.split('#')[0].split('?')[0].replace(/\/([A-Za-z0-9-]+)$/, '/$1.html');
-return sb.auth.updateUser({ email: _.clip(email, 200).toLowerCase() }, { emailRedirectTo: back }).then(function (e) {
+if (!u) return signedOut();
+return sb.auth.updateUser({ email: _.clip(email, 200).toLowerCase() }).then(function (e) {
 return e.error ? _.fail(e.error) : { ok: true };
 });
 }));
 },
 signOutEverywhere: function () {
+return _.guard(sb.auth.signOut({ scope: 'global' }).then(function (r) {
+if (r.error) return _.fail(r.error);
 _.forget();
-return _.guard(sb.auth.signOut({ scope: 'global' }).then(function (r) { return r.error ? _.fail(r.error) : { ok: true }; }));
+return { ok: true };
+}));
 },
 remove: function (o) {
 return _.guard(session().then(function (u) {
-if (!u) return out;
+if (!u) return signedOut();
 return sb.rpc('delete_my_account', { p_reason: _.clip(o && o.reason, 40) || null, p_note: _.clip(o && o.note, 1000) || null }).then(function (r) {
 if (r && r.error) {
-if (/admin account/i.test(String(r.error.message || ''))) return { ok: false, code: 'admin' };
+if (r.error.code === 'BK403' || /admin account/i.test(String(r.error.message || ''))) return { ok: false, code: 'admin' };
 return _.bad(r);
 }
 _.forget();
@@ -90,7 +92,7 @@ return sb.auth.signOut({ scope: 'local' }).then(function () { return { ok: true 
 },
 setNotify: function (o) {
 return _.guard(session().then(function (u) {
-if (!u) return out;
+if (!u) return signedOut();
 var row = {};
 if (typeof o.text === 'boolean') row.notify_text = o.text;
 if (typeof o.email === 'boolean') row.notify_email = o.email;
@@ -104,7 +106,7 @@ return { ok: true, notifyText: r.data.notify_text !== false, notifyEmail: r.data
 },
 changePassword: function (o) {
 return _.guard(session().then(function (u) {
-if (!u || !u.email) return out;
+if (!u || !u.email) return signedOut();
 return sb.auth.signInWithPassword({ email: u.email, password: String(o.current || '') }).then(function (r) {
 if (r.error) return _.fail(r.error);
 return sb.auth.updateUser({ password: String(o.next || '') }).then(function (p) {
@@ -118,98 +120,31 @@ return p.error ? _.fail(p.error) : { ok: true };
 (function () {
 var B = window.BOOKD;
 if (!B || !B.ready) return;
-var _ = B._, sb = _.sb;
-function photo(path) {
-if (!path) return '';
-if (/^(https:\/\/|assets\/)/.test(path)) return path;
-try { return sb.storage.from(_.BUCKET).getPublicUrl(path).data.publicUrl || ''; } catch (e) { return ''; }
-}
+var _ = B._, sb = _.sb, L = B.artists.limits;
 function nul(v, n) { var s = _.clip(v, n); return s ? s : null; }
 function badEmail(o) {
 var ks = ['contact_email', 'agent_email'], i, v;
 for (i = 0; i < ks.length; i++) { v = String(o && o[ks[i]] != null ? o[ks[i]] : '').trim(); if (v && !_.isEmail(v)) return ks[i]; }
 return '';
 }
-function money(v) { var n = parseInt(v, 10); return isFinite(n) && n >= 0 ? n : null; }
-function myId() {
-return sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session.user.id : null; });
+function myId() { return _.session().then(function (u) { return u ? u.id : null; }); }
+function feesOf(text) {
+var n = String(text == null ? '' : text).split(/\s+to\s+|\s*[-\u2013\u2014]\s*/i).map(B.requests.whole).filter(function (v) { return v != null; });
+var lo = n.length ? n[0] : null, hi = n.length > 1 ? n[1] : lo;
+return lo != null && lo > hi ? { fee_low: hi, fee_high: lo } : { fee_low: lo, fee_high: hi };
 }
-function slugOf(name) { return B.artists._.slugOf(name); }
-function djRow(o) {
-return {
-name: _.clip(o.name, 120), home_city: _.clip(o.home_city, 120), sound: _.clip(o.sound, 200), bio: _.clip(o.bio, 2000),
-soundcloud_url: nul(o.soundcloud_url, 500), mixcloud_url: nul(o.mixcloud_url, 500), youtube_url: nul(o.youtube_url, 500),
-status: o.status === 'live' ? 'live' : 'draft'
-};
-}
-function fees(o) {
-var lo = money(o.fee_low), hi = money(o.fee_high);
-if (lo != null && hi != null && lo > hi) { var t = lo; lo = hi; hi = t; }
-return { fee_low: lo, fee_high: hi };
-}
-function insertDj(row, n) {
-var base = slugOf(row.name), slug = n > 1 ? base + '-' + n : base;
-return sb.from('djs').insert(Object.assign({ slug: slug }, row)).select('id, slug').single().then(function (r) {
-if (r.error && r.error.code === '23505' && n < 9) return insertDj(row, n + 1);
-if (r.error && r.error.code === '23505') return { ok: false, code: 'taken' };
-return _.bad(r) || { ok: true, id: r.data.id, slug: r.data.slug };
-});
-}
-function datesOf(id) {
+function readDates(id) {
 return sb.from('tour_dates').select('id, dj_id, city, starts_on, ends_on, source').eq('dj_id', id).order('starts_on').then(function (r) {
 return _.bad(r) || { ok: true, dates: r.data || [] };
 });
 }
-function saveDj(o) {
-var row = djRow(o), id = o.id || null, slug = o.slug || null, wrong = badEmail(o);
-function stop(x) { return { ok: false, code: x.code, id: id, slug: slug }; }
-if (wrong) return Promise.resolve({ ok: false, code: 'invalid', field: wrong, id: id, slug: slug });
-var first = id
-? sb.from('djs').update(row).eq('id', id).select('id, slug').then(function (r) {
-if (r.error) return _.bad(r);
-if (!r.data || !r.data.length) return { ok: false, code: 'unknown' };
-return { ok: true, id: r.data[0].id, slug: r.data[0].slug };
-})
-: insertDj(row, 1);
-return first.then(function (a) {
-if (!a.ok) return stop(a);
-id = a.id; slug = a.slug;
-return sb.from('dj_private').upsert(Object.assign({
-dj_id: id, contact_email: nul(o.contact_email, 200), agent_name: nul(o.agent_name, 120), agent_email: nul(o.agent_email, 200)
-}, fees(o)), { onConflict: 'dj_id' }).then(function (r) {
-var b = _.bad(r); if (b) return stop(b);
-var gone = (o.removeDates || []).filter(Boolean);
-return (gone.length ? sb.from('tour_dates').delete().eq('dj_id', id).in('id', gone) : Promise.resolve({})).then(function (r2) {
-var b2 = _.bad(r2); if (b2) return stop(b2);
-var add = (o.addDates || []).map(function (d) {
-return { dj_id: id, city: _.clip(d.city, 120), starts_on: d.starts_on, ends_on: d.ends_on || d.starts_on, source: 'admin' };
-});
-return (add.length ? sb.from('tour_dates').insert(add) : Promise.resolve({})).then(function (r3) {
-var b3 = _.bad(r3); if (b3) return stop(b3);
-return datesOf(id).then(function (d) {
-if (!d.ok) return stop(d);
-return { ok: true, id: id, slug: slug, dates: d.dates };
-});
-});
-});
-});
-});
-}
 function answer(appId, status) {
 return myId().then(function (me) {
-var at = status === 'pending' ? null : new Date().toISOString();
-return sb.from('dj_applications').update({ status: status, reviewed_by: status === 'pending' ? null : me, reviewed_at: at })
+return sb.from('dj_applications').update({ status: status, reviewed_by: status === 'pending' ? null : me, reviewed_at: status === 'pending' ? null : new Date().toISOString() })
 .eq('id', appId).select('id').then(function (r) {
 if (r.error) return _.bad(r);
-if (!r.data || !r.data.length) return { ok: false, code: 'unknown' };
-return { ok: true, reviewed_at: at };
+return r.data && r.data.length ? { ok: true } : { ok: false, code: 'unknown' };
 });
-});
-}
-function dropDraft(djId) {
-return sb.from('djs').delete().eq('id', djId).eq('status', 'draft').is('owner_id', null).select('id').then(function (r) {
-var b = _.bad(r); if (b) return b;
-return r.data && r.data.length ? { ok: true } : { ok: false, code: 'kept' };
 });
 }
 var ART = 'id, owner_id, slug, name, first_name, sound, genres, home_city, bio, cover_path, cover_alt, cover_pos, find_label, find_url, links, ' +
@@ -218,7 +153,6 @@ var ART = 'id, owner_id, slug, name, first_name, sound, genres, home_city, bio, 
 var ART_WRITE = ['name', 'first_name', 'sound', 'genres', 'home_city', 'bio', 'cover_path', 'cover_alt', 'cover_pos', 'find_label', 'find_url',
 'links', 'rider_lines', 'rider_note', 'rider_link', 'plays_on', 'room_needs', 'table_needs', 'arrival', 'hospitality', 'look_bg', 'look_image', 'look_record', 'look_sign', 'soundcloud_url', 'mixcloud_url',
 'youtube_url', 'status'];
-var PHOTOS = _.BUCKET;
 function artRow(row) {
 var out = {}, i, k;
 for (i = 0; i < ART_WRITE.length; i++) { k = ART_WRITE[i]; if (row && k in row) out[k] = row[k]; }
@@ -234,7 +168,7 @@ return _.bad(r) || { ok: true, id: r.data.id, slug: r.data.slug };
 });
 }
 function setTracks(id, tracks) {
-var rows = (tracks || []).slice(0, 4).map(function (t, i) { return { dj_id: id, position: i, title: _.clip(t.title, 120), url: _.clip(t.url, 500) }; });
+var rows = (tracks || []).slice(0, L.sets).map(function (t, i) { return { dj_id: id, position: i, title: _.clip(t.title, L.setTitle), url: _.clip(t.url, L.url) }; });
 return sb.from('dj_tracks').delete().eq('dj_id', id).gte('position', rows.length).then(function (r) {
 var b = _.bad(r); if (b) return b;
 if (!rows.length) return { ok: true };
@@ -255,6 +189,38 @@ if (s === 413 || m.indexOf('exceeded the maximum') >= 0 || m.indexOf('too large'
 if (s === 401 || s === 403 || m.indexOf('row-level security') >= 0 || m.indexOf('unauthorized') >= 0) return { ok: false, code: 'forbidden' };
 if (s === 415 || m.indexOf('mime type') >= 0) return { ok: false, code: 'photo' };
 return _.fail({ code: e.code, message: e.message, status: s, name: e.name });
+}
+function clearPhotos(djId, keep) {
+var done = function () { return { ok: true }; };
+return sb.storage.from(_.BUCKET).list(String(djId), { limit: 100 }).then(function (r) {
+if (!r || r.error || !r.data) return done();
+var gone = r.data.map(function (f) { return String(djId) + '/' + f.name; }).filter(function (p) { return (keep || []).indexOf(p) < 0; });
+return gone.length ? sb.storage.from(_.BUCKET).remove(gone).then(done, done) : done();
+}, done);
+}
+function removeDraft(id) {
+return sb.from('djs').delete().eq('id', id).eq('status', 'draft').is('owner_id', null).select('id').then(function (r) {
+if (r.error && String(r.error.code) === '23503') return { ok: false, code: 'hasRequests' };
+var b = _.bad(r); if (b) return b;
+if (!r.data || !r.data.length) return { ok: false, code: 'kept' };
+return clearPhotos(id, []).then(function () { return { ok: true }; });
+});
+}
+function makeDraft(o) {
+if (badEmail(o)) return Promise.resolve({ ok: false, code: 'invalid' });
+var row = { name: _.clip(o.name, L.name), home_city: _.clip(o.home_city, L.home), soundcloud_url: nul(o.soundcloud_url, L.url),
+mixcloud_url: nul(o.mixcloud_url, L.url), youtube_url: nul(o.youtube_url, L.url), status: 'draft' };
+return sb.from('djs').select('slug').then(function (s) {
+var b = _.bad(s); if (b) return b;
+var R = B.artists._, base = R.slugOf(row.name);
+return insertArtist(row, R.freeSlug(base, (s.data || []).map(function (d) { return d.slug; })) || base, 1);
+}).then(function (a) {
+if (!a.ok) return a;
+return sb.from('dj_private').upsert(Object.assign({ dj_id: a.id, contact_email: nul(o.contact_email, 200) }, feesOf(o.fee_range)), { onConflict: 'dj_id' }).then(function (r) {
+var b = _.bad(r);
+return b ? { ok: false, code: b.code, id: a.id } : a;
+});
+});
 }
 B.admin = {
 artists: function () {
@@ -310,13 +276,13 @@ return q.select('id, slug, updated_at').then(function (r) {
 if (r.error) return _.bad(r);
 if (r.data && r.data.length) return { ok: true, id: r.data[0].id, slug: r.data[0].slug, updated: r.data[0].updated_at || '' };
 if (!o.expect) return { ok: false, code: 'forbidden' };
-return sb.from('djs').select('id, updated_at').eq('id', id).then(function (now) {
-var there = !now.error && now.data && now.data.length ? now.data[0] : null;
+return sb.from('djs').select('id, updated_at').eq('id', id).then(function (fresh) {
+var there = !fresh.error && fresh.data && fresh.data.length ? fresh.data[0] : null;
 return { ok: false, code: there && there.updated_at !== o.expect ? 'changed' : 'forbidden' };
 });
 });
 })()
-: insertArtist(row, slugOf(o.row && o.row.slug || row.name), 1);
+: insertArtist(row, B.artists._.slugOf(o.row && o.row.slug || row.name), 1);
 return _.guard(first.then(function (a) {
 if (!a.ok) return stop(a);
 id = a.id; slug = a.slug;
@@ -332,95 +298,39 @@ return { ok: true, id: id, slug: slug, updated: a.updated || '' };
 });
 }));
 },
-setStatus: function (id, status) {
-return _.guard(sb.from('djs').update({ status: status === 'live' ? 'live' : 'draft' }).eq('id', id).select('id').then(function (r) {
-if (r.error) return _.bad(r);
-return r.data && r.data.length ? { ok: true } : { ok: false, code: 'forbidden' };
-}));
-},
-removeArtist: function (id) {
-return _.guard(sb.from('djs').delete().eq('id', id).eq('status', 'draft').is('owner_id', null).select('id').then(function (r) {
-if (r.error && String(r.error.code) === '23503') return { ok: false, code: 'hasRequests' };
-if (r.error) return _.bad(r);
-if (!r.data || !r.data.length) return { ok: false, code: 'kept' };
-return B.admin.clearPhotos(id, []).then(function () { return { ok: true }; });
-}));
-},
+removeArtist: function (id) { return _.guard(removeDraft(id)); },
 uploadPhoto: function (djId, name, bytes, type) {
 var ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
 var path = String(djId) + '/' + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 64) + '.' + ext;
-return _.guard(sb.storage.from(PHOTOS).upload(path, bytes, { contentType: type || 'image/jpeg', upsert: true, cacheControl: '31536000' }).then(function (r) {
+return _.guard(sb.storage.from(_.BUCKET).upload(path, bytes, { contentType: type || 'image/jpeg', upsert: true, cacheControl: '31536000' }).then(function (r) {
 return badFile(r) || { ok: true, path: path };
 }));
 },
-clearPhotos: function (djId, keep) {
-var tidy = { ok: true };
-try {
-return sb.storage.from(PHOTOS).list(String(djId), { limit: 100 }).then(function (r) {
-if (!r || r.error || !r.data) return tidy;
-var gone = r.data.map(function (f) { return String(djId) + '/' + f.name; }).filter(function (p) { return (keep || []).indexOf(p) < 0; });
-if (!gone.length) return tidy;
-return sb.storage.from(PHOTOS).remove(gone).then(function () { return tidy; }, function () { return tidy; });
-}, function () { return tidy; });
-} catch (e) { return Promise.resolve(tidy); }
-},
-tourDates: function (djId) { return _.guard(datesOf(djId)); },
+clearPhotos: clearPhotos,
+tourDates: function (djId) { return _.guard(readDates(djId)); },
 addDate: function (djId, d) {
-var row = { dj_id: djId, city: _.clip(d && d.city, 120), starts_on: d && d.starts_on, ends_on: (d && d.ends_on) || (d && d.starts_on), source: 'admin' };
-return _.guard(sb.from('tour_dates').insert(row).then(function (r) { return _.bad(r) || datesOf(djId); }));
+var row = { dj_id: djId, city: _.clip(d && d.city, L.tourCity), starts_on: d && d.starts_on, ends_on: (d && d.ends_on) || (d && d.starts_on), source: 'admin' };
+return _.guard(sb.from('tour_dates').insert(row).then(function (r) { return _.bad(r) || readDates(djId); }));
 },
 removeDate: function (djId, dateId) {
-return _.guard(sb.from('tour_dates').delete().eq('dj_id', djId).eq('id', dateId).then(function (r) { return _.bad(r) || datesOf(djId); }));
+return _.guard(sb.from('tour_dates').delete().eq('dj_id', djId).eq('id', dateId).then(function (r) { return _.bad(r) || readDates(djId); }));
 },
-load: function () {
-return _.guard(Promise.all([
-sb.from('djs').select('*').order('name'),
-sb.from('dj_private').select('dj_id, contact_email, agent_name, agent_email, fee_low, fee_high'),
-sb.from('tour_dates').select('id, dj_id, city, starts_on, ends_on, source').order('starts_on'),
-sb.from('dj_applications').select('*').order('created_at', { ascending: false })
-]).then(function (rs) {
-for (var i = 0; i < rs.length; i++) { var b = _.bad(rs[i]); if (b) return b; }
-var priv = {}, dates = {};
-(rs[1].data || []).forEach(function (p) { priv[p.dj_id] = p; });
-(rs[2].data || []).forEach(function (t) { (dates[t.dj_id] = dates[t.dj_id] || []).push(t); });
-var djs = (rs[0].data || []).map(function (d) {
-var p = priv[d.id] || null;
-return Object.assign({}, d, { fee_low: p ? p.fee_low : null, fee_high: p ? p.fee_high : null, photo: photo(d.cover_path), private: p, dates: dates[d.id] || [] });
-});
-var apps = rs[3].data || [], ids = [];
-apps.forEach(function (a) { if (a.reviewed_by && ids.indexOf(a.reviewed_by) < 0) ids.push(a.reviewed_by); });
-var done = function (names) {
-return { ok: true, djs: djs, applications: apps.map(function (a) { return Object.assign({}, a, { reviewer: (a.reviewed_by && names[a.reviewed_by]) || '' }); }) };
-};
-if (!ids.length) return done({});
-return sb.from('profiles').select('id, display_name').in('id', ids).then(function (r) {
-var names = {};
-if (r && !r.error) (r.data || []).forEach(function (p) { names[p.id] = p.display_name || ''; });
-return done(names);
-}, function () { return done({}); });
+applications: function () {
+return _.guard(sb.from('dj_applications').select('id, name, email, set_links, home_city, upcoming, fee_range, status, created_at').order('created_at', { ascending: false }).then(function (r) {
+return _.bad(r) || { ok: true, applications: r.data || [] };
 }));
 },
-notes: function () {
-return _.guard(sb.from('contact_messages').select('id, name, email, who, message, created_at').order('created_at', { ascending: false }).then(function (r) {
-return _.bad(r) || { ok: true, notes: r.data || [] };
-}));
-},
-saveDj: function (o) { return _.guard(saveDj(o || {})); },
 approve: function (appId, draft) {
-return _.guard(saveDj(Object.assign({}, draft, { id: null, status: 'draft' })).then(function (d) {
-if (!d.ok && d.id) return dropDraft(d.id).then(function () { return { ok: false, code: d.code }; }, function () { return { ok: false, code: d.code }; });
-if (!d.ok) return { ok: false, code: d.code };
-return answer(appId, 'approved').then(function (a) {
-if (a.ok) return { ok: true, id: d.id, slug: d.slug, dates: d.dates, reviewed_at: a.reviewed_at };
-return dropDraft(d.id).then(function () { return a; }, function () { return a; });
-});
+return _.guard(makeDraft(draft || {}).then(function (d) {
+var undo = function (fail) { var back = function () { return fail; }; return removeDraft(d.id).then(back, back); };
+if (!d.ok) return d.id ? undo({ ok: false, code: d.code }) : d;
+return answer(appId, 'approved').then(function (a) { return a.ok ? { ok: true, id: d.id, slug: d.slug } : undo(a); });
 }));
 },
 pass: function (appId) { return _.guard(answer(appId, 'passed')); },
 reopen: function (appId, djId) {
-return _.guard((djId ? dropDraft(djId) : Promise.resolve({ ok: true })).then(function (d) {
-if (!d.ok) return d;
-return answer(appId, 'pending');
+return _.guard((djId ? removeDraft(djId) : Promise.resolve({ ok: true })).then(function (d) {
+return d.ok ? answer(appId, 'pending') : d;
 }));
 }
 };
@@ -428,12 +338,10 @@ return answer(appId, 'pending');
 (function () {
 var W = typeof window !== 'undefined' ? window : {};
 var B = W.BOOKD, A = B && B.artists, I = A && A._;
-if (!I || !I.merged || A.manage) return;
-var LIVE = A.mode === 'database', MODE = A.mode, L = A.limits, FILE = A.file, KEY = I.KEY;
-var str = I.str, tidy = I.tidy, plain = I.plain, byName = I.byName, canon = I.canon, print = I.print, fromRow = I.fromRow;
-var fail = I.fail, isQuota = I.isQuota, safe = I.safe, oops = I.oops, run = I.run;
-var HANDED = I.HANDED, box = I.box, photos = I.photos, photoGet = I.photoGet, urlOf = I.urlOf, merged = I.merged, shown = I.shown;
-var showDb = I.showDb, datesOf = I.datesOf;
+if (!I || A.manage) return;
+var LIVE = A.mode === 'database', MODE = A.mode, L = A.limits;
+var str = I.str, tidy = I.tidy, plain = I.plain, byName = I.byName, fromRow = I.fromRow, showDb = I.showDb, datesOf = I.datesOf;
+var hostIs = I.hostIs, refuse = I.fail, safe = I.safe, oops = I.oops, run = I.run, HANDED = I.HANDED;
 var PARTS = ['sets', 'about', 'needs', 'request'];
 function slugOf(name) {
 var s = str(name).toLowerCase();
@@ -454,9 +362,6 @@ for (var i = 0; i < taken.length; i++) if (clash(s, taken[i])) { hit = true; bre
 if (!hit && PARTS.indexOf(s) < 0) return s;
 }
 return null;
-}
-function hostIs(url, name) {
-try { var h = new URL(url).hostname.toLowerCase(); return h === name || h.slice(-name.length - 1) === '.' + name; } catch (e) { return false; }
 }
 var KMD5 = [], SMD5 = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
 for (var kk = 0; kk < 64; kk++) KMD5[kk] = (Math.abs(Math.sin(kk + 1)) * 4294967296) | 0;
@@ -502,142 +407,9 @@ status: a.status
 tracks: a.sets.map(function (s, i) { return { position: i, title: s.title, url: s.url }; })
 };
 }
-function now() { return new Date().toISOString(); }
+var PHOTO_MAX_BYTES = L.photoMB * 1024 * 1024;
+var JPEG_QUALITY = 0.82;
 var PENDING = {};
-function writeStore(artists) {
-var st = box(), n = 0, k;
-if (!st) return fail('blocked');
-for (k in artists) n++;
-try {
-if (!n) { st.removeItem(KEY); return st.getItem(KEY) == null ? { ok: true } : fail('blocked'); }
-var s = JSON.stringify({ v: 1, saved: now(), artists: artists });
-st.setItem(KEY, s);
-return st.getItem(KEY) === s ? { ok: true } : fail('blocked');
-} catch (e) { return fail(isQuota(e) ? 'full' : 'blocked'); }
-}
-function photoKeys() { return photos('readonly', function (s) { return s.getAllKeys(); }); }
-function photoDel(ids) { return ids.length ? photos('readwrite', function (s) { ids.forEach(function (id) { s.delete(id); }); return null; }) : Promise.resolve(); }
-function photoPut(p) {
-return photos('readwrite', function (s) { s.put({ id: p.id, bytes: p.bytes, type: p.type, width: p.width, height: p.height, size: p.bytes.byteLength, at: now() }); return null; })
-.then(function () { return photoGet(p.id); })
-.then(function (r) { if (!r || !r.bytes || r.bytes.byteLength !== p.bytes.byteLength) throw oops('blocked'); return r; });
-}
-function withMeta(item, s) {
-var a = s.artist, t = tidy(a);
-a.dates = [];
-a.meta = { origin: item.origin, changed: item.changed, siteChanged: !!item.siteChanged, id: null, updated: item.at || '',
-canRemove: item.origin === 'device', canReset: item.origin === 'builtin' && !!item.changed,
-missing: t.missing, notes: t.notes, lostPhotos: s.lost };
-return a;
-}
-function persisted() {
-try {
-var n = W.navigator && W.navigator.storage;
-if (n && n.persisted) return n.persisted().then(function (v) { return !!v; }, function () { return null; });
-} catch (e) {}
-return Promise.resolve(null);
-}
-function deviceLoad(fixed) {
-var m = merged(fixed);
-return Promise.all([Promise.all(m.items.map(function (i) { return shown(i).then(function (s) { return withMeta(i, s); }); })), persisted()]).then(function (r) {
-return { ok: true, mode: MODE, canWrite: m.ok, storage: m.ok ? { ok: true, persisted: r[1] } : { ok: false, code: m.code, persisted: r[1] },
-pending: m.items.filter(function (i) { return !!i.changed; }).length, artists: r[0] };
-});
-}
-function sweep(recs) {
-var keep = {}, k, a;
-for (k in recs) { a = recs[k].a || {}; [a.img, a.look && a.look.image, a.look && a.look.record].forEach(function (v) { var m = /^device:([0-9a-f]{32})$/.exec(v || ''); if (m) keep[m[1]] = 1; }); }
-return photoKeys().then(function (ids) { return photoDel((ids || []).filter(function (id) { return !keep[id]; })); }).then(null, function () {});
-}
-function keepDevice(v, field) {
-if (!v) return Promise.resolve('');
-if (PENDING[v]) {
-var p = PENDING[v];
-return photoPut(p).then(function (rec) { urlOf(p.id, rec); HANDED[v] = 'device:' + p.id; return 'device:' + p.id; });
-}
-if (HANDED[v]) return Promise.resolve(HANDED[v]);
-if (/^device:[0-9a-f]{32}$/.test(v) || /^assets\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v) || /^\/_blob\/[0-9a-f]{32}$/.test(v)) return Promise.resolve(v);
-var e = oops('invalid'); e.field = field; return Promise.reject(e);
-}
-function askToKeep() {
-try { var n = W.navigator && W.navigator.storage; if (n && n.persist) n.persist().then(null, function () {}); } catch (e) {}
-}
-function deviceSave(input, fixed) {
-var t = tidy(input, { strict: true });
-if (!t.ok) return Promise.resolve(fail('invalid', { field: t.field, problems: t.problems, missing: t.missing, notes: t.notes }));
-var m = merged(fixed), a = t.artist, item = null, i;
-if (!m.ok) return Promise.resolve(fail(m.code));
-if (a.slug) {
-for (i = 0; i < m.items.length; i++) if (m.items[i].a.slug === a.slug) item = m.items[i];
-if (!item) return Promise.resolve(fail('missing'));
-} else {
-a.slug = freeSlug(slugOf(a.name), m.items.map(function (x) { return x.a.slug; }));
-if (!a.slug) return Promise.resolve(fail('taken'));
-}
-return Promise.all([keepDevice(a.img, 'img'), keepDevice(a.look.image, 'look.image'), keepDevice(a.look.record, 'look.record')]).then(function (refs) {
-a.img = refs[0]; a.look.image = refs[1]; a.look.record = refs[2];
-var recs = m.recs, old = recs[a.slug], f = item ? item.fixed : null, k;
-for (k = 0; k < m.stale.length; k++) delete recs[m.stale[k]];
-if (f && canon(a) === canon(f)) delete recs[a.slug];
-else recs[a.slug] = { a: a, origin: f ? 'builtin' : 'device', base: f ? (old && old.base) || print(f) : null, at: now() };
-var w = writeStore(recs);
-if (!w.ok) return w;
-askToKeep();
-return sweep(recs).then(function () { return deviceOne(a.slug, fixed); });
-}, function (e) { return fail(e && e.bookd ? e.bookd : 'unknown', e && e.field ? { field: e.field, problems: [{ field: e.field, why: 'format' }] } : null); });
-}
-function deviceOne(slug, fixed) {
-var m = merged(fixed);
-for (var i = 0; i < m.items.length; i++) if (m.items[i].a.slug === slug) {
-return (function (it) { return shown(it).then(function (s) { return { ok: true, mode: MODE, artist: withMeta(it, s) }; }); })(m.items[i]);
-}
-return Promise.resolve(fail('missing'));
-}
-function deviceDrop(slug, fixed, want) {
-var m = merged(fixed), item = null, i;
-if (!m.ok) return Promise.resolve(fail(m.code));
-for (i = 0; i < m.items.length; i++) if (m.items[i].a.slug === slug) item = m.items[i];
-if (!item) return Promise.resolve(fail('missing'));
-if (want === 'remove' && item.origin !== 'device') return Promise.resolve(fail('builtin'));
-if (want === 'reset' && item.origin !== 'builtin') return Promise.resolve(fail('noOriginal'));
-for (i = 0; i < m.stale.length; i++) delete m.recs[m.stale[i]];
-delete m.recs[slug];
-var w = writeStore(m.recs);
-if (!w.ok) return Promise.resolve(w);
-return sweep(m.recs).then(function () { return want === 'reset' ? deviceOne(slug, fixed) : { ok: true, mode: MODE }; });
-}
-function b64(bytes) {
-var u = new Uint8Array(bytes), s = '', i;
-for (i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-return W.btoa(s);
-}
-function pack(mode, entries, pics, lost) {
-var out = { format: 'bookd-roster', version: 1, mode: mode, exported: now(), artists: entries, photos: pics };
-var blob = new W.Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), n = 0, k;
-for (k in pics) n++;
-return { ok: true, mode: MODE, filename: FILE, blob: blob, count: entries.length, photos: n, bytes: blob.size, lost: lost };
-}
-function deviceExport(fixed) {
-var m = merged(fixed), pics = {}, lost = [];
-var todo = m.items.filter(function (i) { return !!i.changed; });
-function pic(v, slug, field) {
-var x = /^device:([0-9a-f]{32})$/.exec(v || '');
-if (!x) return Promise.resolve(v || '');
-return photoGet(x[1]).then(function (rec) {
-if (!rec || !rec.bytes) { lost.push({ slug: slug, field: field }); return ''; }
-pics[x[1]] = { type: rec.type || 'image/jpeg', width: rec.width || 0, height: rec.height || 0, bytes: rec.bytes.byteLength, data: b64(rec.bytes) };
-return 'photo:' + x[1];
-}, function () { lost.push({ slug: slug, field: field }); return ''; });
-}
-return Promise.all(todo.map(function (it) {
-var a = plain(it.a);
-return Promise.all([pic(a.img, a.slug, 'img'), pic(a.look.image, a.slug, 'look.image'), pic(a.look.record, a.slug, 'look.record')]).then(function (r) {
-a.img = r[0]; a.look.image = r[1]; a.look.record = r[2];
-a.origin = it.origin; a.change = it.changed;
-return a;
-});
-})).then(function (entries) { return pack('device', entries, pics, lost); });
-}
 function shrink(img, max) {
 var doc = W.document, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
 if (!w || !h) throw oops('photo');
@@ -665,7 +437,7 @@ function photo(file, opt) {
 var max = opt && opt.max > 0 ? Math.min(Math.round(opt.max), 2400) : 1600;
 return safe(new Promise(function (resolve, reject) {
 if (!file || !W.document || !W.URL || !W.Image) return reject(oops('photo'));
-if (file.size > 40 * 1024 * 1024) return reject(oops('tooBig'));
+if (file.size > PHOTO_MAX_BYTES) return reject(oops('tooBig'));
 var src, img = new W.Image();
 try { src = W.URL.createObjectURL(file); } catch (e) { return reject(oops('photo')); }
 function done() { try { W.URL.revokeObjectURL(src); } catch (e) {} }
@@ -682,7 +454,7 @@ var id = md5(new Uint8Array(buf)), url = W.URL.createObjectURL(blob);
 PENDING[url] = { id: id, bytes: buf, type: 'image/jpeg', width: cv.width, height: cv.height };
 resolve({ ok: true, url: url, width: cv.width, height: cv.height, bytes: buf.byteLength });
 }, reject);
-}, 'image/jpeg', 0.82);
+}, 'image/jpeg', JPEG_QUALITY);
 } catch (e) { reject(oops('photo')); }
 };
 img.src = src;
@@ -692,9 +464,9 @@ var IDS = {};
 var SEENAT = {};
 function whoAmI() {
 return B.auth.current().then(function (r) {
-if (!r || !r.ok) return r || fail('unknown');
-if (!r.user) return fail('signedOut');
-return r.user.role === 'admin' ? { ok: true } : fail('forbidden');
+if (!r || !r.ok) return r || refuse('unknown');
+if (!r.user) return refuse('signedOut');
+return r.user.role === 'admin' ? { ok: true } : refuse('forbidden');
 });
 }
 function dbMeta(row, a) {
@@ -702,21 +474,18 @@ var t = tidy(a), p = row.private || null;
 IDS[row.slug] = row.id;
 if (row.updated_at) SEENAT[row.slug] = row.updated_at;
 a.dates = datesOf(row);
-a.meta = { origin: 'database', changed: '', siteChanged: false, id: row.id, updated: row.updated_at || '', canRemove: row.status === 'draft' && !row.owner_id, canReset: false,
-missing: t.missing, notes: t.notes, lostPhotos: [],
-claimed: !!row.owner_id,
+a.meta = { id: row.id, canRemove: row.status === 'draft' && !row.owner_id, missing: t.missing, notes: t.notes, claimed: !!row.owner_id,
 private: { contact_email: (p && p.contact_email) || '', agent_name: (p && p.agent_name) || '', agent_email: (p && p.agent_email) || '', claim_code: (p && p.claim_code) || '' } };
 return a;
 }
 function dbLoad() {
 return whoAmI().then(function (w) {
 if (!w.ok) return w;
-if (!B.admin || !B.admin.artists) return fail('unsupported');
 return B.admin.artists().then(function (r) {
 if (!r.ok) return r;
 var list = [];
 r.rows.forEach(function (row) { var a = fromRow(row, showDb); if (a) list.push(dbMeta(row, a)); });
-return { ok: true, mode: MODE, canWrite: true, storage: { ok: true, persisted: true }, pending: 0, artists: list.sort(byName) };
+return { ok: true, mode: MODE, artists: list.sort(byName) };
 });
 });
 }
@@ -724,7 +493,7 @@ function idOf(slug) {
 if (IDS[slug]) return Promise.resolve({ ok: true, id: IDS[slug] });
 return B.admin.artist(slug).then(function (r) {
 if (!r.ok) return r;
-if (!r.row) return fail('missing');
+if (!r.row) return refuse('missing');
 IDS[slug] = r.row.id;
 return { ok: true, id: r.row.id };
 });
@@ -733,14 +502,14 @@ function dbOne(slug) {
 return B.admin.artist(slug).then(function (r) {
 if (!r.ok) return r;
 var a = r.row ? fromRow(r.row, showDb) : null;
-if (!a) return fail('missing');
+if (!a) return refuse('missing');
 return { ok: true, mode: MODE, artist: dbMeta(r.row, a) };
 });
 }
 function sortDb(v) {
 if (!v) return { path: '' };
 if (PENDING[v]) return { pending: PENDING[v], url: v };
-if (HANDED[v] && !/^device:/.test(HANDED[v])) return { path: HANDED[v] };
+if (HANDED[v]) return { path: HANDED[v] };
 if (/^assets\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v)) return { path: v };
 return { bad: true };
 }
@@ -753,13 +522,14 @@ if (v && !B._.isEmail(v)) out.push({ field: 'private.' + k, why: v.length > 200 
 });
 return out;
 }
-function dbSave(input, again) {
+function dbSave(input, again, was) {
 var t = tidy(input, { strict: true });
-var priv = input && input.meta && input.meta.private ? input.meta.private : undefined, bad = (t.problems || []).concat(privateProblems(priv));
-if (bad.length) return Promise.resolve(fail('invalid', { field: bad[0].field, problems: bad, missing: t.missing, notes: t.notes }));
+var priv = input && input.meta && input.meta.private ? input.meta.private : undefined;
+var bad = (t.problems || []).filter(function (p) { return !(was && p.why === 'required' && was.indexOf(p.field) >= 0); }).concat(privateProblems(priv));
+if (bad.length) return Promise.resolve(refuse('invalid', { field: bad[0].field, problems: bad, missing: t.missing, notes: t.notes }));
 var a = t.artist, isNew = !a.slug;
 var pics = [sortDb(a.img), sortDb(a.look.image), sortDb(a.look.record)], names = ['img', 'look.image', 'look.record'], i;
-for (i = 0; i < 3; i++) if (pics[i].bad) return Promise.resolve(fail('invalid', { field: names[i], problems: [{ field: names[i], why: 'format' }] }));
+for (i = 0; i < 3; i++) if (pics[i].bad) return Promise.resolve(refuse('invalid', { field: names[i], problems: [{ field: names[i], why: 'format' }] }));
 var waiting = pics.filter(function (p) { return !!p.pending; }).length;
 function put(status) {
 var c = plain(a), known = [], k;
@@ -779,7 +549,7 @@ return chain.then(function (ok) {
 if (!ok.ok || !p.pending) return ok;
 return B.admin.uploadPhoto(id, p.pending.id, p.pending.bytes, p.pending.type).then(function (u) {
 if (!u.ok) return u;
-p.path = u.path; HANDED[p.url] = u.path;
+p.path = u.path; HANDED[p.url] = u.path; delete PENDING[p.url];
 return ok;
 });
 });
@@ -792,24 +562,33 @@ var first = waiting && isNew ? put('draft') : (waiting ? Promise.resolve({ ok: t
 return first.then(function (r) {
 if (!r.ok) return r;
 a.slug = r.slug; IDS[r.slug] = r.id; isNew = false;
-if (!waiting) return r;
-return upload(r.id).then(function (u) {
-if (!u.ok) return fail(u.code, { part: 'photo', slug: r.slug });
-return put().then(function (r2) {
-if (!r2.ok) return fail(r2.code, { part: 'photo', slug: r.slug });
-B.admin.clearPhotos(r.id, pics.map(function (p) { return p.path; }).filter(Boolean));
-return r2;
+var done = !waiting ? Promise.resolve(r) : upload(r.id).then(function (u) {
+if (!u.ok) return refuse(u.code, { part: 'photo', slug: r.slug });
+return put().then(function (r2) { return r2.ok ? r2 : refuse(r2.code, { part: 'photo', slug: r.slug }); });
 });
+return done.then(function (d) {
+if (d.ok) B.admin.clearPhotos(r.id, pics.map(function (p) { return p.path; }).filter(Boolean));
+return d;
 });
 }).then(function (r) { return r.ok ? (again ? again() : dbOne(r.slug)) : r; });
 });
 }
+function adminSave(input) {
+var slug = str(input && input.slug).toLowerCase();
+if (!slug || input.status !== 'live') return dbSave(input);
+return B.admin.artist(slug).then(function (r) {
+if (!r.ok) return r;
+if (!r.row) return refuse('missing');
+IDS[slug] = r.row.id;
+var saved = r.row.status === 'live' ? fromRow(r.row, showDb) : null;
+return dbSave(input, null, saved ? tidy(saved).missing : null);
+});
+}
 function mineRow() {
 return B.auth.current().then(function (r) {
-if (!r || !r.ok) return r || fail('unknown');
-if (!r.user) return fail('signedOut');
-if (r.user.role !== 'dj') return fail('forbidden');
-if (!B.admin || !B.admin.mine) return fail('unsupported');
+if (!r || !r.ok) return r || refuse('unknown');
+if (!r.user) return refuse('signedOut');
+if (r.user.role !== 'dj') return refuse('forbidden');
 return B.admin.mine(r.user.id);
 });
 }
@@ -826,117 +605,54 @@ return { ok: true, mode: MODE, artist: a };
 function mineSave(input) {
 return mineRow().then(function (m) {
 if (!m.ok) return m;
-if (!m.row) return fail('missing');
-var a = {}, k;
+if (!m.row) return refuse('missing');
+var a = {}, k, saved = fromRow(m.row, showDb);
 for (k in (input || {})) if (k !== 'meta') a[k] = input[k];
 a.slug = m.row.slug; a.status = m.row.status === 'live' ? 'live' : 'draft';
 IDS[m.row.slug] = m.row.id;
 if (m.row.updated_at) SEENAT[m.row.slug] = m.row.updated_at;
-return dbSave(a, mineOne);
+return dbSave(a, mineOne, saved ? tidy(saved).missing : []);
 });
 }
-function dbExport() {
-return dbLoad().then(function (r) {
-if (!r.ok) return r;
-var pics = {}, lost = [];
-function pic(url, slug, field) {
-var path = HANDED[url];
-if (!url || !path || /^assets\//.test(url)) return Promise.resolve(url || '');
-var type = 'image/jpeg';
-return W.fetch(url).then(function (x) {
-if (!x.ok) throw 0;
-var ct = str(x.headers && x.headers.get('content-type')).split(';')[0];
-if (/^image\/(jpeg|png|webp)$/.test(ct)) type = ct;
-return x.arrayBuffer();
-}).then(function (buf) {
-var id = md5(new Uint8Array(buf));
-pics[id] = { type: type, width: 0, height: 0, bytes: buf.byteLength, data: b64(buf) };
-return 'photo:' + id;
-}).then(null, function () { lost.push({ slug: slug, field: field }); return ''; });
-}
-return Promise.all(r.artists.map(function (full) {
-var a = plain(full);
-return Promise.all([pic(a.img, a.slug, 'img'), pic(a.look.image, a.slug, 'look.image'), pic(a.look.record, a.slug, 'look.record')]).then(function (u) {
-a.img = u[0]; a.look.image = u[1]; a.look.record = u[2];
-a.origin = 'database'; a.change = 'saved';
-return a;
-});
-})).then(function (entries) { return pack('database', entries, pics, lost); });
-});
-}
+function db(fn) { return run(function () { return LIVE ? fn() : refuse('unsupported'); }); }
 A.manage = {
 mode: MODE,
-load: function (fixed) { return run(function () { return LIVE ? dbLoad() : deviceLoad(fixed); }); },
-save: function (artist, fixed) { return run(function () { return LIVE ? whoAmI().then(function (w) { return w.ok ? dbSave(artist) : w; }) : deviceSave(artist, fixed); }); },
-setStatus: function (slug, status, fixed) {
-status = status === 'live' ? 'live' : 'draft';
+load: function () { return db(dbLoad); },
+save: function (artist) { return db(function () { return whoAmI().then(function (w) { return w.ok ? adminSave(artist) : w; }); }); },
+remove: function (slug) {
 slug = str(slug).toLowerCase();
-return run(function () {
-return (LIVE ? whoAmI().then(function (w) { return w.ok ? dbOne(slug) : w; }) : deviceOne(slug, fixed)).then(function (r) {
-if (!r.ok) return r;
-var a = r.artist; a.status = status;
-if (!LIVE) return deviceSave(a, fixed);
-var t = status === 'live' ? tidy(a, { strict: true }) : { ok: true };
-if (!t.ok) return fail('invalid', { field: t.field, problems: t.problems, missing: t.missing, notes: t.notes });
-return B.admin.setStatus(a.meta.id, status).then(function (s) { return s.ok ? dbOne(slug) : s; });
-});
-});
-},
-remove: function (slug, fixed) {
-slug = str(slug).toLowerCase();
-if (!LIVE) return run(function () { return deviceDrop(slug, fixed, 'remove'); });
-return run(function () {
+return db(function () {
 return whoAmI().then(function (w) { return w.ok ? idOf(slug) : w; }).then(function (r) {
 if (!r.ok) return r;
 return B.admin.removeArtist(r.id).then(function (d) { if (d.ok) { delete IDS[slug]; d.mode = MODE; } return d; });
 });
 });
 },
-reset: function (slug, fixed) { return LIVE ? Promise.resolve(fail('unsupported')) : run(function () { return deviceDrop(str(slug).toLowerCase(), fixed, 'reset'); }); },
-mine: function () { return run(function () { return LIVE ? mineOne() : fail('unsupported'); }); },
-saveMine: function (artist) { return run(function () { return LIVE ? mineSave(artist) : fail('unsupported'); }); },
-photo: photo,
-exportFile: function (fixed) { return run(function () { return LIVE ? dbExport() : deviceExport(fixed); }); },
-download: function (fixed) {
-return A.manage.exportFile(fixed).then(function (r) {
-if (!r.ok) return r;
-try {
-var url = W.URL.createObjectURL(r.blob), el = W.document.createElement('a');
-el.href = url; el.download = r.filename; el.style.display = 'none';
-W.document.body.appendChild(el); el.click(); W.document.body.removeChild(el);
-setTimeout(function () { try { W.URL.revokeObjectURL(url); } catch (e) {} }, 60000);
-} catch (e) { return fail('blocked'); }
-return r;
-});
-}
+mine: function () { return db(mineOne); },
+saveMine: function (artist) { return db(function () { return mineSave(artist); }); },
+photo: photo
 };
 I.slugOf = slugOf; I.freeSlug = freeSlug; I.md5 = md5; I.toRow = toRow;
 })();
 (function () {
 var B = window.BOOKD;
 if (!B || !B.ready) return;
-var _ = B._, sb = _.sb;
+var _ = B._, sb = _.sb, A = B.artists, L = A.limits;
 var COLS = 'id, slug, name, sound, genres, home_city, agency, bio, cover_path, set_length, plays_on, ' +
 'room_needs, table_needs, arrival, hospitality, soundcloud_url, mixcloud_url, youtube_url, status';
-var TEXT = { name: 120, sound: 120, home_city: 120, bio: 2000, set_length: 200, plays_on: 400, room_needs: 400,
-table_needs: 400, arrival: 400, hospitality: 400, soundcloud_url: 300, mixcloud_url: 300, youtube_url: 300 };
-var EMPTY_OK = { name: false, sound: true, home_city: true, bio: true };
-function isDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
+var TEXT = { name: L.name, sound: L.tag, home_city: L.home, bio: L.bioChars, set_length: 200, plays_on: 400, room_needs: 400,
+table_needs: 400, arrival: 400, hospitality: 400, soundcloud_url: L.url, mixcloud_url: L.url, youtube_url: L.url };
+var NOT_NULL = ['name', 'sound', 'home_city', 'bio'];
 function money(v) {
 if (v == null || v === '') return null;
-var n = Math.round(Number(v));
-return isFinite(n) && n >= 0 && n <= 100000000 ? n : NaN;
-}
-function cover(path) {
-if (!path) return '';
-if (/^(https:\/\/|\/|assets\/)/.test(path)) return path;
-try { return sb.storage.from(_.BUCKET).getPublicUrl(path).data.publicUrl || ''; } catch (e) { return ''; }
+var n = B.requests.whole(v);
+return n == null ? NaN : n;
 }
 function tidyDj(d, priv) {
 var agent = priv && priv.agent_name;
 return {
 id: d.id, slug: d.slug, name: d.name || '', sound: d.sound || '', genres: d.genres || [], home_city: d.home_city || '',
-agency: d.agency || '', bio: d.bio || '', cover: cover(d.cover_path),
+agency: d.agency || '', bio: d.bio || '', cover: A._.showDb(d.cover_path),
 fee_low: priv && priv.fee_low != null ? priv.fee_low : null, fee_high: priv && priv.fee_high != null ? priv.fee_high : null,
 set_length: d.set_length || '', plays_on: d.plays_on || '', room_needs: d.room_needs || '', table_needs: d.table_needs || '',
 arrival: d.arrival || '', hospitality: d.hospitality || '', soundcloud_url: d.soundcloud_url || '',
@@ -945,7 +661,7 @@ mixcloud_url: d.mixcloud_url || '', youtube_url: d.youtube_url || '', status: d.
 }
 function tidyDate(t) { return { id: t.id, city: t.city, from: t.starts_on, to: t.ends_on, source: t.source }; }
 function tidyTrack(t) { return { position: t.position, title: t.title, url: t.url }; }
-var INVALID = { ok: false, code: 'invalid' };
+function invalid() { return Promise.resolve({ ok: false, code: 'invalid' }); }
 B.dj = {
 load: function () {
 return B.auth.current().then(function (a) {
@@ -975,24 +691,24 @@ o = o || {};
 var patch = {}, mine = {}, k, v, n = 0, m = 0;
 for (k in TEXT) if (k in o) {
 v = _.clip(o[k], TEXT[k]);
-if (k === 'name' && !v) return Promise.resolve(INVALID);
-patch[k] = v || (k in EMPTY_OK ? '' : null); n++;
+if (k === 'name' && !v) return invalid();
+patch[k] = v || (NOT_NULL.indexOf(k) >= 0 ? '' : null); n++;
 }
 if ('genres' in o) {
-if (!Array.isArray(o.genres)) return Promise.resolve(INVALID);
-patch.genres = o.genres.map(function (g) { return _.clip(g, 40); }).filter(Boolean).slice(0, 12); n++;
+if (!Array.isArray(o.genres)) return invalid();
+patch.genres = o.genres.filter(function (g) { return A.genres.indexOf(g) >= 0; }); n++;
 }
 if ('fee_low' in o) { mine.fee_low = money(o.fee_low); m++; }
 if ('fee_high' in o) { mine.fee_high = money(o.fee_high); m++; }
-if (mine.fee_low !== mine.fee_low || mine.fee_high !== mine.fee_high) return Promise.resolve(INVALID);
-if (mine.fee_low != null && mine.fee_high != null && mine.fee_low > mine.fee_high) return Promise.resolve(INVALID);
+if (Number.isNaN(mine.fee_low) || Number.isNaN(mine.fee_high)) return invalid();
+if (mine.fee_low != null && mine.fee_high != null && mine.fee_low > mine.fee_high) return invalid();
 if ('agent_name' in o) { mine.agent_name = _.clip(o.agent_name, 120) || null; m++; }
-if (!id || (!n && !m)) return Promise.resolve(INVALID);
+if (!id || (!n && !m)) return invalid();
 var first = n ? sb.from('djs').update(patch).eq('id', id).select(COLS) : sb.from('djs').select(COLS).eq('id', id).limit(1);
 return _.guard(first.then(function (r) {
 var e = _.bad(r); if (e) return e;
 var d = r.data && r.data[0];
-if (!d) return { ok: false, code: 'unknown' };
+if (!d) return { ok: false, code: 'forbidden' };
 var second = m
 ? sb.from('dj_private').update(mine).eq('dj_id', id).select('agent_name, fee_low, fee_high')
 : sb.from('dj_private').select('agent_name, fee_low, fee_high').eq('dj_id', id).limit(1);
@@ -1006,53 +722,32 @@ return { ok: true, dj: tidyDj(d, priv) };
 },
 addDate: function (djId, o) {
 o = o || {};
-var city = _.clip(o.city, 80), from = o.from, to = o.to || o.from;
-if (!djId || !city || !isDate(from) || !isDate(to) || to < from) return Promise.resolve(INVALID);
+var city = _.clip(o.city, L.tourCity), from = o.from, to = o.to || o.from;
+if (!djId || !city || !_.isDate(from) || !_.isDate(to) || to < from) return invalid();
 return _.guard(sb.from('tour_dates').insert({ dj_id: djId, city: city, starts_on: from, ends_on: to, source: 'dj' })
 .select('id, city, starts_on, ends_on, source').then(function (r) {
 var e = _.bad(r); if (e) return e;
 return r.data && r.data[0] ? { ok: true, date: tidyDate(r.data[0]) } : { ok: false, code: 'unknown' };
 }));
 },
-updateDate: function (id, o) {
-o = o || {};
-var city = _.clip(o.city, 80), from = o.from, to = o.to || o.from;
-if (!id || !city || !isDate(from) || !isDate(to) || to < from) return Promise.resolve(INVALID);
-return _.guard(sb.from('tour_dates').update({ city: city, starts_on: from, ends_on: to }).eq('id', id)
-.select('id, city, starts_on, ends_on, source').then(function (r) {
-var e = _.bad(r); if (e) return e;
-return r.data && r.data[0] ? { ok: true, date: tidyDate(r.data[0]) } : { ok: false, code: 'unknown' };
-}));
-},
 removeDate: function (id) {
-if (!id) return Promise.resolve(INVALID);
-return _.guard(sb.from('tour_dates').delete().eq('id', id).then(function (r) { return _.bad(r) || { ok: true }; }));
-},
-setTrack: function (djId, position, o) {
-o = o || {};
-var pos = Number(position), title = _.clip(o.title, 120), url = _.clip(o.url, 500);
-if (!djId || !(pos === 0 || pos === 1 || pos === 2 || pos === 3) || !title || !/^https:\/\/\S+$/i.test(url)) return Promise.resolve(INVALID);
-return _.guard(sb.from('dj_tracks').upsert({ dj_id: djId, position: pos, title: title, url: url }, { onConflict: 'dj_id,position' })
-.select('position, title, url').then(function (r) {
-var e = _.bad(r); if (e) return e;
-return r.data && r.data[0] ? { ok: true, track: tidyTrack(r.data[0]) } : { ok: false, code: 'unknown' };
+if (!id) return invalid();
+return _.guard(sb.from('tour_dates').delete().eq('id', id).select('id').then(function (r) {
+return _.bad(r) || (r.data && r.data.length ? { ok: true } : { ok: false, code: 'forbidden' });
 }));
-},
-removeTrack: function (djId, position) {
-var pos = Number(position);
-if (!djId || !(pos >= 0 && pos <= 3)) return Promise.resolve(INVALID);
-return _.guard(sb.from('dj_tracks').delete().eq('dj_id', djId).eq('position', pos).then(function (r) { return _.bad(r) || { ok: true }; }));
 },
 signOut: function () { return B.auth.signOut(); }
 };
 })();
 (function () {
 var B = window.BOOKD; if (!B || !B.ready) return;
-var _ = B._, sb = _.sb;
+var _ = B._, sb = _.sb, session = _.session;
 var COLS = 'id, host_id, dj_slug, dj_name, host_name, party_date, place, guests, budget, note, status, fee, closed_by, last_side, last_kind, last_text, created_at, updated_at';
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function session() {
-return sb.auth.getSession().then(function (s) { return s && s.data && s.data.session ? s.data.session.user : null; });
+var known = null;
+function whoIs(u) {
+if (known && known.id === u.id) return Promise.resolve(known);
+return _.describe(u).then(function (m) { known = m; return m; });
 }
 function shape(row, me) {
 return {
@@ -1069,8 +764,7 @@ return { id: row.id, side: row.side, kind: row.kind, text: row.body || '', amoun
 }
 function waitsOn(req) { return req.status === 'sent' ? 'dj' : (req.status === 'offer' ? 'host' : ''); }
 function passed(req) {
-var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-return !!req && /^\d{4}-\d{2}-\d{2}$/.test(req.date || '') && req.date < today;
+return !!req && _.isDate(req.date) && req.date < _.today();
 }
 var SEEN = 'bookd.inbox.seen';
 function seenMap() { try { var m = JSON.parse(localStorage.getItem(SEEN) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
@@ -1092,19 +786,19 @@ return !(seenMap()[req.id] >= req.at);
 }
 function wants(req) { return req.side !== 'watch' && ((waitsOn(req) === req.side && !passed(req)) || isNew(req)); }
 var shown = {};
-function whole(v) { var n = B.requests && B.requests.whole ? B.requests.whole(v) : parseInt(v, 10); return n >= 1 ? n : null; }
+var whole = B.requests.whole;
 B.inbox = {
-waitsOn: waitsOn, passed: passed, isNew: isNew, markSeen: markSeen, wants: wants,
+waitsOn: waitsOn, passed: passed, isNew: isNew, markSeen: markSeen, wants: wants, whole: whole,
 list: function () {
 return _.guard(session().then(function (u) {
 if (!u) return { ok: false, code: 'signedOut' };
-return _.describe(u).then(function (me) {
+return whoIs(u).then(function (me) {
 return sb.from('booking_requests').select(COLS).order('updated_at', { ascending: false }).limit(200).then(function (r) {
 var b = _.bad(r); if (b) return b;
 var list = (r.data || []).map(function (row) { return shape(row, me); });
 shown = {};
 list.forEach(function (q) { shown[q.id] = { side: q.side, fee: q.fee, budget: q.budget }; });
-return { ok: true, me: { id: me.id, name: me.name, role: me.role }, requests: list,
+return { ok: true, me: { id: me.id, name: me.name, email: me.email, role: me.role }, requests: list,
 waiting: list.filter(wants).length };
 });
 });
@@ -1114,8 +808,8 @@ thread: function (id) {
 if (!UUID.test(String(id || ''))) return Promise.resolve({ ok: false, code: 'invalid' });
 return _.guard(session().then(function (u) {
 if (!u) return { ok: false, code: 'signedOut' };
-return sb.from('request_messages').select('id, side, kind, body, amount, created_at').eq('request_id', id).order('created_at').limit(500).then(function (r) {
-return _.bad(r) || { ok: true, lines: (r.data || []).map(line) };
+return sb.from('request_messages').select('id, side, kind, body, amount, created_at').eq('request_id', id).order('created_at', { ascending: false }).limit(500).then(function (r) {
+return _.bad(r) || { ok: true, lines: (r.data || []).reverse().map(line) };
 });
 }));
 },
@@ -1151,7 +845,7 @@ return sb.rpc('answer_request', args);
 }
 return r;
 }).then(function (r) {
-if (r && r.error && /night has passed/i.test(String(r.error.message || ''))) return { ok: false, code: 'passed' };
+if (r && r.error && (r.error.code === 'BK410' || /night has passed/i.test(String(r.error.message || '')))) return { ok: false, code: 'passed' };
 return _.bad(r) || { ok: true, status: String(r.data || '') };
 });
 }));
@@ -1161,27 +855,32 @@ return _.bad(r) || { ok: true, status: String(r.data || '') };
 (function () {
 var W = typeof window !== 'undefined' ? window : {};
 var B = W.BOOKD;
-if (!B || !B.ready || !B.dj || !B.artists || !B.artists.manage || !B.artists.manage.mine) return;
-var A = B.artists, M = A.manage, L = A.limits, tidy = A._.tidy;
+if (!B || !B.ready) return;
+var A = B.artists, M = A.manage, L = A.limits, tidy = A._.tidy, str = A._.str, dollars = B.requests.whole, today = B._.today;
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+var SHEET = '(max-width:999px)';
+var SHEET_MIN = 230;
+var SLOW = 6000;
 var PARTS = {
-basics: { title: 'Name and details.', side: 'right', at: '.k6hero', fields: ['name', 'first', 'tag', 'genres', 'home'] },
-photo: { title: 'Your photo.', side: 'left', at: '.k6rec', fields: ['img', 'alt', 'pos'] },
-about: { title: 'About you.', side: 'right', at: '.k6aboutbody', fields: ['bio'] },
-sets: { title: 'Your sets and links.', side: 'right', at: '.k6songs', fields: ['sets', 'find', 'links'] },
-rider: { title: 'What you need.', side: 'right', at: '[id$="-needs"]', fields: ['rider', 'riderNote', 'riderLink'] },
-look: { title: 'Your second picture.', side: 'left', at: '', fields: ['look'] }
+basics: { title: 'Name and details.', side: 'right', at: '.k6copy', pill: '.k6copy .pe-pill', fields: ['name', 'first', 'tag', 'genres', 'home'] },
+photo: { title: 'Your photo.', side: 'left', at: '.pe-at-photo', pill: '.pe-onp1', fields: ['img', 'alt', 'pos'] },
+about: { title: 'About you.', side: 'right', at: '.k6aboutbody', pill: '.k6aboutbody .pe-pill', fields: ['bio'] },
+sets: { title: 'Your sets and links.', side: 'right', at: '.k6songs', pill: '.k6songs .pe-pill', fields: ['sets', 'find', 'links'] },
+dates: { title: 'Your tour dates.', side: 'right', at: '.k6tour > .wrap', pill: '.k6tour .pe-pill', fields: [] },
+rider: { title: 'What you need.', side: 'right', at: '[id$="-needs"]', pill: '[id$="-needs"] .pe-pill', fields: ['rider', 'riderNote', 'riderLink'] },
+look: { title: 'Your second picture.', side: 'left', at: '.pe-at-look', pill: '.pe-onp2', fields: ['look'] },
+fee: { title: 'Your fee and agent.', side: 'right', at: '.pe-pv', pill: '.pe-pv .pe-pill', fields: [] }
 };
 var KEYS = {
 basics: ['name', 'first', 'tag', 'genres', 'home'], photo: ['img', 'alt', 'px', 'py'], about: ['bio'],
-sets: ['sets', 'findLabel', 'findUrl', 'links'], rider: ['rider', 'riderNote', 'riderLink'], look: ['bg', 'image', 'record', 'sign']
+sets: ['sets', 'findLabel', 'findUrl', 'links'], rider: ['rider', 'riderNote', 'riderLink'], look: ['image']
 };
-var NEEDS = { tag: 'your sound', home: 'a home city', img: 'a photo', bio: 'a few words about you' };
-var BG_NAMES = { red: 'Red', black: 'Black', cream: 'Cream' };
-function str(v) { return v == null ? '' : String(v); }
+var SHOWN = ['name', 'first', 'tag', 'genres', 'home', 'img', 'image', 'alt', 'bio', 'rider', 'riderNote', 'riderLink', 'find.label', 'find.url', 'sets', 'links'];
+var HINT = { name: 'pe-h-name', first: 'pe-h-first', genres: 'pe-h-genres', img: 'pe-h-img', image: 'pe-h-image', alt: 'pe-h-alt', bio: 'pe-h-bio', riderNote: 'pe-h-ridernote' };
+var NEEDS = { tag: 'your\u00a0sound', home: 'a home\u00a0city', img: 'a\u00a0photo', bio: 'a few words about\u00a0you' };
+var OFFLINE = "You're offline. Your changes are still here. Save again when you're\u00a0back.";
 function copy(o) { var n = {}, k; for (k in o) n[k] = o[k]; return n; }
-function today() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
 function day(iso) {
 var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(iso)); if (!p) return str(iso);
 var t = new Date(+p[1], +p[2] - 1, +p[3]);
@@ -1189,6 +888,13 @@ return DOW[t.getDay()] + ', ' + MON[t.getMonth()] + '\u00a0' + t.getDate();
 }
 function when(from, to) { return !to || to === from ? day(from) : day(from) + ' to ' + day(to); }
 function and(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
+function money(v) { var n = +v; return '$' + (isFinite(n) ? n.toLocaleString('en-US') : str(v)); }
+function feeLine(p) {
+var lo = p.low ? money(p.low) : '', hi = p.high ? money(p.high) : '';
+if (lo && hi) return lo === hi ? lo : lo + ' to ' + hi;
+return lo ? 'From ' + lo : hi ? 'Up to ' + hi : 'Not set\u00a0yet';
+}
+function offline() { try { return W.navigator && W.navigator.onLine === false; } catch (e) { return false; } }
 function formOf(a) {
 var p = /^(\d{1,3})% (\d{1,3})%$/.exec(a.pos || '') || [0, 50, 50];
 return {
@@ -1217,22 +923,23 @@ if (why === 'many') return k === 'bio' ? 'Too many paragraphs. Keep it to ' + L.
 if (why === 'soundcloud') return 'Sets play from SoundCloud, so this has to be a SoundCloud link. Mixcloud or YouTube can go under your\u00a0links.';
 if (why === 'https') return "That link doesn't look right. Mind checking\u00a0it?";
 if (why === 'required') {
+if (NEEDS[k]) return 'Your page is live, so it needs ' + NEEDS[k] + '.';
 if (k === 'name') return 'Add your DJ\u00a0name.';
 if (k === 'sets.title') return 'Give this set a\u00a0title.';
 if (k === 'sets.url') return 'Add the SoundCloud link for this\u00a0set.';
 if (k === 'links.label') return 'Name this\u00a0link.';
 if (k === 'links.url' || k === 'find.url') return 'Add the\u00a0link.';
 if (k === 'find.label') return 'Say what the link\u00a0is.';
-return 'Your page is live, so it needs\u00a0this.';
+return 'Fill this in to\u00a0save.';
 }
 return 'Pick one of the\u00a0choices.';
 }
 function photoFail(code) {
-if (code === 'tooBig') return 'That file is too big. Pick one under 40\u00a0MB.';
+if (code === 'tooBig') return 'That file is too big. Pick one under ' + L.photoMB + '\u00a0MB.';
 if (code === 'offline') return "We couldn't reach BOOKD. Check your connection and try\u00a0again.";
 return "We couldn't read that picture. Try a JPG or a\u00a0PNG.";
 }
-function fail(code) {
+function failText(code) {
 if (code === 'offline') return "We couldn't reach BOOKD. Check your connection and try\u00a0again.";
 if (code === 'rate') return 'Too many tries. Give it a minute and try\u00a0again.';
 if (code === 'signedOut') return 'You were logged out. Log in again, then\u00a0save.';
@@ -1241,243 +948,362 @@ if (code === 'changed') return 'Your page changed somewhere else just now. Press
 if (code === 'photo' || code === 'tooBig') return photoFail(code);
 return 'Something went wrong on our side. Try\u00a0again.';
 }
+function media(q) { try { return !!(W.matchMedia && W.matchMedia(q).matches); } catch (e) { return false; } }
 function attach(page, links) {
-links = links || {};
 var s = {
 phase: 'loading', code: '', user: null, id: '', saved: null, form: null, part: '', busy: false, msg: '', bad: false,
-errs: {}, picking: '', flash: '', toast: '',
-dates: [], nd: { city: '', from: '', to: '' }, dateErr: '', dateBusy: false, dateMsg: '',
-pv: { low: '', high: '', agent: '' }, pvWas: null, pvBusy: false, pvMsg: '', pvBad: false,
+errs: {}, picking: '', toast: '',
+ask: null,
+dates: [], nd: { city: '', from: '', to: '' }, dateErr: '', dateAt: '', dateBusy: false, dateMsg: '', dateAsk: '',
+pv: { low: '', high: '', agent: '' }, pvWas: null, pvBusy: false, pvErr: { low: '', high: '' },
 reqN: 0
 };
-var gone = false, escAsked = false, tick = 0, opener = null, flashT = null, toastT = null, headEl = null, wantHead = false, marked = null;
+var gone = false, tick = 0, opener = null, askFrom = null, toastT = null, slowT = null;
+var headEl = null, panelEl = null, wantHead = false, marked = null;
 function draw() { if (!gone) page.setState({ edTick: ++tick }); }
+function upcoming() { var now = today(); return s.dates.filter(function (d) { return (d.to || d.from) >= now; }); }
 function shown() {
 if (!s.saved) return null;
-if (!s.part || !s.form) return s.saved;
-var t = tidy(inputOf(s.form, s.saved), { strict: true }).artist;
-t.slug = s.saved.slug; t.status = s.saved.status;
-return t;
+var a = s.saved;
+if (KEYS[s.part] && s.form) {
+a = tidy(inputOf(s.form, s.saved), { strict: true }).artist;
+a.slug = s.saved.slug; a.status = s.saved.status;
+}
+a.dates = upcoming().map(function (d) { return { city: d.city, from: d.from, to: d.to }; });
+return a;
 }
 function put(first) {
 var a = shown();
 page.djs = a ? [a] : []; page.ready = true;
 if (first) page.show({ dj: a, part: '' }, true); else draw();
 }
-function dirty() { return !!(s.part && s.form && s.saved && !same(s.form, formOf(s.saved))); }
+function dirty() {
+if (s.part === 'dates') return !!(s.nd.city || s.nd.from || s.nd.to);
+if (s.part === 'fee') return !!(s.pvWas && !same(s.pv, s.pvWas));
+return !!(s.part && s.form && s.saved && !same(s.form, formOf(s.saved)));
+}
 function go(to) { try { W.location.replace(to); } catch (e) {} }
 function load() {
 s.phase = 'loading'; s.code = ''; draw();
-B.dj.load().then(function (r) {
+var count = B.inbox && B.inbox.list ? B.inbox.list() : null;
+Promise.all([B.dj.load(), M.mine()]).then(function (x) {
+var r = x[0], m = x[1];
 if (gone) return;
 if (!r || !r.ok) { s.phase = 'failed'; s.code = (r && r.code) || 'unknown'; return draw(); }
-if (!r.user) { try { B.next.set(); } catch (e) {} return go(links.login || 'login.html'); }
-if (r.user.role !== 'dj') return go(links.account || 'account.html');
+if (!r.user) { try { B.next.set(); } catch (e) {} return go(links.login); }
+if (r.user.role !== 'dj') return go(links.account);
 s.user = r.user;
 if (!r.dj) { s.phase = 'none'; return draw(); }
 s.id = r.dj.id; s.dates = (r.dates || []).slice();
 s.pv = { low: r.dj.fee_low == null ? '' : str(r.dj.fee_low), high: r.dj.fee_high == null ? '' : str(r.dj.fee_high), agent: r.dj.agent_name || '' };
 s.pvWas = copy(s.pv);
-return M.mine().then(function (m) {
-if (gone) return;
 if (!m || !m.ok) { s.phase = 'failed'; s.code = (m && m.code) || 'unknown'; return draw(); }
 if (!m.artist) { s.phase = 'none'; return draw(); }
 s.saved = m.artist; s.form = formOf(m.artist); s.phase = 'ready';
-if (B.inbox) B.inbox.list().then(function (q) { if (!gone && q && q.ok && q.waiting !== s.reqN) { s.reqN = q.waiting; draw(); } });
+if (count) count.then(function (q) { if (!gone && q && q.ok && q.waiting !== s.reqN) { s.reqN = q.waiting; draw(); } });
 put(true);
 });
-});
-}
-function flash(text) {
-s.flash = text;
-if (flashT) clearTimeout(flashT);
-flashT = setTimeout(function () { flashT = null; s.flash = ''; draw(); }, 6000);
 }
 function toast(text) {
 s.toast = text;
 if (toastT) clearTimeout(toastT);
 toastT = setTimeout(function () { toastT = null; s.toast = ''; draw(); }, 3500);
+draw();
 }
-function media(q) { try { return !!(W.matchMedia && W.matchMedia(q).matches); } catch (e) { return false; } }
-function unmark() { if (marked) { try { marked.classList.remove('pe-editing'); } catch (e) {} marked = null; } }
+function slowOn() {
+slowOff();
+slowT = setTimeout(function () { slowT = null; if (!gone && (s.busy || s.pvBusy)) { s.msg = 'Still saving. Your changes are safe\u00a0here.'; s.bad = false; draw(); } }, SLOW);
+}
+function slowOff() { if (slowT) { clearTimeout(slowT); slowT = null; } }
+function focusSoon(sel) {
+if (!W.document || !W.setTimeout) return;
+W.setTimeout(function () {
+var el = gone ? null : W.document.querySelector(sel);
+if (!el || !el.focus) return;
+try { el.focus({ preventScroll: true }); } catch (x) {}
+var body = el.closest && el.closest('.pe-body');
+if (!body) return;
+var box = el.closest('.pe-f') || el.closest('.pe-row') || el.closest('li') || el, br = body.getBoundingClientRect(), xr = box.getBoundingClientRect();
+if (xr.top < br.top || xr.bottom > br.bottom) body.scrollTop += xr.top - br.top - Math.max(0, (br.height - xr.height) / 2);
+}, 30);
+}
+function sheetCap(px) {
+var root = W.document.documentElement.style;
+if (px) root.setProperty('--pe-sheet', px + 'px'); else root.removeProperty('--pe-sheet');
+}
+function unmark() {
+if (!marked) return;
+marked.classList.remove('pe-editing'); marked = null;
+sheetCap(0);
+}
 function mark(part) {
 unmark();
-var sel = PARTS[part] ? PARTS[part].at : '', el = null, calm = media('(prefers-reduced-motion: reduce)');
-try { el = sel && W.document ? W.document.querySelector(sel) : null; } catch (e) { el = null; }
-try {
-if (!el) { if (W.scrollTo) W.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
+var doc = W.document, el = doc && doc.querySelector(PARTS[part].at);
+if (!el) return;
+var calm = media('(prefers-reduced-motion: reduce)'), sheet = media(SHEET) && panelEl;
+var zoom = parseFloat(W.getComputedStyle(doc.documentElement).zoom) || 1;
 el.classList.add('pe-editing'); marked = el;
-el.scrollIntoView({ block: media('(max-width:1100px)') ? 'start' : 'center', behavior: calm ? 'auto' : 'smooth' });
-} catch (e) {}
+var cs = W.getComputedStyle(el), ring = ((parseFloat(cs.outlineOffset) || 0) + (parseFloat(cs.outlineWidth) || 0)) * zoom;
+var bar = doc.querySelector('.nav6'), gap = 12 * zoom;
+var top = (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + gap;
+var box = el.getBoundingClientRect(), need = box.height + 2 * ring;
+var bottom = (sheet ? panelEl.getBoundingClientRect().top : W.innerHeight) - gap;
+if (sheet && need > bottom - top) {
+var cap = Math.floor(W.innerHeight - 8 - gap - need - top);
+if (cap >= SHEET_MIN) { sheetCap(cap); bottom = panelEl.getBoundingClientRect().top - gap; }
+}
+var fits = need <= bottom - top;
+if (!fits) el.classList.remove('pe-editing');
+var to = fits ? top + (bottom - top - need) / 2 + ring : top;
+W.scrollBy({ top: box.top - to, behavior: calm ? 'auto' : 'smooth' });
+}
+function beside(side) {
+if (!W.document) return;
+var root = W.document.documentElement;
+if (side) root.setAttribute('data-panel', side); else root.removeAttribute('data-panel');
+}
+function keyboard() {
+var vv = W.visualViewport, root = W.document && W.document.documentElement.style;
+if (!vv || !root) return;
+var over = Math.round(W.innerHeight - vv.height - vv.offsetTop);
+if (over > 80) root.setProperty('--pe-kb', over + 'px'); else root.removeProperty('--pe-kb');
 }
 function open(part, e) {
-if (!PARTS[part] || s.phase !== 'ready' || s.busy) return;
-if (s.part && s.part !== part && dirty()) { s.msg = 'Save or cancel this part\u00a0first.'; s.bad = true; return draw(); }
-opener = e && e.currentTarget ? e.currentTarget : null;
-s.part = part; s.form = formOf(s.saved); s.errs = {}; s.msg = ''; s.bad = false; wantHead = true;
+if (!PARTS[part] || s.phase !== 'ready' || s.busy || s.pvBusy || s.part === part) return;
+var from = e && e.currentTarget ? e.currentTarget : null;
+if (s.part && dirty()) return askDrop(function () { openNow(part, from); });
+openNow(part, from);
+}
+function openNow(part, from) {
+opener = from;
+s.part = part; s.form = formOf(s.saved); s.errs = {}; s.msg = ''; s.bad = false; s.ask = null; wantHead = true;
+s.pv = copy(s.pvWas); s.pvErr = { low: '', high: '' };
+s.nd = { city: '', from: '', to: '' }; s.dateErr = ''; s.dateAt = ''; s.dateMsg = ''; s.dateAsk = '';
+beside(PARTS[part].side);
 put();
-mark(part);
+if (panelEl && W.document && W.document.contains(panelEl)) W.setTimeout(function () { if (!gone && s.part === part && wantHead && W.document.contains(panelEl)) focusIn(panelEl); }, 30);
+if (W.requestAnimationFrame) W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { if (!gone && s.part === part) mark(part); }); });
+else mark(part);
 }
 function close(back) {
-s.part = ''; s.form = s.saved ? formOf(s.saved) : null; s.errs = {}; s.msg = ''; s.bad = false; s.picking = ''; escAsked = false;
+var P = PARTS[s.part], doc = W.document;
+s.part = ''; s.form = s.saved ? formOf(s.saved) : null; s.errs = {}; s.msg = ''; s.bad = false; s.picking = ''; s.ask = null;
+if (s.pvWas) s.pv = copy(s.pvWas);
+s.pvErr = { low: '', high: '' };
+s.nd = { city: '', from: '', to: '' }; s.dateErr = ''; s.dateAt = ''; s.dateMsg = ''; s.dateAsk = '';
+slowOff();
+beside('');
 unmark();
 put();
-if (back && opener && opener.focus) { try { opener.focus(); } catch (e) {} }
+var to = opener && doc && doc.contains(opener) ? opener : P && doc ? doc.querySelector(P.pill) : null;
+if (back && to && to.focus) { try { to.focus(); } catch (e) {} }
 opener = null;
 }
+function focusIn(el) {
+wantHead = false;
+var box = null;
+if (media('(hover: hover) and (pointer: fine)')) {
+box = (s.part === 'look' || (s.part === 'photo' && s.form && !s.form.img)) ? el.querySelector('.pe-body input[type="file"]')
+: el.querySelector('.pe-body input:not([type="file"]):not([type="range"]), .pe-body textarea');
+}
+try {
+if (box) { box.focus({ preventScroll: true }); if (box.setSelectionRange && box.type === 'text') { var n = box.value.length; box.setSelectionRange(n, n); } }
+else if (headEl) headEl.focus({ preventScroll: true });
+} catch (x) {}
+}
+function askDrop(then, out) {
+askFrom = W.document ? W.document.activeElement : null;
+s.ask = { then: then || null, out: !!out };
+s.msg = ''; s.bad = false;
+draw();
+focusSoon('.pe-panel .pe-foot .pe-keep');
+}
+function keep() {
+var back = askFrom && panelEl && panelEl.contains(askFrom) ? askFrom : null, foot = !!(back && back.closest && back.closest('.pe-foot'));
+s.ask = null; askFrom = null;
+draw();
+if (foot) return focusSoon('.pe-panel .pe-foot .btn-quiet');
+if (!back || !W.setTimeout) return focusSoon('.pe-panel .pe-body input:not([type="file"]):not([type="range"]), .pe-panel .pe-body textarea, .pe-panel .pe-body button');
+W.setTimeout(function () { if (!gone && W.document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (x) {} } }, 30);
+}
+function drop() {
+var then = s.ask && s.ask.then;
+s.ask = null; askFrom = null;
+close(!then);
+if (then) then();
+}
+function touched() { if (s.bad) { s.msg = ''; s.bad = false; } s.ask = null; }
 function edit(key, value) {
 if (!s.form || s.form[key] === value) return;
 s.form[key] = value;
 if (s.errs[key]) delete s.errs[key];
-if (s.bad) { s.msg = ''; s.bad = false; }
-escAsked = false;
+touched();
 put();
 }
 function rowSet(list, i, key, value) {
 var rows = s.form[list]; if (!rows[i] || rows[i][key] === value) return;
 rows[i][key] = value;
 delete s.errs[list + '.' + i];
+touched();
 put();
 }
 function rowAdd(list) {
 var max = list === 'sets' ? L.sets : L.links;
 if (s.form[list].length >= max) return;
 s.form[list].push(list === 'sets' ? { title: '', url: '' } : { label: '', url: '' });
+touched();
 put();
+focusSoon('.pe-panel [data-list="' + list + '"] .pe-row:last-child input');
 }
-function rowRemove(list, i) { s.form[list].splice(i, 1); s.errs = {}; put(); }
+function rowRemove(list, i) {
+s.form[list].splice(i, 1); s.errs = {}; touched(); put();
+focusSoon(i < s.form[list].length ? '.pe-panel [data-list="' + list + '"] .pe-row:nth-child(' + (i + 1) + ') input' : '.pe-panel [data-add="' + list + '"]');
+}
 function pickFile(k, e) {
 var input = e && e.target, file = input && input.files ? input.files[0] : null;
 function clearBox() { if (input) { try { input.value = ''; } catch (x) {} } }
 if (!file || s.picking || !s.form) return clearBox();
+touched();
 s.picking = k; delete s.errs[k]; draw();
-M.photo(file, { max: k === 'record' ? 800 : 1600 }).then(function (p) {
+M.photo(file, { max: 1600 }).then(function (p) {
 clearBox();
 if (gone || !s.form) return;
 s.picking = '';
 if (!p || !p.ok) { s.errs[k] = photoFail(p && p.code); return draw(); }
 s.form[k] = p.url;
 if (k === 'img') { s.form.px = 50; s.form.py = 30; }
+touched();
 put();
 });
 }
-function send(input) {
-var I = A._, live = s.saved.status === 'live';
-if (!live || !I.toRow || !B.admin || !B.admin.saveArtist) return M.saveMine(input);
-var was = tidy(s.saved).missing || [], now = tidy(input, { strict: true }).missing || [];
-if (!now.length || now.some(function (k) { return was.indexOf(k) < 0; })) return M.saveMine(input);
-var c = copy(input); c.status = 'draft';
-var t = tidy(c, { strict: true });
-if (!t.ok) return Promise.resolve({ ok: false, code: 'invalid', field: t.field, problems: t.problems });
-var a = t.artist, pics = [a.img, a.look.image, a.look.record].map(function (v) {
-var p = v ? I.HANDED[v] : '';
-return !v ? '' : p && !/^device:/.test(p) ? p : /^assets\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v) ? v : null;
-});
-if (pics.indexOf(null) >= 0) return M.saveMine(input);
-a.slug = s.saved.slug; a.status = 'live'; a.img = pics[0]; a.look.image = pics[1]; a.look.record = pics[2];
-var r = I.toRow(a);
-return B.admin.saveArtist({ id: s.id, row: r.row, tracks: r.tracks }).then(function (w) { return w && w.ok ? M.mine() : w; });
-}
 function save(e) {
 if (e && e.preventDefault) e.preventDefault();
-if (!s.part || s.busy || !s.form) return;
+if (!s.part || s.busy) return;
+if (s.part === 'dates') return addDate();
+if (s.part === 'fee') return savePv();
+if (!s.form) return;
 if (!dirty()) return close(true);
-s.busy = true; s.msg = ''; s.bad = false; s.errs = {}; escAsked = false; draw();
+s.ask = null;
+if (offline()) { s.bad = true; s.msg = OFFLINE; return draw(); }
+s.busy = true; s.msg = ''; s.bad = false; s.errs = {}; slowOn(); draw();
 M.mine().then(function (m) {
 if (gone) return null;
-var newest = m && m.ok && m.artist ? m.artist : null, part = s.part;
-if (newest && s.form && KEYS[part] && !same(formOf(newest), formOf(s.saved))) {
+var newest = m && m.ok && m.artist ? m.artist : null;
+if (newest && s.form && !same(formOf(newest), formOf(s.saved))) {
 var merged = formOf(newest);
-KEYS[part].forEach(function (k) { merged[k] = s.form[k]; });
+KEYS[s.part].forEach(function (k) { merged[k] = s.form[k]; });
 s.saved = newest; s.form = merged;
 }
-return send(inputOf(s.form, s.saved));
+return M.saveMine(inputOf(s.form, s.saved));
 }).then(function (r) {
 if (gone) return;
-s.busy = false;
+s.busy = false; s.msg = ''; slowOff();
 if (r && r.ok && r.artist) {
 s.saved = r.artist;
-flash('Saved.'); toast('Saved.');
+toast(r.artist.status === 'live' ? 'Saved. Hosts see it\u00a0now.' : 'Saved.');
 return close(true);
 }
 if (r && r.code === 'invalid') {
-var here = PARTS[s.part].fields, needs = [], others = [], marked = 0;
+var here = PARTS[s.part].fields, needs = [], others = [];
 (r.problems || []).forEach(function (p) {
-var top = p.field.split('.')[0], row = /^(sets|links)\.(\d+)\./.exec(p.field), key = row ? row[1] + '.' + row[2] : (top === 'find' ? p.field : top), k, name;
+var bits = p.field.split('.'), top = bits[0], row = /^(sets|links)\.(\d+)\./.exec(p.field), key, k, name;
 if (here.indexOf(top) < 0) {
 if (p.why === 'required' && NEEDS[top]) { if (needs.indexOf(NEEDS[top]) < 0) needs.push(NEEDS[top]); return; }
 for (k in PARTS) if (PARTS[k].fields.indexOf(top) >= 0) { name = PARTS[k].title.replace(/\.$/, ''); if (others.indexOf(name) < 0) others.push(name); }
 return;
 }
+key = row ? row[1] + '.' + row[2] : top === 'find' ? p.field : top === 'look' ? bits[1] : top;
+if (!row && SHOWN.indexOf(key) < 0) return;
 if (!s.errs[key]) s.errs[key] = say(p.field, p.why);
-marked++;
 });
+var marks = Object.keys(s.errs).length;
 s.bad = true;
-s.msg = marked ? 'Have a look at the boxes marked in\u00a0red.'
+s.msg = marks ? (marks > 1 ? 'Fix the ' + marks + ' boxes marked in red, then\u00a0save.' : 'Fix the box marked in red, then\u00a0save.')
 : needs.length ? 'Your page is live, so it needs ' + and(needs) + ' first. Add that, then save\u00a0this.'
 : others.length ? 'Another part needs a look first: ' + and(others) + '.'
 : 'Something went wrong on our side. Try\u00a0again.';
 draw();
-if (marked && W.setTimeout) W.setTimeout(function () {
-var bad = W.document && W.document.querySelector('.pe-panel [aria-invalid="true"]');
-var row = bad && bad.closest ? (bad.closest('.pe-f') || bad.closest('label') || bad) : bad;
-if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });
-}, 60);
+if (marks) focusSoon('.pe-panel [aria-invalid="true"]');
 return;
 }
-s.bad = true; s.msg = fail(r && r.code);
+s.bad = true; s.msg = failText(r && r.code);
 draw();
 });
+}
+function dateFail(at, text) {
+s.dateErr = text; s.dateAt = at; draw();
+if (at) focusSoon('.pe-panel input[name="' + (at === 'city' ? 'city' : at === 'from' ? 'starts_on' : 'ends_on') + '"]');
 }
 function addDate(e) {
 if (e && e.preventDefault) e.preventDefault();
 if (s.dateBusy) return;
 var city = str(s.nd.city).replace(/\s+/g, ' ').replace(/^ | $/g, ''), from = s.nd.from, to = s.nd.to || s.nd.from, now = today();
-s.dateMsg = '';
-if (!city) { s.dateErr = 'Add the\u00a0city.'; return draw(); }
-if (!from) { s.dateErr = 'Pick the first\u00a0night.'; return draw(); }
-if (from < now || to < now) { s.dateErr = 'That night has passed. Pick one coming\u00a0up.'; return draw(); }
-if (to < from) { s.dateErr = 'The last night is before the first\u00a0one.'; return draw(); }
-s.dateErr = ''; s.dateBusy = true; draw();
+s.dateMsg = ''; s.dateErr = ''; s.dateAt = ''; s.dateAsk = ''; s.ask = null;
+if (!city) return dateFail('city', 'Add the\u00a0city.');
+if (!from) return dateFail('from', 'Pick the first\u00a0night.');
+if (from < now) return dateFail('from', 'That night has passed. Pick one coming\u00a0up.');
+if (to < from) return dateFail('to', 'The last night is before the first\u00a0one.');
+if (offline()) return dateFail('', OFFLINE);
+s.dateBusy = true; draw();
 B.dj.addDate(s.id, { city: city, from: from, to: to }).then(function (r) {
 if (gone) return;
 s.dateBusy = false;
-if (!r || !r.ok) { s.dateErr = r && r.code === 'invalid' ? "We couldn't save that date. Check the city and the\u00a0nights." : fail(r && r.code); return draw(); }
+if (!r || !r.ok) return r && r.code === 'invalid' ? dateFail('city', "We couldn't save that date. Check the city and the\u00a0nights.") : dateFail('', failText(r && r.code));
 s.dates.push(r.date);
 s.dates.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
 s.nd = { city: '', from: '', to: '' }; s.dateMsg = 'Added ' + city + '.';
-draw();
+put();
+focusSoon('.pe-panel input[name="city"]');
 });
 }
 function removeDate(id) {
 if (s.dateBusy) return;
 var was = s.dates.filter(function (d) { return d.id === id; })[0];
 if (!was) return;
-s.dateBusy = true; s.dateErr = ''; s.dateMsg = ''; draw();
+var list = upcoming(), at = list.indexOf(was);
+s.dateBusy = true; s.dateErr = ''; s.dateAt = ''; s.dateMsg = ''; draw();
 B.dj.removeDate(id).then(function (r) {
 if (gone) return;
-s.dateBusy = false;
-if (!r || !r.ok) { s.dateErr = r && r.code === 'invalid' ? 'BOOKD added this date. Write to us to change\u00a0it.' : fail(r && r.code); return draw(); }
+s.dateBusy = false; s.dateAsk = '';
+if (!r || !r.ok) return dateFail('', r && r.code === 'forbidden' ? 'BOOKD added this date. Write to us to change\u00a0it.' : failText(r && r.code));
 s.dates = s.dates.filter(function (d) { return d.id !== id; });
 s.dateMsg = 'Removed ' + was.city + '.';
-draw();
+put();
+var next = upcoming().slice(at).filter(function (d) { return !d.source || d.source === 'dj'; })[0];
+focusSoon(next ? '.pe-dates li[data-id="' + next.id + '"] .pe-rm' : '.pe-panel input[name="city"]');
 });
 }
 function savePv(e) {
 if (e && e.preventDefault) e.preventDefault();
 if (s.pvBusy) return;
-var num = function (v) { v = str(v).replace(/[$,\s]/g, ''); return v === '' ? null : (/^\d+$/.test(v) ? +v : NaN); };
+var num = function (v) { v = str(v).replace(/^\s+|\s+$/g, ''); if (!v) return null; var n = dollars(v); return n == null ? NaN : n; };
 var lo = num(s.pv.low), hi = num(s.pv.high);
-if (lo !== lo || hi !== hi) { s.pvBad = true; s.pvMsg = 'Type the fee as a number, like\u00a01500.'; return draw(); }
-if (lo != null && hi != null && lo > hi) { s.pvBad = true; s.pvMsg = 'The first number is bigger than the second\u00a0one.'; return draw(); }
-s.pvBusy = true; s.pvMsg = ''; s.pvBad = false; draw();
+s.pvErr = { low: '', high: '' }; s.msg = ''; s.bad = false; s.ask = null;
+if (Number.isNaN(lo)) s.pvErr.low = 'Type the fee as a number, like\u00a01500.';
+if (Number.isNaN(hi)) s.pvErr.high = 'Type the fee as a number, like\u00a03000.';
+if (!s.pvErr.low && !s.pvErr.high && lo != null && hi != null && lo > hi) s.pvErr.high = 'This is lower than your fee\u00a0from.';
+if (s.pvErr.low || s.pvErr.high) {
+s.bad = true; s.msg = s.pvErr.low && s.pvErr.high ? 'Fix the 2 boxes marked in red, then\u00a0save.' : 'Fix the box marked in red, then\u00a0save.';
+draw();
+return focusSoon('.pe-panel [aria-invalid="true"]');
+}
+if (s.part === 'fee' && s.pvWas && same(s.pv, s.pvWas)) return close(true);
+if (offline()) { s.bad = true; s.msg = OFFLINE; return draw(); }
+s.pvBusy = true; slowOn(); draw();
 B.dj.save(s.id, { fee_low: lo, fee_high: hi, agent_name: s.pv.agent }).then(function (r) {
 if (gone) return;
-s.pvBusy = false;
-if (!r || !r.ok) { s.pvBad = true; s.pvMsg = fail(r && r.code); return draw(); }
+s.pvBusy = false; s.msg = ''; slowOff();
+if (!r || !r.ok) { s.bad = true; s.msg = failText(r && r.code); return draw(); }
 s.pv = { low: r.dj.fee_low == null ? '' : str(r.dj.fee_low), high: r.dj.fee_high == null ? '' : str(r.dj.fee_high), agent: r.dj.agent_name || '' };
-s.pvWas = copy(s.pv); s.pvMsg = 'Saved.';
+s.pvWas = copy(s.pv);
+if (s.part === 'fee') { toast('Saved.'); return close(true); }
 draw();
+});
+}
+function signOut() {
+B.auth.signOut().then(function (r) {
+if (r && r.ok) return go(links.home);
+toast(failText(r && r.code));
 });
 }
 var set = {}, pick = {}, clear = {}, openers = {}, ndSet = {}, pvSet = {};
@@ -1486,43 +1312,49 @@ set[k] = function (e) { edit(k, e && e.target ? e.target.value : ''); };
 });
 set.px = function (e) { edit('px', Math.max(0, Math.min(100, Math.round(+e.target.value || 0)))); };
 set.py = function (e) { edit('py', Math.max(0, Math.min(100, Math.round(+e.target.value || 0)))); };
-['img', 'image', 'record'].forEach(function (k) {
+['img', 'image'].forEach(function (k) {
 pick[k] = function (e) { pickFile(k, e); };
-clear[k] = function () { if (!s.form) return; delete s.errs[k]; edit(k, ''); };
+clear[k] = function () { if (!s.form) return; delete s.errs[k]; edit(k, ''); focusSoon('.pe-panel input[type="file"]'); };
 });
 Object.keys(PARTS).forEach(function (k) { openers[k] = function (e) { open(k, e); }; });
-['city', 'from', 'to'].forEach(function (k) { ndSet[k] = function (e) { s.nd[k] = e && e.target ? e.target.value : ''; if (s.dateErr) s.dateErr = ''; draw(); }; });
-['low', 'high', 'agent'].forEach(function (k) { pvSet[k] = function (e) { s.pv[k] = e && e.target ? e.target.value : ''; s.pvMsg = ''; s.pvBad = false; draw(); }; });
+['city', 'from', 'to'].forEach(function (k) {
+ndSet[k] = function (e) {
+s.nd[k] = e && e.target ? e.target.value : '';
+if (s.dateErr && (s.dateAt === k || !s.dateAt)) { s.dateErr = ''; s.dateAt = ''; }
+s.dateMsg = ''; s.ask = null; draw();
+};
+});
+['low', 'high', 'agent'].forEach(function (k) {
+pvSet[k] = function (e) {
+s.pv[k] = e && e.target ? e.target.value : '';
+if (k !== 'agent') s.pvErr[k] = '';
+touched(); draw();
+};
+});
 var h = {
-cancel: function () { close(true); },
-save: save,
+cancel: function () { if (s.busy || s.pvBusy) return; if (dirty()) return askDrop(); close(true); },
+save: save, keep: keep, drop: drop,
 key: function (e) {
-if (!e || (e.key !== 'Escape' && e.key !== 'Esc') || s.busy) return;
+if (!e || (e.key !== 'Escape' && e.key !== 'Esc') || s.busy || s.pvBusy) return;
 e.stopPropagation();
-if (dirty() && !escAsked) { escAsked = true; s.msg = 'You have changes here. Press Escape again to drop them, or\u00a0Save.'; s.bad = true; return draw(); }
+if (s.ask) { s.ask = null; return close(true); }
+if (dirty()) return askDrop();
 close(true);
 },
 headRef: function (el) { headEl = el; },
-panelRef: function (el) {
-if (!el || !wantHead) return;
-wantHead = false;
-var box = media('(hover: hover) and (pointer: fine)') ? el.querySelector('.pe-body input:not([type="file"]):not([type="range"]), .pe-body textarea') : null;
-try {
-if (box) { box.focus({ preventScroll: true }); if (box.setSelectionRange) { var n = box.value.length; box.setSelectionRange(n, n); } }
-else if (headEl) headEl.focus({ preventScroll: true });
-} catch (x) {}
-},
+panelRef: function (el) { panelEl = el; if (el && wantHead) focusIn(el); },
 spotAt: function (e) {
 var r = e.currentTarget.getBoundingClientRect();
 if (!r.width || !r.height || !s.form) return;
 s.form.px = Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
 s.form.py = Math.max(0, Math.min(100, Math.round((e.clientY - r.top) / r.height * 100)));
+touched();
 put();
 },
 addLink: function () { rowAdd('links'); },
 addSet: function () { rowAdd('sets'); },
 retry: load,
-logOut: function () { B.auth.signOut().then(function () { go(links.home || 'index.html'); }); },
+logOut: function () { if (dirty()) return askDrop(signOut, true); signOut(); },
 addDate: addDate, savePv: savePv,
 leave: function (e) {
 var loose = dirty() || !!(s.nd.city || s.nd.from || s.nd.to) || !!(s.pvWas && !same(s.pv, s.pvWas));
@@ -1530,18 +1362,21 @@ if (!loose) return undefined;
 e.preventDefault(); e.returnValue = ''; return '';
 }
 };
-var OFF_PART = { basics: false, photo: false, about: false, sets: false, rider: false, look: false };
+var OFF_PART = { basics: false, photo: false, about: false, sets: false, dates: false, rider: false, look: false, fee: false };
 function vals() {
 var ready = s.phase === 'ready' && !!s.saved, f = s.form || {}, live = ready && s.saved.status === 'live', part = s.part, P = PARTS[part] || null;
 var is = copy(OFF_PART); if (P) is[part] = true;
-var errs = s.errs, err = {}, inv = {}, k;
-['name', 'tag', 'home', 'img', 'image', 'record', 'alt', 'bio', 'rider', 'riderNote', 'riderLink', 'find.label', 'find.url', 'sets', 'links', 'first'].forEach(function (key) {
-var n = key.replace('.', '_'); err[n] = !!errs[key]; inv[n] = errs[key] ? 'true' : 'false';
+var errs = s.errs, err = {}, inv = {}, errText = {}, desc = {}, k;
+SHOWN.forEach(function (key) {
+var n = key.replace('.', '_');
+err[n] = !!errs[key]; inv[n] = errs[key] ? 'true' : 'false';
+desc[n] = [HINT[key] || '', errs[key] ? 'pe-e-' + n : ''].join(' ').replace(/^ | $/g, '');
 });
-var errText = {}; for (k in errs) errText[k.replace('.', '_')] = errs[k];
+for (k in errs) errText[k.replace('.', '_')] = errs[k];
 var rows = function (list, a, b) {
 return (f[list] || []).map(function (r, i) {
-var o = { n: String(i + 1), bad: !!errs[list + '.' + i], err: errs[list + '.' + i] || '', inv: errs[list + '.' + i] ? 'true' : 'false',
+var bad = !!errs[list + '.' + i], id = 'pe-e-' + list + '-' + i;
+var o = { n: String(i + 1), bad: bad, err: errs[list + '.' + i] || '', inv: bad ? 'true' : 'false', errId: id, desc: bad ? id : '',
 remove: function () { rowRemove(list, i); }, removeAria: 'Remove ' + (r[a] || (list === 'sets' ? 'set ' : 'link ') + (i + 1)) };
 o[a] = r[a]; o[b] = r[b];
 o.setA = function (e) { rowSet(list, i, a, e.target.value); };
@@ -1549,53 +1384,86 @@ o.setB = function (e) { rowSet(list, i, b, e.target.value); };
 return o;
 });
 };
-var now = today();
+var missing = ready ? tidy(s.saved).missing : [], has = function (m) { return missing.indexOf(m) >= 0; }, needs = [];
+if (has('img')) needs.push({ label: 'Add a photo', open: openers.photo });
+if (has('tag') || has('home')) needs.push({ label: has('tag') && has('home') ? 'Add your sound and city' : has('tag') ? 'Add your sound' : 'Add a home city', open: openers.basics });
+if (has('bio')) needs.push({ label: 'Add about you', open: openers.about });
+var line = !ready ? ''
+: missing.length ? (live ? 'It still needs ' : 'Before BOOKD puts it live, it needs ') + and(missing.map(function (m) { return NEEDS[m]; })) + '.'
+: live ? 'This is what hosts see. Change any part with its Edit\u00a0button.' : "Hosts can't see it yet. BOOKD puts it live when it's\u00a0ready.";
+var canSee = live && typeof links.artistUrl === 'function', drawn = page.djs[0], up = upcoming();
+var dAt = function (n) { return s.dateErr && s.dateAt === n ? s.dateErr : ''; };
+var saving = s.busy || (part === 'fee' && s.pvBusy);
+var img = part === 'photo' ? f.img : ready && s.saved.img, image = part === 'look' ? f.image : ready && s.saved.look && s.saved.look.image;
 return {
-on: true,
+on: true, strip: true,
 dotCls: 'pe-dot0' + (live ? ' pe-live' : ''),
 head: !ready ? 'Your dashboard.' : live ? 'Your page is\u00a0live.' : 'Your page is a\u00a0draft.',
-line: s.flash || (!ready ? '' : live ? 'This is what hosts see. Change any part with its Edit\u00a0button.' : "Hosts can't see it yet. BOOKD puts it live when it's\u00a0ready."),
-canSee: live && typeof links.artistUrl === 'function', seeHref: live && typeof links.artistUrl === 'function' ? links.artistUrl(s.saved.slug) : '',
+line: line, needs: needs,
+canSee: canSee, seeHref: canSee ? links.artistUrl(s.saved.slug) : '',
 logOut: h.logOut,
-reqHref: links.inbox || 'inbox.html', reqWaiting: s.reqN > 0, reqCount: String(s.reqN), reqAria: ' (' + s.reqN + ' waiting on you)',
-waiting: s.phase === 'loading', failed: s.phase === 'failed', failText: fail(s.code), retry: h.retry, noPage: s.phase === 'none',
+reqWaiting: s.reqN > 0, reqCount: String(s.reqN), reqAria: ' (' + s.reqN + ' waiting on you)',
+waiting: s.phase === 'loading', failed: s.phase === 'failed', failText: failText(s.code), retry: h.retry, noPage: s.phase === 'none',
 ready: ready,
-open: openers, photoPill: ready && s.saved.img ? 'Change photo' : 'Add a photo',
+open: openers, photoPill: img ? 'Change photo' : 'Add a photo', lookPill: image ? 'Change second picture' : 'Add a second picture',
 panel: !!P, side: P ? P.side : 'right', title: P ? P.title : '', is: is, key: h.key, headRef: h.headRef, panelRef: h.panelRef,
 toast: !!s.toast, toastText: s.toast,
-cancel: h.cancel, save: h.save, busy: s.busy ? 'true' : 'false', saveLabel: s.busy ? 'Saving' : 'Save',
+cancel: h.cancel, save: h.save, busy: saving ? 'true' : 'false', saveLabel: saving ? 'Saving' : 'Save',
+hasSave: !!P && part !== 'dates', isDates: part === 'dates',
+asking: !!s.ask, notAsking: !s.ask, keep: h.keep, drop: h.drop,
+askText: !s.ask ? '' : s.ask.out ? 'Drop the changes you made here and log\u00a0out?' : part === 'dates' ? 'Drop the date you\u00a0typed?' : 'Drop the changes you made\u00a0here?',
+dropLabel: part === 'dates' && !(s.ask && s.ask.out) ? 'Drop it' : 'Drop them',
 hasMsg: !!s.msg, msg: s.msg, msgCls: 'pe-msg' + (s.bad ? ' pe-msgbad' : ''),
 f: { name: f.name || '', first: f.first || '', tag: f.tag || '', home: f.home || '', alt: f.alt || '', bio: f.bio || '', img: f.img || '',
 px: f.px == null ? 50 : f.px, py: f.py == null ? 50 : f.py, findLabel: f.findLabel || '', findUrl: f.findUrl || '',
 rider: f.rider || '', riderNote: f.riderNote || '', riderLink: f.riderLink || '' },
-set: set, err: err, inv: inv, errText: errText,
+set: set, err: err, inv: inv, errText: errText, desc: desc,
 genres: A.genres.map(function (g) {
 var on = (f.genres || []).indexOf(g) >= 0;
 return { label: g, on: on ? 'true' : 'false', flip: function () { var list = (s.form.genres || []).slice(), i = list.indexOf(g); if (i >= 0) list.splice(i, 1); else list.push(g); edit('genres', list); } };
 }),
-hasPhoto: !!f.img, noPhoto: !f.img, hasImage: !!f.image, hasRecord: !!f.record, spotAt: h.spotAt,
+hasPhoto: !!f.img, hasImage: !!f.image, spotAt: h.spotAt,
+pxText: (f.px == null ? 50 : f.px) + '% from the left', pyText: (f.py == null ? 50 : f.py) + '% from the top',
 pick: pick, clear: clear,
-pickBusy: { img: s.picking === 'img' ? 'true' : 'false', image: s.picking === 'image' ? 'true' : 'false', record: s.picking === 'record' ? 'true' : 'false' },
+pickBusy: { img: s.picking === 'img' ? 'true' : 'false', image: s.picking === 'image' ? 'true' : 'false' },
 pickLabel: { img: s.picking === 'img' ? 'One sec' : (f.img ? 'Choose another photo' : 'Choose a photo'),
-image: s.picking === 'image' ? 'One sec' : (f.image ? 'Choose another picture' : 'Choose a picture'),
-record: s.picking === 'record' ? 'One sec' : (f.record ? 'Choose another picture' : 'Choose a picture') },
-bgs: A.backgrounds.map(function (c) { return { key: c, label: BG_NAMES[c] || c, on: f.bg === c ? 'true' : 'false', pick: function () { edit('bg', c); } }; }),
-signs: ['left', 'right'].map(function (c) { return { label: c === 'left' ? 'Left' : 'Right', on: f.sign === c ? 'true' : 'false', pick: function () { edit('sign', c); } }; }),
+image: s.picking === 'image' ? 'One sec' : (f.image ? 'Choose another picture' : 'Choose a picture') },
 links: rows('links', 'label', 'url'), addLink: h.addLink, canAddLink: (f.links || []).length < L.links,
 sets: rows('sets', 'title', 'url'), addSet: h.addSet, canAddSet: (f.sets || []).length < L.sets, noSetRows: !(f.sets || []).length,
-noBio: ready && !shownBio(),
-dates: s.dates.map(function (d) { var own = !d.source || d.source === 'dj'; return { when: when(d.from, d.to), city: d.city, mine: own, byBookd: !own, remove: function () { if (own) removeDate(d.id); }, removeAria: 'Remove ' + d.city + ', ' + when(d.from, d.to) }; }),
-noDates: !s.dates.length, nd: s.nd, ndSet: ndSet, ndMin: now, ndInv: s.dateErr ? 'true' : 'false',
+noBio: ready && !(drawn && drawn.bio && drawn.bio.length),
+dates: up.map(function (d) {
+var own = !d.source || d.source === 'dj', asking = own && s.dateAsk === d.id, at = when(d.from, d.to);
+return { id: d.id, when: at, city: d.city, byBookd: !own, canAsk: own && !asking, asking: asking,
+ask: function () { if (!own || s.dateBusy) return; s.dateAsk = d.id; s.dateMsg = ''; s.dateErr = ''; s.dateAt = ''; draw(); focusSoon('.pe-dates li[data-id="' + d.id + '"] .pe-keep'); },
+keep: function () { s.dateAsk = ''; draw(); focusSoon('.pe-dates li[data-id="' + d.id + '"] .pe-rm'); },
+remove: function () { if (own) removeDate(d.id); },
+removeAria: 'Remove ' + d.city + ', ' + at, askAria: 'Remove ' + d.city + '?' };
+}),
+noDates: ready && !up.length, nd: s.nd, ndSet: ndSet, ndMin: today(),
+ndErr: { city: dAt('city'), from: dAt('from'), to: dAt('to') },
+ndInv: { city: dAt('city') ? 'true' : 'false', from: dAt('from') ? 'true' : 'false', to: dAt('to') ? 'true' : 'false' },
+ndDesc: { city: dAt('city') ? 'pe-e-city' : '', from: dAt('from') ? 'pe-e-from' : '', to: dAt('to') ? 'pe-h-to pe-e-to' : 'pe-h-to' },
+ndCls: { from: s.nd.from ? '' : 'pe-empty', to: s.nd.to ? '' : 'pe-empty' },
 addDate: h.addDate, addBusy: s.dateBusy ? 'true' : 'false', addLabel: s.dateBusy ? 'One sec' : 'Add the date',
-hasDateErr: !!s.dateErr, dateErr: s.dateErr, hasDateMsg: !s.dateErr && !!s.dateMsg, dateMsg: s.dateMsg,
-pv: s.pv, pvSet: pvSet, savePv: h.savePv, pvBusy: s.pvBusy ? 'true' : 'false', pvLabel: s.pvBusy ? 'Saving' : 'Save',
-hasPvMsg: !!s.pvMsg, pvMsg: s.pvMsg, pvMsgCls: 'pe-msg' + (s.pvBad ? ' pe-msgbad' : '')
+dateErr: s.dateErr && !s.dateAt ? s.dateErr : '', hasDateMsg: !s.dateErr && !!s.dateMsg, dateMsg: s.dateMsg,
+feeText: feeLine(s.pvWas || s.pv), agentText: (s.pvWas || s.pv).agent || 'None',
+pv: s.pv, pvSet: pvSet, savePv: h.savePv, pvBusy: s.pvBusy ? 'true' : 'false',
+pvErr: s.pvErr, pvInv: { low: s.pvErr.low ? 'true' : 'false', high: s.pvErr.high ? 'true' : 'false' },
+pvDesc: { low: 'pe-h-fee' + (s.pvErr.low ? ' pe-e-low' : ''), high: 'pe-h-fee' + (s.pvErr.high ? ' pe-e-high' : '') }
 };
 }
-function shownBio() { var a = shown(); return !!(a && a.bio && a.bio.length); }
 return {
-start: function () { if (W.addEventListener) W.addEventListener('beforeunload', h.leave); load(); },
-stop: function () { gone = true; unmark(); if (flashT) clearTimeout(flashT); if (toastT) clearTimeout(toastT); if (W.removeEventListener) W.removeEventListener('beforeunload', h.leave); },
+start: function () {
+if (W.addEventListener) W.addEventListener('beforeunload', h.leave);
+if (W.visualViewport) { W.visualViewport.addEventListener('resize', keyboard); W.visualViewport.addEventListener('scroll', keyboard); }
+load();
+},
+stop: function () {
+gone = true; beside(''); unmark(); slowOff();
+if (toastT) clearTimeout(toastT);
+if (W.removeEventListener) W.removeEventListener('beforeunload', h.leave);
+if (W.visualViewport) { W.visualViewport.removeEventListener('resize', keyboard); W.visualViewport.removeEventListener('scroll', keyboard); }
+},
 vals: vals
 };
 }

@@ -26,27 +26,31 @@ main{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;wid
 h1{margin:0;font-size:clamp(44px,11vw,72px);line-height:.95;font-weight:700;letter-spacing:-0.055em;text-wrap:balance;outline:none}
 .sub{margin:18px 0 28px;font-size:18px;line-height:1.45;color:#a2a5a4}
 .pill{display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:#ffffff}
-.pill:focus-within{box-shadow:0 0 0 3px #d31110}
-.pill input{flex:1 1 auto;min-width:0;height:52px;margin:0;padding:0 8px 0 20px;border:0;border-radius:999px;background:transparent;font:400 18px 'Inter',sans-serif;color:#000000;outline:none;-webkit-appearance:none;appearance:none}
+/* while the code is typed in, a cream ring stands 2px off the white pill, so it reads on the black page (the button has its own focus colors) */
+.pill:has(input:focus){box-shadow:0 0 0 2px #000000,0 0 0 5px #fffde9}
+.pill input{flex:1 1 auto;min-width:0;height:52px;margin:0;padding:0 8px 0 20px;border:0;border-radius:999px;background:transparent;font:400 18px 'Inter',sans-serif;color:#000000;caret-color:#d31110;outline:none;-webkit-appearance:none;appearance:none}
 .pill input::placeholder{color:rgba(0,0,0,.6);opacity:1}
 .go{flex:none;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:#d31110;color:#ffffff;font:700 17px 'Inter',sans-serif;letter-spacing:-0.02em;cursor:pointer;white-space:nowrap;transition:background .15s}
 .go:active{transform:translateY(1px)}
-.go[aria-disabled="true"]{opacity:.6;cursor:default}
-.go:focus-visible{outline:2px solid #000000;outline-offset:2px}
+.go[aria-busy="true"]{opacity:.6;cursor:progress}
 .note{margin:12px 0 0;min-height:22px;font-size:15px;line-height:1.45;color:#d31110;font-weight:700}
-.back{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:20px;padding:0 18px;border-radius:999px;background:#2f2f31;color:#ffffff;font:700 15px/1.1 'Inter',sans-serif;text-decoration:none;transition:background .15s,color .15s}
+.back{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:20px;padding:0 18px;border-radius:999px;background:#fffde9;color:#000000;font:700 15px/1.1 'Inter',sans-serif;text-decoration:none;transition:background .15s,color .15s}
 a{text-decoration:none}
-a:focus-visible{outline:2px solid #d31110;outline-offset:3px}
+/* the logo turns red while it has the keyboard's focus */
+.logo:focus-visible{outline:0}
+.logo:focus-visible svg{fill:#d31110}
+::selection{background:#d31110;color:#ffffff}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-/* a hovered button goes one shade deeper in its own color: no white on white, and no outline */
-@media (hover:hover) and (pointer:fine){.go:hover{background:#a50d0c;color:#ffffff}.back:hover{filter:brightness(.88)}}
+/* the site's hover (web/api/hover.js does it on every other page, for the keyboard's focus too): the red button on the white pill turns
+   black, the cream one on black turns red. A button never draws a ring. */
+.go:focus-visible{outline:0;background:#000000;color:#ffffff}
+.back:focus-visible{outline:0;background:#d31110;color:#ffffff}
+@media (hover:hover) and (pointer:fine){.go:hover{background:#000000;color:#ffffff}.back:hover{background:#d31110;color:#ffffff}}
 @media (max-width:420px){.pill input{padding-left:14px;font-size:16px}.go{padding:0 18px}}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important}}
-/* Big screens: wider than 1440 the page scales up as one piece, as every other page does (Nov 28) */
+/* big screens: wider than 1440 the page scales up as one piece, as every other page does */
 @supports (zoom:calc(100vw / 1440px)){@media (min-width:1441px){html{zoom:max(1, min(calc(100vw / 1440px), calc(100vh / 680px)))}}}
 </style>
-<style>.back{background:#fffde9;color:#000000}
-@media (hover:hover) and (pointer:fine){.back:hover{background:#e2dfc9;color:#000000;filter:none;opacity:1}}</style>
 </head>
 <body>
 <div class="pg">
@@ -82,23 +86,35 @@ a:focus-visible{outline:2px solid #d31110;outline-offset:3px}
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = box.value.trim().toLowerCase();
-    if (go.getAttribute('aria-disabled') === 'true') return;
+    if (go.getAttribute('aria-busy') === 'true') return;
     if (!v) { note.textContent = 'Add your code first.'; box.focus(); return; }
     if (!window.crypto || !crypto.subtle) { note.textContent = "This browser can't check the code. Try a newer one."; return; }
-    go.setAttribute('aria-disabled', 'true'); note.textContent = '';
+    go.setAttribute('aria-busy', 'true'); note.textContent = '';
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (d) {
-      go.removeAttribute('aria-disabled');
+      go.removeAttribute('aria-busy');
       if (hex(d) !== HASH) { note.textContent = "That's not the code. Check it and try again."; box.focus(); box.select(); return; }
       try { localStorage.setItem(KEY, HASH); } catch (err) { note.textContent = "This browser won't remember the code. Turn off private mode and try again."; return; }
       onward();
-    }, function () { go.removeAttribute('aria-disabled'); note.textContent = "Something went wrong. Try again."; });
+    }, function () { go.removeAttribute('aria-busy'); note.textContent = "Something went wrong. Try again."; });
   });
   box.addEventListener('input', function () { note.textContent = ''; });
 })();
 </script>
 <script>
-/* the same scale in a browser that cannot work it out in the styles */
-(function(){var r=document.documentElement,m=false;function f(){var w=innerWidth,h=innerHeight,z=parseFloat(getComputedStyle(r).zoom);if(!m&&!(w>1441&&(!z||z===1)))return;var b=w>1440?Math.max(1,Math.min(w/1440,h/680)):1;if(b===1){r.style.zoom='';m=false;return}m=true;r.style.zoom=b.toFixed(5)}f();addEventListener('resize',f)})();
+/* Big screens in a browser that cannot work the scale out in the styles: the same steps as web/api/bigscreen.js, which this page does not load. */
+(function () {
+  var root = document.documentElement, mine = false;
+  function apply() {
+    var w = innerWidth, h = innerHeight, z = parseFloat(getComputedStyle(root).zoom);
+    if (!mine && !(w > 1441 && (!z || z === 1))) return;   // the styles already scaled the page, or it needs no scaling
+    var scale = w > 1440 ? Math.max(1, Math.min(w / 1440, h / 680)) : 1;
+    if (scale === 1) { root.style.zoom = ''; mine = false; return; }
+    mine = true;
+    root.style.zoom = scale.toFixed(5);
+  }
+  apply();
+  addEventListener('resize', apply);
+})();
 </script>
 </body>
 </html>
