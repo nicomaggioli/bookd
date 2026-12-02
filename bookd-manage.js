@@ -868,7 +868,7 @@ photo: { title: 'Your photo.', side: 'left', at: '.pe-at-photo', pill: '.pe-onp1
 about: { title: 'About you.', side: 'right', at: '.k6aboutbody', pill: '.k6aboutbody .pe-pill', fields: ['bio'] },
 sets: { title: 'Your sets and links.', side: 'right', at: '.k6songs', pill: '.k6songs .pe-pill', fields: ['sets', 'find', 'links'] },
 dates: { title: 'Your tour dates.', side: 'right', at: '.k6tour > .wrap', pill: '.k6tour .pe-pill', fields: [] },
-rider: { title: 'What you need.', side: 'right', at: '[id$="-needs"]', pill: '[id$="-needs"] .pe-pill', fields: ['rider', 'riderNote', 'riderLink'] },
+rider: { title: 'What you need.', side: 'right', at: '[id$="-needs"]', pill: '.k6costs .pe-pill', fields: ['rider', 'riderNote', 'riderLink'] },
 look: { title: 'Your second picture.', side: 'left', at: '.pe-at-look', pill: '.pe-onp2', fields: ['look'] },
 fee: { title: 'Your fee and agent.', side: 'right', at: '.pe-pv', pill: '.pe-pv .pe-pill', fields: [] }
 };
@@ -958,7 +958,7 @@ dates: [], nd: { city: '', from: '', to: '' }, dateErr: '', dateAt: '', dateBusy
 pv: { low: '', high: '', agent: '' }, pvWas: null, pvBusy: false, pvErr: { low: '', high: '' },
 reqN: 0
 };
-var gone = false, tick = 0, opener = null, askFrom = null, toastT = null, slowT = null;
+var gone = false, tick = 0, opener = null, askFrom = null, toastT = null, slowT = null, topT = 0;
 var headEl = null, panelEl = null, wantHead = false, marked = null;
 function draw() { if (!gone) page.setState({ edTick: ++tick }); }
 function upcoming() { var now = today(); return s.dates.filter(function (d) { return (d.to || d.from) >= now; }); }
@@ -1061,7 +1061,18 @@ function beside(side) {
 if (!W.document) return;
 var root = W.document.documentElement;
 if (side) root.setAttribute('data-panel', side); else root.removeAttribute('data-panel');
+var f = side ? 'addEventListener' : 'removeEventListener';
+if (W[f]) { W[f]('scroll', roomSoon); W[f]('resize', roomSoon); }
+if (side) room(); else { root.style.removeProperty('--pe-top'); if (topT && W.cancelAnimationFrame) W.cancelAnimationFrame(topT); topT = 0; }
 }
+function room() {
+topT = 0;
+var doc = W.document, bar = doc.querySelector('.nav6'), strip = doc.querySelector('.pe-strip');
+var zoom = parseFloat(W.getComputedStyle(doc.documentElement).zoom) || 1;
+var px = Math.max(bar ? bar.getBoundingClientRect().bottom : 0, strip ? strip.getBoundingClientRect().bottom : 0) / zoom;
+doc.documentElement.style.setProperty('--pe-top', Math.round(px) + 'px');
+}
+function roomSoon() { if (!topT && W.requestAnimationFrame) topT = W.requestAnimationFrame(room); }
 function keyboard() {
 var vv = W.visualViewport, root = W.document && W.document.documentElement.style;
 if (!vv || !root) return;

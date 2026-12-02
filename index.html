@@ -728,7 +728,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 
 <sc-if value="{{locOn}}" hint-placeholder-val="{{ false }}">
 <div class="locbar" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #000000; color: #ffffff; padding: 14px 16px;">
-<span aria-live="polite" style="font-size: 15px; font-weight: 700; flex: 1 1 260px;">{{locText}}<sc-if value="{{locRoster}}" hint-placeholder-val="{{ false }}"> <a class="btn btn-sm ghost" href="roster.html" style="color: #fffde9; white-space: nowrap; margin-left: 8px; vertical-align: middle;">See the whole roster</a></sc-if></span>
+<span id="locline" tabindex="-1" style="font-size: 15px; font-weight: 700; flex: 1 1 260px; outline: none;">{{locText}}<sc-if value="{{locRoster}}" hint-placeholder-val="{{ false }}"> <a class="btn btn-sm ghost" href="roster.html" style="color: #fffde9; white-space: nowrap; margin-left: 8px; vertical-align: middle;">See the whole roster</a></sc-if></span>
 </div>
 </sc-if>
 
@@ -1417,6 +1417,7 @@ var q = { qWhere: wq ? this.state.where : here, qSound: this.state.sound, qWhen:
 if (!wq && here) q.where = here;
 this.setState(Object.assign(hit || !wq ? { place: hit, loc: 'searched' } : { place: '', loc: 'nomatch' }, q));
 var t = document.getElementById('intown'); if (t) t.scrollIntoView({ behavior: this.reduce ? 'auto' : 'smooth', block: 'start' });
+this.later(function () { var el = document.getElementById('locline'); if (el) el.focus({ preventScroll: true }); }, 60);
 }
 calShow() {
 if (this.state.calOpen) return;

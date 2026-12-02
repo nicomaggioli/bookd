@@ -16,7 +16,7 @@
 <link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=1bee170d" as="script">
-<link rel="preload" href="bookd-manage.js?v=dfc357e6" as="script">
+<link rel="preload" href="bookd-manage.js?v=979513a5" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -105,10 +105,18 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .filters{display:flex;gap:6px}
 .rows{display:flex;flex-direction:column;gap:4px;padding:0 10px 10px}
 .thread{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;box-sizing:border-box;padding:12px;border:0;border-radius:var(--r-bar);background:transparent;color:#ffffff;font:inherit;text-align:left;cursor:pointer;text-decoration:none;transition:background-color .15s ease-out}
-.thread.on{background:#1c1c1e}
-.thread:focus-visible{background:rgba(255,253,233,.16);box-shadow:inset 0 0 0 2px #fffde9}
+.thread.on{background:#fffde9;color:#000000}
+.thread.on .tname,.thread.on .tsw{color:#000000}
+.thread.on .ttime,.thread.on .tdate,.thread.on .preview{color:rgba(0,0,0,.66)}
+.thread.on .tini{background:#000000;color:#fffde9}
+.thread:focus-visible{outline:0}
+.thread:focus-visible .tini{background:#d31110;color:#ffffff}
+.thread:not(.on):focus-visible{background:rgba(255,253,233,.12)}
 .tav{display:block;width:48px;height:48px;margin:4px;border-radius:50%;overflow:hidden;background:#000000}
-.tini{display:grid;place-items:center;width:100%;height:100%;background:#fffde9;color:#000000;font-size:15px;font-weight:700;letter-spacing:-0.02em}
+.tini{display:grid;place-items:center;width:100%;height:100%;background:#fffde9;color:#000000;font-size:15px;font-weight:700;letter-spacing:-0.02em;transition:background-color .15s ease-out,color .15s ease-out}
+.ttime{font-size:12px;color:#a2a5a4;white-space:nowrap}
+.tsw{color:#ffffff}
+.tdate{color:#a2a5a4;font-weight:400}
 .tname{font-size:17px;font-weight:700;letter-spacing:-0.03em;min-width:0;color:#ffffff}
 .tstat{display:block;font-size:13px;font-weight:700;line-height:1.35}
 .nudge{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#d31110;vertical-align:1px}
@@ -189,7 +197,6 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .rq-fine a{color:#ffffff;position:relative}
 .rq-fine a:focus-visible{outline:0;color:#d31110}
 .rq-fine a::after{content:"";position:absolute;left:-5px;right:-5px;top:-14px;bottom:-14px}
-.rq-fine-out{display:none}
 .rq-plain{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:100%;max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(40px,calc(8 * var(--vw)),96px) var(--gut)}
 .rq-plain h1{margin:0;font-size:clamp(40px,calc(6 * var(--vw)),84px);line-height:.9;font-weight:700;letter-spacing:-0.065em}
 .rq-plain p{margin:0;max-width:30em;font-size:18px;line-height:1.4;color:#a2a5a4}
@@ -198,14 +205,18 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .rq-none .small{font-size:15px;max-width:26em}
 .rq-none .btn{margin-top:6px}
 .app{min-height:calc(100 * var(--svh))}
+.app{overflow-anchor:none}
 @media (min-width:1200px){
 .app{height:calc(100 * var(--svh));min-height:640px}
 .chathead,.composer{position:relative}
-.inbox{grid-template-rows:minmax(0,1fr);min-height:0}
+.inbox{grid-template-rows:minmax(0,auto) auto minmax(0,1fr);row-gap:0;min-height:0}
 .col-list,.col-chat{min-height:0}
-.col-chat{grid-column:2;grid-row:1}
+.col-list{grid-column:1;grid-row:1 / -1}
+.col-chat{grid-column:2;grid-row:1 / -1}
 .col-info{grid-column:3;grid-row:1}
-.rq-none{grid-column:2 / 4;grid-row:1}
+.rq-none{grid-column:2 / 4;grid-row:1 / -1}
+.rq-fine{grid-column:3;grid-row:2;margin-top:-12px;padding:0 clamp(16px,calc(1.6 * var(--vw)),22px)}
+.rq-none ~ .rq-fine{display:none}
 .log{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .col-info{min-height:0;overflow-y:auto;padding-bottom:28px;scroll-padding-bottom:28px}
 .col-info.cut{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
@@ -213,7 +224,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .listhead{padding-bottom:8px}
 }
 @media (hover: hover) and (pointer: fine){
-.thread:not(.on):hover{background:rgba(255,253,233,.16)}
+.thread:not(.on):hover{background:rgba(255,253,233,.12)}
 .chip[aria-pressed="false"]:hover{background:#ffffff;color:#000000}
 .metaline a:hover,.rq-fine a:hover{color:#d31110}
 }
@@ -224,8 +235,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .col-chat{grid-column:2;grid-row:2}
 .rq-none{grid-column:2;grid-row:1}
 .rq-btns .btn-lg{padding:0 20px}
-.rq-fine-in{display:none}
-.rq-fine-out{display:block;grid-column:1 / -1;grid-row:3;padding:6px clamp(16px,calc(1.6 * var(--vw)),22px) 10px}
+.rq-fine{grid-column:1 / -1;grid-row:3;padding:6px clamp(16px,calc(1.6 * var(--vw)),22px) 10px}
 }
 @media (min-width:900px) and (max-width:1199px){
 .col-info{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px 32px;align-items:start}
@@ -241,8 +251,8 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:1199px){.log *{scroll-margin:120px 0 140px}}
 @media (max-width:760px){
 .inbox{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;padding:0 16px 16px;gap:8px}
-.col-list,.rq-none,.col-info,.col-chat,.rq-fine-out{grid-column:1;grid-row:auto}
-.rq-fine-out{padding-inline:4px}
+.col-list,.rq-none,.col-info,.col-chat,.rq-fine{grid-column:1;grid-row:auto}
+.rq-fine{padding-inline:4px}
 .rq-none h2{font-size:32px}
 .app{height:auto;min-height:calc(100 * var(--svh))}
 .col-info,.col-list,.col-chat{scroll-margin-top:76px}
@@ -250,7 +260,6 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .listhead h1{font-size:32px}
 .rows{padding:0 0 10px}
 .rows .preview{display:none}
-.thread.on{box-shadow:inset 0 0 0 1.5px #fffde9}
 .col-list{overflow:visible}
 }
 @media (max-width:400px){.composer{padding-left:10px;padding-right:10px}.composer-in{gap:6px}.send{padding:0 16px}}
@@ -390,8 +399,8 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-current="{{t.current}}">
 <span class="tav" aria-hidden="true"><span class="tini">{{t.ini}}</span></span>
 <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
-<span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px;"><span class="tname">{{t.name}}</span><span style="font-size: 12px; color: #a2a5a4; white-space: nowrap;">{{t.time}}</span></span>
-<span class="tstat dots"><span><span style="color: {{t.statusColor}};"><sc-if value="{{t.nudge}}" hint-placeholder-val="{{ false }}"><span class="nudge" aria-hidden="true"></span></sc-if>{{t.status}}</span><span style="color: #a2a5a4; font-weight: 400;">{{t.date}}</span></span></span>
+<span style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px;"><span class="tname">{{t.name}}</span><span class="ttime">{{t.time}}</span></span>
+<span class="tstat dots"><span><span class="tsw"><sc-if value="{{t.nudge}}" hint-placeholder-val="{{ false }}"><span class="nudge" aria-hidden="true"></span></sc-if>{{t.status}}</span><span class="tdate">{{t.date}}</span></span></span>
 <span class="preview">{{t.preview}}</span>
 </span>
 </button>
@@ -483,7 +492,6 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 </div>
 <sc-if value="{{nextOn}}" hint-placeholder-val="{{ true }}"><p class="small rq-note">{{nextLine}}</p></sc-if>
 <p class="vh" role="status">{{said}}</p>
-<p class="small rq-fine rq-fine-in" style="text-wrap: wrap;">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
 </aside>
 </sc-if>
 
@@ -525,7 +533,7 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 </div>
 </main>
 </sc-if>
-<p class="small rq-fine rq-fine-out" style="text-wrap: wrap;">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
+<p class="small rq-fine" style="text-wrap: wrap;">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
 
 </div>
 </sc-if>
@@ -536,7 +544,8 @@ var RQ_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 var RQ_FILTERS = [{ key: 'open', label: 'Open' }, { key: 'accepted', label: 'Accepted' }, { key: 'closed', label: 'Closed' }];
 var RQ_STEPS = [{ key: 'sent', label: 'Sent' }, { key: 'offer', label: 'Offer' }, { key: 'accepted', label: 'Accepted' }];
 var RQ_GROUP_MS = 10 * 60 * 1000;
-var RQ_SLOW_MS = 20000, RQ_QUICK_MS = 6000, RQ_LIVE_MS = 5 * 60 * 1000;
+var RQ_SLOW_MS = 20000, RQ_QUICK_MS = 6000, RQ_LIVE_MS = 5 * 60 * 1000, RQ_TICK_MS = 1000;
+var RQ_TAB_HOLD_MS = 5000;
 function rqApi() { var b = typeof window !== 'undefined' ? window.BOOKD : null; return b && b.ready && b.inbox ? b.inbox : null; }
 function rqMoney(n) { return n == null ? '' : '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function rqGroup(status) { return status === 'accepted' ? 'accepted' : (status === 'closed' ? 'closed' : 'open'); }
@@ -717,6 +726,11 @@ this.els = {};
 this.keys = {};
 this.seq = 0;
 this.touched = 0;
+this.listTouched = 0;
+this.listSig = '';
+this.listRead = 0;
+this.threadRead = 0;
+this.tabPicked = 0;
 this.logEnd = true;
 this.wantFocus = '';
 this.viewSig = '';
@@ -737,7 +751,7 @@ if (self.infoEl && self.infoEl !== el) self.infoEl.removeEventListener('scroll',
 self.infoEl = el;
 if (el) { el.addEventListener('scroll', self.infoCut, { passive: true }); self.infoCut(); }
 };
-this.onSeen = function () { if (typeof document !== 'undefined' && !document.hidden) self.refresh(); };
+this.onSeen = function () { if (typeof document !== 'undefined' && !document.hidden) { self.listTouched = Date.now(); self.poll(true); } };
 this.onHash = function () {
 var id = String(window.location.hash || '').replace(/^#/, ''), list = self.state.reqs, i;
 for (i = 0; i < list.length; i++) if (list[i].id === id && id !== self.state.active) self.pickThread(id, rqGroup(list[i].status));
@@ -753,15 +767,13 @@ componentDidMount() {
 var self = this;
 this.alive = true;
 this.load(true);
-this.timer = setInterval(function () { self.refresh(); }, RQ_SLOW_MS);
-this.quick = setInterval(function () { self.quickLook(); }, RQ_QUICK_MS);
+this.timer = setInterval(function () { self.poll(); }, RQ_TICK_MS);
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onSeen);
 if (typeof window !== 'undefined') { window.addEventListener('resize', this.infoCut); window.addEventListener('hashchange', this.onHash); }
 }
 componentWillUnmount() {
 this.alive = false;
 if (this.timer) clearInterval(this.timer);
-if (this.quick) clearInterval(this.quick);
 if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onSeen);
 if (typeof window !== 'undefined') { window.removeEventListener('resize', this.infoCut); window.removeEventListener('hashchange', this.onHash); }
 if (this.infoEl) this.infoEl.removeEventListener('scroll', this.infoCut);
@@ -772,6 +784,11 @@ nav6Off(this);
 this.els = {};
 }
 componentDidUpdate() {
+if (this.anchor) {
+var a = this.anchor, moved = a.el.getBoundingClientRect().top - a.top;
+this.anchor = null;
+if (Math.abs(moved) > 1) window.scrollBy(0, moved);
+}
 this.syncView();
 this.infoCut();
 var st = this.state, IN = rqApi(), open = this.cur();
@@ -833,7 +850,10 @@ load(first) {
 var self = this, api = rqApi();
 if (!api) { window.location.replace('login.html'); return; }
 if (first) this.setState({ phase: 'loading', code: '' });
+this.listRead = Date.now();
+this.listBusy = true;
 api.list().then(function (r) {
+self.listBusy = false;
 if (!self.alive) return;
 if (!r || !r.ok) {
 if (r && r.code === 'signedOut') { try { window.BOOKD.next.set(); } catch (e) {} window.location.replace('login.html'); return; }
@@ -844,6 +864,10 @@ if (r.me.role === 'admin') { window.location.replace('admin.html'); return; }
 var side = r.me.role === 'dj' ? 'dj' : 'host', st = self.state;
 var reqs = r.requests.filter(function (q) { return q.side === side; });
 var patch = { phase: 'ready', code: '', me: r.me, side: side, reqs: reqs };
+var sig = reqs.map(function (q) { return q.id + ':' + q.status + ':' + q.at; }).join('|');
+var changed = sig !== self.listSig;
+if (first || changed) self.listTouched = Date.now();
+self.listSig = sig;
 var still = st.active && reqs.some(function (q) { return q.id === st.active; });
 var here = st.phase === 'ready' && !st.active && reqs.length ? reqs.filter(function (q) { return rqGroup(q.status) === st.filter; }) : null;
 var pick = null;
@@ -854,7 +878,15 @@ var ahead = function (q) { return !api.passed(q); };
 pick = by(function (q) { return q.id === want; }) || by(function (q) { return api.waitsOn(q) === side && ahead(q); }) || by(api.isNew)
 || by(function (q) { return rqGroup(q.status) === 'open' && ahead(q); }) || by(function (q) { return q.status === 'accepted' && ahead(q); }) || reqs[0] || null;
 patch.filter = pick ? rqGroup(pick.status) : 'open';
+} else {
+var latest = reqs.filter(function (q) { return q.id === st.active; })[0], before = self.cur();
+if (before && before.status !== latest.status && (st.offering || st.accepting || st.declining)) {
+patch.offering = false; patch.accepting = false; patch.declining = false; patch.offerErr = false;
+if (self.infoEl && typeof document !== 'undefined' && self.infoEl.contains(document.activeElement)) self.wantFocus = 'title';
 }
+if (rqGroup(latest.status) !== st.filter && Date.now() - self.tabPicked > RQ_TAB_HOLD_MS) patch.filter = rqGroup(latest.status);
+}
+if (!first && (changed || patch.filter)) self.anchor = self.readerAnchor();
 if (here || !still) {
 patch.active = pick ? pick.id : '';
 patch.lines = []; patch.linesFor = patch.active; patch.linesPhase = pick ? 'loading' : '';
@@ -867,20 +899,22 @@ var id = still ? st.active : patch.active;
 if (id) self.loadThread(id);
 });
 }
-refresh() {
-var st = this.state;
-if (!this.alive || st.phase !== 'ready' || st.busy || st.saying || (typeof document !== 'undefined' && document.hidden)) return;
-this.load(false);
+readerAnchor() {
+if (typeof window === 'undefined' || window.innerWidth >= 1200) return null;
+var mid = window.innerHeight / 2, els = [this.chatEl, this.infoEl], i, top;
+for (i = 0; i < els.length; i++) if (els[i] && (top = els[i].getBoundingClientRect().top) < mid) return { el: els[i], top: top };
+return null;
 }
-quickLook() {
-var st = this.state;
-if (!this.alive || st.phase !== 'ready' || !st.active || st.busy || st.saying || (typeof document !== 'undefined' && document.hidden)) return;
-if (Date.now() - this.touched > RQ_LIVE_MS) return;
-this.loadThread(st.active);
+poll(force) {
+var st = this.state, now = Date.now();
+if (!this.alive || st.phase !== 'ready' || st.busy || st.saying || this.listBusy || (typeof document !== 'undefined' && document.hidden)) return;
+if (force || now - this.listRead >= (now - this.listTouched < RQ_LIVE_MS ? RQ_QUICK_MS : RQ_SLOW_MS)) { this.load(false); return; }
+if (st.active && now - this.touched < RQ_LIVE_MS && now - this.threadRead >= RQ_QUICK_MS) this.loadThread(st.active);
 }
 loadThread(id) {
 var self = this, api = rqApi();
 if (!api) return;
+this.threadRead = Date.now();
 api.thread(id).then(function (r) {
 if (!self.alive || self.state.active !== id) return;
 if (!r || !r.ok) { if (self.state.linesPhase !== 'ready') self.setState({ linesFor: id, linesPhase: 'failed' }); return; }
@@ -905,6 +939,7 @@ this.loadThread(id);
 pickFilter(key) {
 var st = this.state;
 if (st.filter === key) return;
+this.tabPicked = Date.now();
 this.setState({ filter: key });
 var open = this.cur();
 if (open && rqGroup(open.status) === key) return;
@@ -997,7 +1032,7 @@ var fresh = !on && IN.isNew(q), theyWrote = q.lastKind === 'msg' && q.lastSide !
 return {
 key: q.id, cls: 'thread' + (on ? ' on' : ''), current: on ? 'true' : 'false', ini: rqIni(name), name: name, time: rqShort(q.at),
 status: q.status === 'closed' ? 'Closed' : (mine ? 'Your move' : (fresh && theyWrote ? 'New message' : (q.status === 'accepted' ? 'Accepted' : (gone ? 'Night passed' : (theyWrote ? first(q) + ' wrote' : 'Waiting on ' + first(q)))))),
-statusColor: mine || fresh ? '#fffde9' : '#ffffff', nudge: mine || fresh, date: rqNight(q.date),
+nudge: mine || fresh, date: rqNight(q.date),
 preview: rqPreview(q, q.lastSide === side ? 'You' : first(q)),
 pick: function () { self.pickThread(q.id); }
 };
@@ -1150,7 +1185,7 @@ factRows: factRows
 <script src="bookd-config.js?v=1b3953fd"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=1bee170d"></script>
-<script src="bookd-manage.js?v=dfc357e6"></script>
+<script src="bookd-manage.js?v=979513a5"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

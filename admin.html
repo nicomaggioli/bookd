@@ -16,7 +16,7 @@
 <link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=1bee170d" as="script">
-<link rel="preload" href="bookd-manage.js?v=dfc357e6" as="script">
+<link rel="preload" href="bookd-manage.js?v=979513a5" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -161,6 +161,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:
 .e6-name{margin:0 0 0 -0.04em;max-width:100%;font-size:clamp(36px,calc(4.4 * var(--vw)),64px);line-height:.9;font-weight:700;letter-spacing:-0.07em;color:#fffde9;overflow-wrap:anywhere;padding-bottom:.08em}
 .e6-sub{flex:1 1 14em;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;font-size:15px;line-height:1.4;color:#a2a5a4}
 .e6-jump{display:none}
+@media (min-width:1041px){.e6:has(.e6-bar){padding-top:clamp(16px,calc(100 * var(--vh) - 775px),clamp(40px,calc(5 * var(--vw)),80px))}}
 .e6-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,calc(3 * var(--vw)),48px);align-items:start;margin-top:4px}
 .e6-stepnav{position:sticky;top:var(--e6-navh,64px);z-index:25;margin-top:10px;padding:10px 0;background:#000000}
 .e6-strip{position:relative}
@@ -406,6 +407,10 @@ html .footrow a:hover{color:#d31110}
 <a class="nl" href="artists.html" aria-current="{{curJoin}}" onClick="{{closeMenu}}">For artists</a>
 <a class="nl" href="about.html" onClick="{{closeMenu}}">About</a>
 <a class="nl" href="{{loginHref}}" aria-current="{{curLogin}}" onClick="{{closeMenu}}">{{loginText}}</a>
+<sc-if value="{{meMenu}}" hint-placeholder-val="{{ false }}">
+<a class="nl" href="account.html" onClick="{{closeMenu}}">Your account</a>
+<a class="nl" href="index.html" onClick="{{logOut}}">Log out</a>
+</sc-if>
 <a class="btn go mbook" href="{{bookHref}}" onClick="{{bookNow}}">Book a DJ</a>
 </nav>
 </sc-if>
@@ -1297,6 +1302,11 @@ curRoster: c.curRoster, curJoin: c.curJoin, curLogin: who ? 'false' : c.curLogin
 bookNow: typeof c.bookNow === 'function' ? c.bookNow : n.closeMenu
 };
 }
+function e6Nav(self) {
+var n = nav6Vals(self, {}), b = typeof window !== 'undefined' ? window.BOOKD : null, w = b && b.ready ? b.who : null;
+if (w && w.role === 'admin') n.curLogin = 'page';
+return n;
+}
 function e6Gate() {
 var mark = '/* ' + 'beta' + ' ' + 'gate' + ' */';
 try { return !!(typeof document !== 'undefined' && document.head && document.head.innerHTML.indexOf(mark) >= 0); } catch (e) { return false; }
@@ -1380,11 +1390,17 @@ this.setDate = {};
 this.addDate = function () { self.dateAdd(); };
 this.undoDate = function () { self.dateBack(); };
 this.datesRetry = function () { self.datesFor = ''; self.setState({ dateList: null, dateFail: false }); self.datesLoad(); };
-this.logOut = function () {
+this.logOut = function (e) {
+if (e && e.preventDefault) e.preventDefault();
+nav6Set(self, { menuOpen: false });
 var b = window.BOOKD;
 if (!b || !b.auth || !b.auth.signOut) return;
-self.leaving = true;
-b.auth.signOut().then(function () { window.location.href = 'index.html'; });
+var out = function () { self.leaving = true; b.auth.signOut().then(function () { window.location.href = 'index.html'; }); };
+if (!self.isDirty()) { out(); return; }
+var f = self.state.form, name = e6One(f.name) || 'this DJ';
+self.ask({ title: 'Save before you log\u00a0out?', text: 'Your changes to ' + name + " aren't saved yet. Log out without saving and they are\u00a0gone.",
+yes: 'Log out without saving', no: 'Keep editing', save: 'Save and log out', onYes: out,
+onSave: function () { self.save(f.status === 'live' ? 'live' : 'draft', false, out); } });
 };
 this.onSize = function () { self.navSize(); self.stripSync(); };
 this.stepPrev = function () { self.stepBy(-1); };
@@ -1818,7 +1834,8 @@ var self = this, s = this.state, L = this.L;
 var database = this.mode === 'database', board = this.mode === 'board';
 var ready = s.phase === 'ready', f = s.form, editing = ready && !!f && s.view !== 'list';
 var V = { isList: !editing, isEdit: editing, isDatabase: database, headRef: this.headRef, imgGone: this.imgGone, imgBack: this.imgBack, hasDialog: !!s.dialog, dlg: s.dialog || { title: '', text: '', yes: '', no: '', save: '' },
-dlgSave: !!(s.dialog && s.dialog.save), dlgPlain: !(s.dialog && s.dialog.save), dlgRef: this.dlgRef, dlgNo: this.dlgNo, dlgYes: this.dlgYes, dlgKeep: this.dlgKeep, dlgScrim: this.dlgScrim };
+dlgSave: !!(s.dialog && s.dialog.save), dlgPlain: !(s.dialog && s.dialog.save), dlgRef: this.dlgRef, dlgNo: this.dlgNo, dlgYes: this.dlgYes, dlgKeep: this.dlgKeep, dlgScrim: this.dlgScrim,
+meMenu: database, logOut: this.logOut };
 if (!editing) {
 var hasFind = s.artists.length >= E6_FIND_AT, words = hasFind ? e6Fold(s.find).split(' ').filter(Boolean) : [];
 var row = function (a) {
@@ -1845,7 +1862,7 @@ addNew: this.addNew, groups: groups, noRows: !s.artists.length,
 hasFind: hasFind, find: s.find, setFind: this.setFind, findKey: this.findKey, clearFind: this.clearFind, hasQuery: words.length > 0,
 findSay: words.length ? shown + ' of ' + s.artists.length + ' shown.' : '',
 noMatch: words.length > 0 && !shown, noMatchText: 'Nobody matches \u201c' + e6One(s.find) + '\u201d.',
-canLogOut: database, logOut: this.logOut,
+canLogOut: database,
 tabs: database ? [{ label: 'Roster', count: String(s.artists.length), on: s.tab === 'apps' ? 'false' : 'true', pick: this.pickRoster },
 { label: 'Applications', count: s.appsPhase === 'ready' ? String(s.apps.filter(function (a) { return a.status === 'pending'; }).length) : '', on: s.tab === 'apps' ? 'true' : 'false', pick: this.pickApps }] : [],
 isRosterTab: !database || s.tab !== 'apps', isAppsTab: database && s.tab === 'apps',
@@ -1867,7 +1884,7 @@ hasErr: !!err, err: err,
 approve: function () { self.decide(a, 'yes'); }, pass: function () { self.decide(a, 'no'); }, undo: function () { self.askUndo(a); },
 open: function () { if (mine) self.go({ view: 'edit', slug: mine.slug }); } };
 })
-}, nav6Vals(this, {}));
+}, e6Nav(this));
 }
 var saved = f.slug ? this.find(f.slug) : null, meta = (saved && saved.meta) || {}, dirty = e6Print(f) !== s.base;
 var pvSaved = meta.private || {}, claim = !meta.claimed && pvSaved.claim_code && pvSaved.contact_email && e6One(f.email).toLowerCase() === String(pvSaved.contact_email).toLowerCase() ? e6ClaimLink(pvSaved.claim_code) : '';
@@ -1978,13 +1995,13 @@ labelA: busyA ? 'One sec' : isLive ? 'Switch to draft' : clean ? 'Saved' : 'Save
 clsA: 'btn ' + (!isLive && !ready ? 'go' : 'ink'), clsB: 'btn ' + (isLive || ready ? 'go' : 'ink'),
 busyA: busyA ? 'true' : 'false', busyB: busyB ? 'true' : 'false',
 offA: clean && !isLive ? 'true' : 'false', offB: clean && isLive ? 'true' : 'false'
-}, nav6Vals(this, {}));
+}, e6Nav(this));
 }
 }</script>
 <script src="bookd-config.js?v=1b3953fd"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=1bee170d"></script>
-<script src="bookd-manage.js?v=dfc357e6"></script>
+<script src="bookd-manage.js?v=979513a5"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

@@ -117,8 +117,8 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:
 .lg-knob{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:999px;background:#d31110;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .lg-sw{position:relative;z-index:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#ffffff;font:700 15px 'Inter',sans-serif;cursor:pointer}
 .lg-sw[aria-pressed="true"]{cursor:default}
-.lg-sw[aria-pressed="false"]:focus-visible{color:#d31110}
-.lg-sw[aria-pressed="true"]:focus-visible{color:#000000}
+.lg-sw[aria-pressed="false"]:focus-visible{background:rgba(255,253,233,.2);color:#fffde9}
+.lg-sw[aria-pressed="true"]:focus-visible{background:rgba(0,0,0,.24);color:#ffffff}
 .lg-title{margin:0;font-size:clamp(40px,calc(3.8 * var(--vw)),58px);line-height:.92;font-weight:700;letter-spacing:-0.06em;text-wrap:balance;overflow-wrap:anywhere}
 .lg-sub{margin:0 0 8px;font-size:16px;line-height:1.45;color:rgba(0,0,0,.7);overflow-wrap:anywhere}
 .lg-fields{display:flex;flex-direction:column;gap:8px}
