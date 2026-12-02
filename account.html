@@ -377,7 +377,7 @@ html .footrow a:hover{color:#d31110}
 </sc-if>
 <sc-if value="{{delAsking}}" hint-placeholder-val="{{ false }}">
 <form class="ac-form" onSubmit="{{delYes}}" novalidate="" aria-labelledby="ac-del">
-<p class="ac-p" tabindex="-1" ref="{{delAskRef}}" style="outline: none;">Sure? You can't undo this. Your account and everything on this page are deleted straight&nbsp;away.</p>
+<p class="ac-p" tabindex="-1" ref="{{delAskRef}}" style="outline: none;">{{delAskText}}</p>
 <div class="ac-f">
 <label class="field"><span class="field-l">Why are you leaving? (optional)</span><select value="{{delWhy}}" onChange="{{setDelWhy}}"><option value="">Rather not say</option><option value="not_now">I don't need it right now</option><option value="other_way">I found a DJ another way</option><option value="too_many_messages">Too many emails</option><option value="privacy">Privacy</option><option value="other">Something else</option></select></label>
 </div>
@@ -784,6 +784,9 @@ self.setState(r && r.ok ? { notBusy: false } : { notBusy: false, nEmail: !v, not
 delGone: s.del === 'gone', byeRef: this.byeRef,
 delIdle: !s.del, delAsking: s.del === 'ask',
 delBtnRef: this.delBtnRef, delAskRef: this.delAskRef,
+delAskText: role === 'dj'
+? "Sure? You can't undo this. Your account is deleted straight away and your page comes off the roster. Any requests still open, and any nights you've agreed to, are called off and the host is\u00a0told."
+: "Sure? You can't undo this. Your account is deleted straight away. Any open requests are closed and the DJ is told. The DJ keeps the\u00a0chat.",
 delWhy: s.delWhy, delNote: s.delNote,
 setDelWhy: function (e) { self.setState({ delWhy: e.target.value }); },
 setDelNote: function (e) { self.setState({ delNote: e.target.value }); },
