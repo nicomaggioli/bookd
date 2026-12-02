@@ -13,11 +13,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="bookd-manage.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="bookd-manage.js?v=269fc45c" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>@media (hover:hover) and (pointer:fine){
 html .go:not([aria-disabled="true"]):not([aria-busy="true"]):hover,html .btn-main:not([aria-busy="true"]):not([aria-disabled="true"]):hover,html .btn-red:hover{background:#a50d0c !important;color:#ffffff !important;box-shadow:none !important}
@@ -619,15 +619,23 @@ if (q.lastKind === 'yes') return who + ' said yes' + (q.fee ? ' at ' + rqMoney(q
 if (q.lastKind === 'no') return who + ' closed this one.';
 return q.lastText ? who + ': ' + q.lastText : who + ' asked.';
 }
-function rqAnswer(m, who, passed) {
+function rqAnswer(m, who, passed, agreed) {
 if (m.kind === 'offer') return who + ' named a price: ' + rqMoney(m.amount);
 if (m.kind === 'yes') return who + ' said yes' + (m.amount ? ' at ' + rqMoney(m.amount) : '');
+if (agreed) return who + ' called off the night';
 return m.side === 'dj' ? who + ' declined' : (passed ? who + ' passed on the price' : who + ' took the request back');
 }
+function rqPassed(q) {
+var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+return !!q && /^\d{4}-\d{2}-\d{2}$/.test(q.date || '') && q.date < today;
+}
+function rqNew(q) { var b = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.inbox : null; return !!(b && b.isNew && b.isNew(q)); }
 function rqFail(code) {
 if (code === 'offline') return "You're offline. Try again once you're\u00a0back.";
 if (code === 'rate') return 'Too many in the last hour. Try again\u00a0later.';
 if (code === 'invalid') return 'This request changed while you were looking. Here it is\u00a0now.';
+if (code === 'signedOut') return 'You were logged out. Log in again, then try\u00a0again.';
+if (code === 'passed') return 'This night has passed, so it can only be\u00a0closed.';
 return 'Something went wrong on our side. Try\u00a0again.';
 }
 var NAV6_DEFAULTS = {
@@ -925,7 +933,7 @@ var side = st.side || 'dj', isDj = side === 'dj', ready = st.phase === 'ready';
 var reqs = st.reqs || [], req = this.cur();
 var appOn = ready && reqs.length > 0, isNew = ready && !appOn;
 var first = function (q) { return String((isDj ? q.hostName : q.djName) || '').split(' ')[0] || (isDj ? 'The host' : 'The DJ'); };
-var waiting = reqs.filter(function (q) { return rqMove(q) === side; }).length;
+var waiting = reqs.filter(function (q) { return (rqMove(q) === side && !rqPassed(q)) || rqNew(q); }).length;
 var nav = nav6Vals(this, { waiting: waiting });
 var base = {
 appCls: appOn ? 'app' : 'app app-new',
@@ -945,11 +953,13 @@ var filters = RQ_FILTERS.map(function (f) {
 return { key: f.key, label: f.label, count: counts[f.key], on: st.filter === f.key ? 'true' : 'false', pick: function () { self.pickFilter(f.key); } };
 });
 var threads = reqs.filter(function (q) { return rqGroup(q.status) === st.filter; }).map(function (q) {
-var mine = rqMove(q) === side, on = q.id === st.active, name = (isDj ? q.hostName : q.djName) || (isDj ? 'A host' : 'A DJ');
+var gone = rqPassed(q) && q.status !== 'accepted' && q.status !== 'closed';
+var mine = rqMove(q) === side && !gone, on = q.id === st.active, name = (isDj ? q.hostName : q.djName) || (isDj ? 'A host' : 'A DJ');
+var fresh = !on && rqNew(q), theyWrote = q.lastKind === 'msg' && q.lastSide !== side;
 return {
 key: q.id, cls: 'thread' + (on ? ' on' : ''), current: on ? 'true' : 'false', ini: rqIni(name), name: name, time: rqShort(q.at),
-status: q.status === 'closed' ? 'Closed' : (q.status === 'accepted' ? 'Accepted' : (mine ? 'Your move' : 'Waiting on ' + first(q))),
-statusColor: mine ? '#d31110' : '#ffffff', date: rqNight(q.date),
+status: q.status === 'closed' ? 'Closed' : (mine ? 'Your move' : (fresh && theyWrote ? 'New message' : (q.status === 'accepted' ? 'Accepted' : (gone ? 'Night passed' : (theyWrote ? first(q) + ' wrote' : 'Waiting on ' + first(q)))))),
+statusColor: mine || fresh ? '#d31110' : '#ffffff', date: rqNight(q.date),
 preview: rqPreview(q, q.lastSide === side, q.lastSide === side ? 'You' : first(q)),
 pick: function () { self.pickThread(q.id); }
 };
@@ -964,7 +974,8 @@ reqOn: !!req
 };
 if (!req) return Object.assign(base, listVals, nav);
 var other = first(req), otherName = (isDj ? req.hostName : req.djName) || other;
-var status = req.status, closed = status === 'closed', myMove = rqMove(req) === side;
+var status = req.status, closed = status === 'closed';
+var gone = rqPassed(req) && !closed && status !== 'accepted', myMove = rqMove(req) === side && !gone;
 var cur = { sent: 0, offer: 1, accepted: 2 }[status];
 var steps = RQ_STEPS.map(function (x, i) {
 var on = i === cur;
@@ -975,35 +986,36 @@ var chatIn = st.linesFor === req.id && st.linesPhase === 'ready';
 var agreed = chatIn && st.lines.some(function (m) { return m.kind === 'yes'; });
 var hostWhy = req.fee == null ? 'back' : (!chatIn ? 'unsure' : (agreed ? 'back' : 'passed'));
 var hostOut = hostWhy === 'passed' ? ' passed on the price.' : (hostWhy === 'unsure' ? ' closed this one.' : ' took this one back.');
-var outcome = !closed ? '' : (req.closedBy === 'dj' ? (byMe ? 'You declined this one.' : other + ' declined this one.') : (byMe ? 'You' : other) + hostOut);
+var outcome = !closed ? '' : (agreed ? (byMe ? 'You' : other) + ' called off the\u00a0night.' : (req.closedBy === 'dj' ? (byMe ? 'You declined this one.' : other + ' declined this one.') : (byMe ? 'You' : other) + hostOut));
+if (chatIn && window.BOOKD && window.BOOKD.inbox && window.BOOKD.inbox.markSeen) window.BOOKD.inbox.markSeen(req);
 var lines = [{ key: 'sent', isSys: true, isBub: false, text: 'Request sent \u00b7 ' + rqWhen(req.sentAt), cls: '', head: '' }];
 if (req.note) lines.push({ key: 'note', isSys: false, isBub: true, cls: isDj ? 'bub bub-them' : 'bub bub-me', head: (isDj ? other : 'You') + ' \u00b7 ' + rqWhen(req.sentAt), text: req.note });
 var have = st.linesFor === req.id, named = false, said = false;
 (have ? st.lines : []).forEach(function (m) {
 var me = m.side === side, who = me ? 'You' : other;
-var passed = m.kind === 'no' && named && !said;
+var passed = m.kind === 'no' && named && !said, saidBefore = said;
 if (m.kind === 'offer') named = true;
 if (m.kind === 'yes') said = true;
 if (m.kind === 'msg') lines.push({ key: m.id, isSys: false, isBub: true, cls: me ? 'bub bub-me' : 'bub bub-them', head: who + ' \u00b7 ' + rqWhen(m.at), text: m.text });
-else lines.push({ key: m.id, isSys: true, isBub: false, text: rqAnswer(m, who, passed) + ' \u00b7 ' + rqWhen(m.at), cls: '', head: '' });
+else lines.push({ key: m.id, isSys: true, isBub: false, text: rqAnswer(m, who, passed, m.kind === 'no' && saidBefore) + ' \u00b7 ' + rqWhen(m.at), cls: '', head: '' });
 });
 var fee = req.fee, priced = status !== 'sent' && fee != null;
 var price = priced ? rqMoney(fee) : (req.budget != null ? rqMoney(req.budget) : (isDj ? 'Name your price' : 'Open budget'));
 var priceCls = 'rq-price' + (!priced && req.budget == null ? ' rq-price-text' : (price.length > 8 ? ' rq-price-long' : ''));
 var cardTitle, cardTag, cardSub;
 if (isDj) {
-cardTitle = (status === 'accepted' ? 'Your night with ' : (priced ? 'Your offer to ' : 'Request from ')) + other;
-cardTag = closed ? 'Closed' : (status === 'accepted' ? 'Accepted' : (myMove ? 'Waiting on you' : 'Waiting on ' + other));
+cardTitle = (status === 'accepted' || (closed && agreed) ? 'Your night with ' : (priced ? 'Your offer to ' : 'Request from ')) + other;
+cardTag = closed ? 'Closed' : (status === 'accepted' ? 'Accepted' : (gone ? 'This night has passed' : (myMove ? 'Waiting on you' : 'Waiting on ' + other)));
 cardSub = priced ? 'Your fee for the night. You keep all of\u00a0it.' : (req.budget != null ? 'Their budget for the night. Take it or name your\u00a0price.' : 'They left the budget open. Name your\u00a0price.');
 } else {
-cardTitle = status === 'accepted' ? 'Your night with ' + other : (priced ? other + "'s price" : 'Your request to ' + other);
-cardTag = closed ? 'Closed' : (status === 'accepted' ? 'Accepted' : (myMove ? 'Waiting on you' : 'Waiting on ' + other));
+cardTitle = status === 'accepted' || (closed && agreed) ? 'Your night with ' + other : (priced ? other + "'s price" : 'Your request to ' + other);
+cardTag = closed ? 'Closed' : (status === 'accepted' ? 'Accepted' : (gone ? 'This night has passed' : (myMove ? 'Waiting on you' : 'Waiting on ' + other)));
 cardSub = priced ? other + "'s price for the night. BOOKD's fee comes on\u00a0top." : (req.budget != null ? 'Your budget for the\u00a0night.' : 'You left the budget open. ' + other + ' names a\u00a0price.');
 }
 if (closed) cardSub = priced ? (isDj ? 'Your fee for the\u00a0night.' : other + "'s price for the\u00a0night.") : (req.budget != null ? (isDj ? 'Their budget for the\u00a0night.' : 'Your budget for the\u00a0night.') : 'No budget was\u00a0given.');
 var idle = !st.offering && !st.declining;
 var canAccept = idle && myMove && (isDj ? req.budget != null : true);
-var canOffer = idle && isDj && (status === 'sent' || status === 'offer');
+var canOffer = idle && isDj && !gone && (status === 'sent' || status === 'offer');
 var showActions = idle && !closed && status !== 'accepted';
 var showBox = idle && (closed || status === 'accepted');
 var declineAsk = status === 'accepted' ? 'Call this night off? It closes for both of\u00a0you.'
@@ -1057,10 +1069,10 @@ factRows: factRows, changeOn: !closed && status !== 'accepted'
 }, nav);
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="bookd-manage.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="bookd-manage.js?v=269fc45c"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

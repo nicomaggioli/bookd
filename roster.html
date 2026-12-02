@@ -26,10 +26,10 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>.k6sig,.e6-sig,.e6-hsig,.yb-sig,.ts-sig{display:none !important}
 #e6-l-sign,#e6-n-sign,[aria-labelledby="e6-l-sign"]{display:none !important}</style>
@@ -44,13 +44,13 @@ html .btn-pale:focus-visible,html .btn-quiet:focus-visible,html .pe-pick:focus-w
 html .btn-pale:hover,html .btn-quiet:hover{background:#000000 !important;color:#ffffff !important;opacity:.78}
 }
 html button:focus-visible,html a.btn:focus-visible,html .btn:focus-visible,html a.go:focus-visible,html a.ink:focus-visible,html a.paper:focus-visible,html a.ghost:focus-visible,html [role="button"]:focus-visible{outline:0 !important;opacity:.78}
-@media (hover:hover) and (pointer:fine){html .rt-you:hover .rt-youbtn,html .rt-you .rt-youbtn:hover{background:#000000 !important;color:#ffffff !important;opacity:.78}}
+@media (hover:hover) and (pointer:fine){html .rt-you:hover .rt-youbtn,html .rt-you .rt-youbtn:hover{background:#d31110 !important;color:#ffffff !important;opacity:1}}
 html .qf-cal-b{background:#000000 !important;color:#ffffff !important}
 @media (hover:hover) and (pointer:fine){html .qf-cal-b:not([aria-disabled="true"]):hover{background:#000000 !important;color:#ffffff !important;opacity:.78}}
 html .qf-day-today:not(.qf-day-on){background:transparent !important;color:#d31110 !important}</style>
 </head>
 <body>
-<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Pick your headliner.</h1><p>The whole BOOKD roster of DJs for private parties. Name your city and date, pick a sound, then read about each DJ on their own page.</p><ul><li><a href="./">Home</a></li><li><a href="roster.html">The roster</a></li><li><a href="julian-gjaci.html">Julian Gjaci</a></li><li><a href="kozlow.html">Kozlow</a></li><li><a href="schloss.html">Schloss</a></li><li><a href="artists.html">For artists</a></li><li><a href="contact.html">Contact</a></li><li><a href="terms.html">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
+<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Pick your headliner.</h1><p>The whole BOOKD roster of DJs for private parties. Name your city and date, pick a sound, then read about each DJ on their own page.</p><ul><li><a href="./">Home</a></li><li><a href="roster">The roster</a></li><li><a href="julian-gjaci">Julian Gjaci</a></li><li><a href="kozlow">Kozlow</a></li><li><a href="schloss">Schloss</a></li><li><a href="artists">For artists</a></li><li><a href="about">About</a></li><li><a href="contact">Contact</a></li><li><a href="terms">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -463,7 +463,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}"><p class="rt-note">{{d.note}}</p></sc-if>
 </article>
 </sc-for>
-<a class="rt rt-you" href="artists.html"><span class="rt-and">and</span><span class="rt-big">You?</span><span class="rt-youp">DJs, there's room on the&nbsp;roster.</span><span class="btn ink rt-youbtn">Join the roster</span></a>
+<a class="rt rt-you" data-bg="light" href="artists.html"><span class="rt-and">and</span><span class="rt-big">You?</span><span class="rt-youp">DJs, there's room on the&nbsp;roster.</span><span class="btn ink rt-youbtn">Join the roster</span></a>
 </div>
 <div class="rg-empty" style="display: {{emptyDisplay}};">
 <p class="rg-emptyp">{{emptyLine}}</p>
@@ -1127,9 +1127,9 @@ billRef: this.billRef, billHRef: this.billHRef
 return Object.assign(V, r6CalVals(this, V.setWhen));
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ var linkType = /[?&]type=(signup|email|recovery|invite|email_change)(?:&|$)/.exe
 var link = linkToken && linkType ? { token_hash: linkToken[1], type: linkType[1] } : null;
 if (link && (link.type === 'recovery' || link.type === 'invite')) arrived = link.type;
 var BOOKD = window.BOOKD = { ready: ready, arrived: arrived, who: null, auth: {}, contact: {}, apply: {}, next: {} };
+BOOKD.cameBy = link ? link.type : '';
 var NEXT = 'bookd.next';
 function nextOk(v) { return typeof v === 'string' && v.length <= 200 && /^[A-Za-z0-9][A-Za-z0-9._-]*(#[A-Za-z0-9._~%\/=&+-]*)?$/.test(v); }
 BOOKD.next.set = function () {
@@ -17,11 +18,16 @@ var file = String(location.pathname || '').split('/').pop() || 'index.html', h =
 var v = file + (h.length > 1 ? h : '');
 if (!nextOk(v)) v = nextOk(file) ? file : '';
 if (!v || /^login(\.html)?$/i.test(file)) return '';
-try { sessionStorage.setItem(NEXT, v); return sessionStorage.getItem(NEXT) === v ? v : ''; } catch (e) { return ''; }
+var kept = false;
+try { sessionStorage.setItem(NEXT, v); kept = sessionStorage.getItem(NEXT) === v; } catch (e) {}
+try { localStorage.setItem(NEXT, JSON.stringify({ v: v, t: Date.now() })); kept = true; } catch (e) {}
+return kept ? v : '';
 };
 BOOKD.next.take = function () {
-var v = null;
+var v = null, o = null;
 try { v = sessionStorage.getItem(NEXT); sessionStorage.removeItem(NEXT); } catch (e) {}
+try { o = JSON.parse(localStorage.getItem(NEXT) || 'null'); localStorage.removeItem(NEXT); } catch (e) { o = null; }
+if (!nextOk(v)) v = o && typeof o === 'object' && Date.now() - Number(o.t) < 864e5 ? o.v : null;
 return nextOk(v) ? v : '';
 };
 if (!ready) return;
@@ -123,6 +129,7 @@ BOOKD.auth.signIn = function (o) {
 o = o || {};
 return guard(sb.auth.signInWithPassword({ email: o.email, password: o.password }).then(function (r) {
 if (r.error) return fail(r.error);
+try { sessionStorage.removeItem(CLAIM_ASKED); } catch (e) {}
 return arrive(r.data.user).then(function (me) { return { ok: true, user: me }; });
 }));
 };
@@ -139,7 +146,15 @@ return { ok: true };
 BOOKD.auth.setPassword = function (password) {
 return guard(sb.auth.updateUser({ password: password }).then(function (r) {
 if (r.error) return fail(r.error);
-return describe(r.data.user).then(function (me) { return { ok: true, user: me }; });
+var u = r.data.user;
+if (claimCode() && u && u.email) {
+return sb.auth.signInWithPassword({ email: u.email, password: password }).then(function (again) {
+if (again.error || !again.data || !again.data.user) return describe(u).then(function (me) { return { ok: true, user: me }; });
+try { sessionStorage.removeItem(CLAIM_ASKED); } catch (e) {}
+return arrive(again.data.user).then(function (me) { return { ok: true, user: me }; });
+});
+}
+return describe(u).then(function (me) { return { ok: true, user: me }; });
 }));
 };
 function add(table, row) {
@@ -625,6 +640,8 @@ return '';
 }
 function behind(el) {
 for (var e = el.parentElement; e; e = e.parentElement) {
+var hint = e.getAttribute ? e.getAttribute('data-bg') : '';
+if (hint === 'light' || hint === 'black' || hint === 'red') return hint;
 var p = parse(getComputedStyle(e).backgroundColor);
 if (p && p.a >= 0.5) return name(getComputedStyle(e).backgroundColor);
 }
@@ -698,6 +715,16 @@ return _.bad(q) || { ok: true, city: (q.data && q.data.city) || '' };
 }));
 }
 };
+})();
+(function () {
+if (typeof document === 'undefined') return;
+var css = '@media (min-width:761px) and (max-width:899px){header:has(.navlogin:not([href*="ogin"])) .navbook{display:none !important}}';
+try {
+var st = document.createElement('style');
+st.setAttribute('data-bookd', 'navfit');
+st.textContent = css;
+(document.head || document.documentElement).appendChild(st);
+} catch (e) {}
 })();
 (function () {
 if (typeof document === 'undefined' || typeof window === 'undefined') return;

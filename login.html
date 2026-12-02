@@ -26,10 +26,10 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>@media (hover:hover) and (pointer:fine){
 html .go:not([aria-disabled="true"]):not([aria-busy="true"]):hover,html .btn-main:not([aria-busy="true"]):not([aria-disabled="true"]):hover,html .btn-red:hover{background:#a50d0c !important;color:#ffffff !important;box-shadow:none !important}
@@ -51,7 +51,7 @@ html .lg-swap{gap:10px 14px}
 html .lg-form .soon-line{margin-top:14px}</style>
 </head>
 <body>
-<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Back for another round?</h1><p>Log in to your BOOKD account.</p><ul><li><a href="./">Home</a></li><li><a href="roster.html">The roster</a></li><li><a href="julian-gjaci.html">Julian Gjaci</a></li><li><a href="kozlow.html">Kozlow</a></li><li><a href="schloss.html">Schloss</a></li><li><a href="artists.html">For artists</a></li><li><a href="contact.html">Contact</a></li><li><a href="terms.html">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
+<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Back for another round?</h1><p>Log in to your BOOKD account.</p><ul><li><a href="./">Home</a></li><li><a href="roster">The roster</a></li><li><a href="julian-gjaci">Julian Gjaci</a></li><li><a href="kozlow">Kozlow</a></li><li><a href="schloss">Schloss</a></li><li><a href="artists">For artists</a></li><li><a href="about">About</a></li><li><a href="contact">Contact</a></li><li><a href="terms">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
 <x-dc>
 <helmet>
 <link rel="preload" as="image" href="assets/62482694080a7cdf4882c52b5d6bd63d.jpg">
@@ -395,7 +395,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <p class="lg-sub">{{cardSub}}</p>
 <div class="lg-fields">
 <sc-if value="{{isSignup}}" hint-placeholder-val="{{ false }}">
-<label class="field"><span class="field-l">Your name</span><input type="text" name="display_name" value="{{name}}" onInput="{{setName}}" ref="{{nameRef}}" autocomplete="name" placeholder="What your friends call you" aria-required="true" aria-invalid="{{nameInv}}" aria-describedby="{{nameDesc}}"></label>
+<label class="field"><span class="field-l">Your name</span><input type="text" name="display_name" value="{{name}}" onInput="{{setName}}" ref="{{nameRef}}" autocomplete="name" placeholder="{{namePh}}" aria-required="true" aria-invalid="{{nameInv}}" aria-describedby="{{nameDesc}}"></label>
 <sc-if value="{{nameErrOn}}" hint-placeholder-val="{{ false }}"><span id="err-display_name" class="ferr" role="alert">{{nameErr}}</span></sc-if>
 </sc-if>
 <sc-if value="{{emailOn}}" hint-placeholder-val="{{ true }}">
@@ -470,7 +470,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1282}}'>var LG_STAGE = {
 host: { login: 'Back for another\u00a0round?', signup: 'Put the aux cord\u00a0down.', reset: 'Happens to the best of\u00a0us.', newpw: 'Happens to the best of\u00a0us.' },
-dj: { login: 'Back in the\u00a0booth.', reset: 'Happens to the best of\u00a0us.', newpw: 'Welcome to the\u00a0booth.' }
+dj: { login: 'Back in the\u00a0booth.', signup: 'Welcome to the\u00a0booth.', reset: 'Happens to the best of\u00a0us.', newpw: 'Welcome to the\u00a0booth.' }
 };
 var LG_CARD = {
 login: { title: 'Log in.', sub: 'Good to see you\u00a0again.', subDJ: 'DJs and agents come in\u00a0here.', go: 'Log in', lead: 'New here?', swap: 'Make an account' },
@@ -547,8 +547,8 @@ LG_DJ_REQS.forEach(function (k) { var v = st[k] || 'sent'; if (v === 'sent' || v
 return n;
 } catch (e) { return 3; }
 }
-function lgErr(bad, mode) {
-if (bad === 'name') return "Add your name so DJs know who's\u00a0asking.";
+function lgErr(bad, mode, dj) {
+if (bad === 'name') return dj ? 'Add your DJ\u00a0name.' : "Add your name so DJs know who's\u00a0asking.";
 if (bad === 'emailEmpty') return mode === 'signup' ? 'Add an email we can reach you\u00a0at.' : 'Add your email so we can find your\u00a0account.';
 if (bad === 'email') return 'That email looks a little off. Mind checking\u00a0it?';
 if (bad === 'pw') return mode === 'signup' || mode === 'newpw' ? 'Pick a password to finish\u00a0up.' : "Add your password and you're\u00a0in.";
@@ -749,6 +749,12 @@ var u = r && r.ok ? r.user : null;
 if (!u || self.state.done) return;
 var who = { role: u.role === 'dj' ? 'dj' : 'host', liveRole: u.role, name: u.name || '' };
 if (self.state.mode === 'newpw') { self.setState(who); return; }
+if (window.BOOKD.cameBy === 'signup') {
+var nx = '';
+try { nx = window.BOOKD.next.take(); } catch (e) { nx = ''; }
+if (nx) { window.location.replace(nx); return; }
+}
+if (self.state.mode === 'reset' && h === '#reset') { self.setState(Object.assign(who, { email: self.state.email || u.email || '' })); return; }
 self.setState(Object.assign(who, { mode: 'login', done: 'in', notDj: lgNotDj(self.state.role, u.role) }));
 });
 }
@@ -794,10 +800,11 @@ if (st.role === 'dj') return;
 self.setState(Object.assign(st.mode === 'signup' && !st.viaLink ? { role: 'dj', hostMode: 'signup', mode: 'login', pw: '', showPw: false } : { role: 'dj' }, noBad));
 },
 cardTitle: isDJ && card.titleDJ ? card.titleDJ : card.title,
-cardSub: soon && card.subSoon ? card.subSoon : (isDJ && card.subDJ ? card.subDJ : card.sub),
+cardSub: soon && card.subSoon ? card.subSoon : (isSignup && s.viaLink ? 'Use the email BOOKD sent this link\u00a0to.' : (isDJ && card.subDJ ? card.subDJ : card.sub)),
+namePh: isDJ ? 'Your DJ name' : 'What your friends call you',
 isSignup: isSignup, isLogin: isLogin, emailOn: !isNewPw, backOn: isReset || (isNewPw && !isDJ),
 name: s.name, nameRef: this.nameRef, nameInv: s.badName ? 'true' : 'false',
-nameErrOn: !!s.badName, nameDesc: s.badName ? 'err-display_name' : '', nameErr: lgErr(s.badName, mode),
+nameErrOn: !!s.badName, nameDesc: s.badName ? 'err-display_name' : '', nameErr: lgErr(s.badName, mode, isDJ),
 setName: function (e) { var v = e.target.value; self.setState(self.state.badName && v.trim() ? { name: v, badName: '' } : { name: v }); },
 email: s.email, emailRef: this.emailRef, emailInv: s.badEmail ? 'true' : 'false',
 emailErrOn: !!s.badEmail, emailDesc: s.badEmail ? 'err-email' : '', emailErr: lgErr(s.badEmail, mode),
@@ -888,9 +895,9 @@ reqHref: 'account.html'
 }));
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

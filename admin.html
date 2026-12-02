@@ -13,11 +13,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="bookd-manage.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="bookd-manage.js?v=269fc45c" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>.k6sig,.e6-sig,.e6-hsig,.yb-sig,.ts-sig{display:none !important}
 #e6-l-sign,#e6-n-sign,[aria-labelledby="e6-l-sign"]{display:none !important}</style>
@@ -570,6 +570,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <h2 class="vh">Applications</h2>
 <sc-if value="{{hasAppsNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{appsNote}}</p></sc-if>
 <sc-if value="{{hasApps}}" hint-placeholder-val="{{ false }}">
+<p class="e6-note">Approve makes a draft with their email on it. Nothing is emailed either way, so write to them&nbsp;yourself.</p>
 <ul class="e6-apps" role="list">
 <sc-for list="{{apps}}" as="a" hint-placeholder-count="2">
 <li class="e6-app">
@@ -792,11 +793,11 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 
 <section class="e6-card" data-s="look" aria-labelledby="e6-c-look">
 <h2 id="e6-c-look" tabindex="-1">How their page&nbsp;looks.</h2>
-<h3 class="e6-h3" id="e6-l-bg" style="margin-top: 0;">Background color</h3>
+<sc-if value="{{oldLook}}" hint-placeholder-val="{{ false }}"><h3 class="e6-h3" id="e6-l-bg" style="margin-top: 0;">Background color</h3>
 <div class="e6-sw" role="group" aria-labelledby="e6-l-bg">
 <sc-for list="{{swatches}}" as="w" hint-placeholder-count="3"><button type="button" class="e6-swb" data-c="{{w.key}}" aria-pressed="{{w.on}}" onClick="{{w.pick}}"><span>{{w.label}}</span><span class="e6-tick" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4.5 10.5 L8.5 14.5 L15.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button></sc-for>
-</div>
-<h3 class="e6-h3">Picture behind the top of the&nbsp;page</h3>
+</div></sc-if>
+<h3 class="e6-h3" style="margin-top: 0;">Second picture</h3>
 <div class="e6-pic">
 <span class="e6-picimg" aria-hidden="true"><sc-if value="{{hasImage}}" hint-placeholder-val="{{ false }}"><img onError="{{imgGone}}" onLoad="{{imgBack}}" sc-camel-src="{{form.image}}" alt=""></sc-if></span>
 <div class="e6-pictext">
@@ -808,7 +809,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </div>
 </div>
 <sc-if value="{{err.image}}" hint-placeholder-val="{{ false }}"><span id="e6-err-image" class="e6-err ferr" role="alert">{{errText.image}}</span></sc-if>
-<h3 class="e6-h3">Picture on their record&nbsp;label</h3>
+<sc-if value="{{oldLook}}" hint-placeholder-val="{{ false }}"><h3 class="e6-h3">Picture on their record&nbsp;label</h3>
 <div class="e6-pic e6-pic-round">
 <span class="e6-picimg" aria-hidden="true"><sc-if value="{{hasRecord}}" hint-placeholder-val="{{ false }}"><img onError="{{imgGone}}" onLoad="{{imgBack}}" sc-camel-src="{{form.record}}" alt=""></sc-if></span>
 <div class="e6-pictext">
@@ -824,7 +825,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <p class="e6-note" id="e6-n-sign">Pick the side where it doesn't cover a&nbsp;face.</p>
 <div class="e6-chips" role="group" aria-labelledby="e6-l-sign" aria-describedby="e6-n-sign">
 <sc-for list="{{sides}}" as="d" hint-placeholder-count="2"><button type="button" class="e6-chip" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for>
-</div>
+</div></sc-if>
 </section>
 
 <sc-if value="{{isDatabase}}" hint-placeholder-val="{{ false }}">
@@ -1360,10 +1361,12 @@ if (code === 'offline') return "We couldn't reach BOOKD, so nothing was saved. C
 if (code === 'rate') return 'Too many tries in a row. Nothing was saved. Give it a minute and try again.';
 if (code === 'signedOut') return 'You are logged out, so nothing was saved. Log in again in a new tab, then come back and press save.';
 if (code === 'forbidden') return 'Only the BOOKD admin can save here. Nothing was saved.';
+if (code === 'changed') return 'They changed their page since you opened it, so nothing was saved. Reload to see their version, then make your change again.';
 if (code === 'tooBig') return 'A picture is too big to upload, so nothing was saved. Choose a smaller one and try again.';
 if (code === 'photo') return "A picture wouldn't upload, so nothing was saved. Choose it again and try once more.";
 if (code === 'unsupported') return "That doesn't work here. Nothing was changed.";
 if (code === 'kept') return 'Their profile is live or claimed now, so it stays. Nothing was changed.';
+if (code === 'hasRequests') return 'Hosts have requests with them, so their profile stays as a draft. Nothing was removed.';
 if (code === 'board') return 'This is the design board, so nothing is saved here. The real page saves.';
 return "That didn't go through, so nothing was saved. Check your connection and try again.";
 }
@@ -1471,6 +1474,10 @@ menuBtnRef: n.btnRef, toggleMenu: n.toggleMenu, closeMenu: n.closeMenu,
 curRoster: c.curRoster, curJoin: c.curJoin, curLogin: who ? 'false' : c.curLogin, loginHref: who ? who.href : c.loginHref, loginText: who ? who.text : 'Log in', bookHref: c.bookHref,
 bookNow: typeof c.bookNow === 'function' ? c.bookNow : n.closeMenu
 };
+}
+function e6Gate() {
+var mark = '/* ' + 'beta' + ' ' + 'gate' + ' */';
+try { return !!(typeof document !== 'undefined' && document.head && document.head.innerHTML.indexOf(mark) >= 0); } catch (e) { return false; }
 }
 class Component extends DCLogic {
 constructor(props) {
@@ -1714,6 +1721,14 @@ var self = this;
 if (a.status !== 'approved' || !this.made[a.id]) { this.decide(a, 'undo'); return; }
 this.ask({ title: 'Undo the\u00a0approval?', text: 'The draft made for ' + (e6One(a.name) || 'this DJ') + ' is deleted, with anything added to it\u00a0since.',
 yes: 'Undo and delete the draft', no: 'Keep it', onYes: function () { self.decide(a, 'undo'); } });
+}
+draftFor(email) {
+var want = String(email || '').trim().toLowerCase(), list = this.state.artists || [], i, pv;
+for (i = 0; want && i < list.length; i++) {
+pv = list[i].meta && list[i].meta.private;
+if (pv && String(pv.contact_email || '').trim().toLowerCase() === want) return { id: list[i].meta.id, slug: list[i].slug };
+}
+return null;
 }
 decide(a, how) {
 var self = this, A = e6Admin(), s = this.state;
@@ -2016,11 +2031,12 @@ hasApps: s.apps.length > 0,
 hasAppsNote: s.appsPhase !== 'ready' || !s.apps.length,
 appsNote: s.appsPhase === 'error' ? "The applications wouldn't load. Check your connection, then open this tab again." : s.appsPhase !== 'ready' ? 'One sec. Getting the applications.' : 'No applications yet. They land here when a DJ sends the form on For artists.',
 apps: s.apps.map(function (a) {
-var busy = s.appBusy[a.id] || '', err = s.appErr[a.id] || '', mine = self.made[a.id], yes = a.status === 'approved', waiting = a.status === 'pending';
+var busy = s.appBusy[a.id] || '', err = s.appErr[a.id] || '', made = self.made[a.id], yes = a.status === 'approved', waiting = a.status === 'pending';
+var mine = made || (yes ? self.draftFor(a.email) : null);
 return { name: a.name, meta: [a.city, a.sent].filter(Boolean).join(' · '), fee: a.fee || 'Not given', next: a.next || 'Not given', email: a.email, mailto: 'mailto:' + encodeURIComponent(a.email).replace(/%40/g, '@'),
 sets: a.sets.map(function (x) { return { label: x.label, href: 'https://' + x.url }; }), noSets: !a.sets.length,
 waiting: waiting, decided: !waiting, doneWord: yes ? 'Approved' : 'Passed', pillCls: 'e6-pill ' + (yes ? 'e6-pill-live' : 'e6-pill-draft'),
-canOpen: yes && !!mine, canUndo: !waiting && (!yes || !!mine),
+canOpen: yes && !!mine, canUndo: !waiting && (!yes || !!made),
 approveLabel: busy === 'yes' ? 'One sec' : 'Approve', passLabel: busy === 'no' ? 'One sec' : 'Pass', undoLabel: busy === 'undo' ? 'One sec' : 'Undo',
 busyYes: busy === 'yes' ? 'true' : 'false', busyNo: busy === 'no' ? 'true' : 'false', busyUndo: busy === 'undo' ? 'true' : 'false',
 approveAria: 'Approve ' + a.name, passAria: 'Pass on ' + a.name, undoAria: 'Undo ' + a.name,
@@ -2062,7 +2078,7 @@ var bioLen = e6Paras(f.bio).join('\n\n').length;
 var busyA = s.busy === 'draft' || s.busy === 'off', busyB = s.busy === 'live';
 var bar = s.bar, barErr = bar && bar.kind === 'err' ? bar.text : '';
 var rest = device ? 'Preview mode. Saves stay on this device\u00a0only.' : database ? '' : 'Design board. Nothing is saved\u00a0here.';
-var lost = (meta.lostPhotos || []).map(function (k) { return k === 'img' ? 'the photo' : k === 'look.image' ? 'the picture behind the top of the page' : 'the record label picture'; });
+var lost = (meta.lostPhotos || []).map(function (k) { return k === 'img' ? 'the photo' : k === 'look.image' ? 'the second picture' : 'the record label picture'; });
 var warn = [];
 if (lost.length) warn.push('A picture saved on this device has gone missing: ' + e6And(lost) + '. Choose it again and\u00a0save.');
 if (meta.siteChanged) warn.push("The site's own version of this page has changed since you edited it here. The last card can take you back to\u00a0it.");
@@ -2124,9 +2140,10 @@ equipYes: f.equip === 'yes', equipNo: f.equip === 'no',
 swatches: this.bgs.map(function (b) { return { key: b, label: b.charAt(0).toUpperCase() + b.slice(1), on: f.bg === b ? 'true' : 'false', pick: function () { self.choose('bg', b); } }; }),
 sides: [['left', 'Bottom left'], ['right', 'Bottom right']].map(function (d) { return { label: d[1], on: f.sign === d[0] ? 'true' : 'false', pick: function () { self.choose('sign', d[0]); } }; }),
 hasImage: !!f.image, hasRecord: !!f.record, noRecord: !f.record,
-imageNote: f.image ? 'Shown in black and white behind their name, under a wash of the colour\u00a0above.' : 'None. The top of their page is the plain\u00a0colour.',
+oldLook: false,
+imageNote: f.image ? 'Shown in black and white beside their\u00a0photo.' : 'None yet. Their page shows the one\u00a0photo.',
 recordNote: f.record ? 'Printed in black on the red label in the middle of their\u00a0record.' : 'None. The label is plain red with their name on\u00a0it.',
-claimNote: meta.claimed ? 'They have made an account and claimed this\u00a0profile.' : claim ? 'Send them the link. They make an account with this email and the profile is\u00a0theirs.' : 'Add their email and save. Their sign up link shows\u00a0here.',
+claimNote: meta.claimed ? 'They have made an account and claimed this\u00a0profile.' : claim ? 'Send them the link. They make an account with this email and the profile is\u00a0theirs.' + (e6Gate() ? ' While BOOKD is in testing, send them the beta code\u00a0too.' : '') : 'Add their email and save. Their sign up link shows\u00a0here.',
 hasClaim: !!claim, claimLink: claim, claimPick: this.claimPick, claimCopy: this.claimCopy, claimLabel: s.copied ? 'Copied' : 'Copy the link',
 dates: (s.dateList || []).map(function (d) { return { city: d.city, when: e6When(d.starts_on, d.ends_on), busy: s.dateBusy === d.id ? 'true' : 'false', removeAria: 'Remove ' + d.city, remove: function () { self.dateRemove(d.id); } }; }),
 hasDates: !!(s.dateList && s.dateList.length), noDates: !(s.dateList && s.dateList.length), noDatesText: s.dateList ? 'No dates\u00a0yet.' : 'One\u00a0sec.',
@@ -2157,10 +2174,10 @@ offA: clean && !isLive ? 'true' : 'false', offB: clean && isLive ? 'true' : 'fal
 }, nav6Vals(this, {}));
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="bookd-manage.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="bookd-manage.js?v=269fc45c"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

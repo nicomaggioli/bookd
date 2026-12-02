@@ -13,11 +13,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="bookd-manage.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="bookd-manage.js?v=269fc45c" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>.k6sig,.e6-sig,.e6-hsig,.yb-sig,.ts-sig{display:none !important}
 #e6-l-sign,#e6-n-sign,[aria-labelledby="e6-l-sign"]{display:none !important}</style>
@@ -100,6 +100,7 @@
 .k6ed ~ .k6tour .k6dwhat small{flex-basis:100%;margin:2px 0 4px;font-size:15px;line-height:1.2;font-weight:700;letter-spacing:0;text-transform:none;color:#000000}
 .k6ed ~ .k6tour .k6sh{border-bottom-width:5px}
 .k6ed ~ .k6tour .k6nodates{border-bottom:0;font-size:clamp(24px,calc(3.6 * var(--vw)),52px);line-height:1;font-weight:900;letter-spacing:-.06em;text-transform:uppercase;padding:.3em 0}
+@media (max-width:760px){.k6ed ~ .k6tour .k6dwhat > span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}}
 @media (max-width:760px){.k6ed ~ .k6tour .k6dates li{grid-template-columns:minmax(0,1fr) auto;font-size:clamp(26px,9vw,44px)}.k6ed ~ .k6tour .k6dates b{grid-column:1 / -1}}
 .k6ed ~ .k6sets .k6sh,.k6ed ~ .k6costs .k6sh{border-bottom-width:5px}
 .k6ed ~ .k6sets .k6tracks{margin:22px 0 0}
@@ -576,8 +577,6 @@ html .pe-ghost:hover{background:#fffde9;color:#000000}
 .pe-chip:hover{opacity:.78}
 }
 @media (max-width:760px){
-.pe-panel,.pe-panel[data-side="left"]{left:8px;right:8px;top:auto;bottom:8px;transform:none;width:auto;max-height:min(62%,560px)}
-.pe-editing{outline-offset:6px}
 .pe-addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .pe-addrow .field:first-child{grid-column:1 / -1}
 .pe-stripin{align-items:flex-start;flex-direction:column}
@@ -587,8 +586,12 @@ html .pe-ghost:hover{background:#fffde9;color:#000000}
 @media (max-width:420px){
 .pe-row{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:1100px){
+.pe-panel,.pe-panel[data-side="left"]{left:8px;right:8px;top:auto;bottom:8px;transform:none;width:auto;max-height:min(62%,560px)}
+.pe-editing{outline-offset:6px}
+}
 @media (min-width:761px) and (max-width:1100px){
-.pe-panel{width:min(380px,46%)}
+.pe-panel,.pe-panel[data-side="left"]{left:50%;right:auto;transform:translateX(-50%);width:min(720px,calc(100% - 16px))}
 }
 html .k6ed .pe-pills.pe-onrec{z-index:6}
 html .k6ed ~ * .pe-dates li{display:grid !important;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center}
@@ -926,7 +929,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </div>
 <div class="k6card">
 <sc-if value="{{ed.noDates}}" hint-placeholder-val="{{ false }}"><p class="pe-none">Nowhere yet. Add your first city&nbsp;below.</p></sc-if>
-<ul class="pe-dates" role="list"><sc-for list="{{ed.dates}}" as="d" hint-placeholder-count="2"><li><span class="pe-when">{{d.when}}</span><span class="pe-city">{{d.city}}</span><button type="button" class="btn btn-sm btn-quiet" onClick="{{d.remove}}" aria-label="{{d.removeAria}}">Remove</button></li></sc-for></ul>
+<ul class="pe-dates" role="list"><sc-for list="{{ed.dates}}" as="d" hint-placeholder-count="2"><li><span class="pe-when">{{d.when}}</span><span class="pe-city">{{d.city}}</span><sc-if value="{{d.mine}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-sm btn-quiet" onClick="{{d.remove}}" aria-label="{{d.removeAria}}">Remove</button></sc-if><sc-if value="{{d.byBookd}}" hint-placeholder-val="{{ false }}"><span class="pe-hint">Added by&nbsp;BOOKD</span></sc-if></li></sc-for></ul>
 <form class="k6form" aria-label="Add a date" onSubmit="{{ed.addDate}}" novalidate="">
 <div class="pe-addrow">
 <label class="field"><span class="field-l">City</span><input type="text" name="city" value="{{ed.nd.city}}" onInput="{{ed.ndSet.city}}" maxlength="80" placeholder="Where to?" autocomplete="off" autocapitalize="words" aria-invalid="{{ed.ndInv}}"></label>
@@ -965,11 +968,11 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <div class="pe-body">
 
 <sc-if value="{{ed.is.basics}}" hint-placeholder-val="{{ false }}">
-<div class="pe-f"><label class="field"><span class="field-l">DJ name</span><input type="text" name="name" value="{{ed.f.name}}" onInput="{{ed.set.name}}" maxlength="120" autocomplete="off" aria-invalid="{{ed.inv.name}}"></label><sc-if value="{{ed.err.name}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.name}}</span></sc-if></div>
-<div class="pe-f"><label class="field"><span class="field-l">First name</span><input type="text" name="first_name" value="{{ed.f.first}}" onInput="{{ed.set.first}}" maxlength="24" autocomplete="off"></label></div>
+<div class="pe-f"><label class="field"><span class="field-l">DJ name</span><input type="text" name="name" value="{{ed.f.name}}" onInput="{{ed.set.name}}" maxlength="120" autocomplete="off" aria-invalid="{{ed.inv.name}}"></label><sc-if value="{{ed.err.name}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.name}}</span></sc-if><span class="pe-hint">The name hosts book you&nbsp;under.</span></div>
+<div class="pe-f"><label class="field"><span class="field-l">Name at the top of your page</span><input type="text" name="first_name" value="{{ed.f.first}}" onInput="{{ed.set.first}}" maxlength="24" autocomplete="off"></label><span class="pe-hint">The big letters, and the name on your Request&nbsp;button.</span></div>
 <div class="pe-f"><label class="field"><span class="field-l">Your sound, in a few words</span><input type="text" name="sound" value="{{ed.f.tag}}" onInput="{{ed.set.tag}}" maxlength="60" placeholder="House and disco" autocomplete="off" aria-invalid="{{ed.inv.tag}}"></label><sc-if value="{{ed.err.tag}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.tag}}</span></sc-if></div>
 <div class="pe-f"><label class="field"><span class="field-l">Home city</span><input type="text" name="home_city" value="{{ed.f.home}}" onInput="{{ed.set.home}}" maxlength="120" placeholder="Brooklyn, NY" autocomplete="off" aria-invalid="{{ed.inv.home}}"></label><sc-if value="{{ed.err.home}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.home}}</span></sc-if></div>
-<div class="pe-f"><span class="pe-l">What you play</span><div class="pe-chips" role="group" aria-label="What you play"><sc-for list="{{ed.genres}}" as="g" hint-placeholder-count="6"><button type="button" class="pe-chip" aria-pressed="{{g.on}}" onClick="{{g.flip}}">{{g.label}}</button></sc-for></div><span class="pe-hint">Hosts can sort the roster by&nbsp;sound.</span></div>
+<div class="pe-f"><span class="pe-l">What you play</span><div class="pe-chips" role="group" aria-label="What you play"><sc-for list="{{ed.genres}}" as="g" hint-placeholder-count="6"><button type="button" class="pe-chip" aria-pressed="{{g.on}}" onClick="{{g.flip}}">{{g.label}}</button></sc-for></div><span class="pe-hint">Not shown on your page. Hosts can sort the roster by&nbsp;these.</span></div>
 </sc-if>
 
 <sc-if value="{{ed.is.photo}}" hint-placeholder-val="{{ false }}">
@@ -987,10 +990,6 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 
 <sc-if value="{{ed.is.about}}" hint-placeholder-val="{{ false }}">
 <div class="pe-f"><label class="field"><span class="field-l">About you</span><textarea rows="9" name="bio" value="{{ed.f.bio}}" onInput="{{ed.set.bio}}" placeholder="Where you play and what a night with you sounds like." aria-invalid="{{ed.inv.bio}}"></textarea></label><sc-if value="{{ed.err.bio}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.bio}}</span></sc-if><span class="pe-hint">Leave an empty line between&nbsp;paragraphs.</span></div>
-<span class="pe-l">Your links</span>
-<sc-for list="{{ed.links}}" as="l" hint-placeholder-count="2"><div class="pe-row"><label class="field"><span class="field-l">Name</span><input type="text" value="{{l.label}}" onInput="{{l.setA}}" maxlength="40" placeholder="Instagram" autocomplete="off" aria-invalid="{{l.inv}}"></label><label class="field"><span class="field-l">Link</span><input type="text" inputmode="url" value="{{l.url}}" onInput="{{l.setB}}" placeholder="instagram.com/you" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="{{l.inv}}"></label><button type="button" class="btn btn-sm btn-quiet" onClick="{{l.remove}}" aria-label="{{l.removeAria}}">Remove</button><sc-if value="{{l.bad}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{l.err}}</span></sc-if></div></sc-for>
-<sc-if value="{{ed.err.links}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.links}}</span></sc-if>
-<sc-if value="{{ed.canAddLink}}" hint-placeholder-val="{{ false }}"><div class="pe-acts"><button type="button" class="btn btn-quiet" onClick="{{ed.addLink}}">Add a link</button></div></sc-if>
 </sc-if>
 
 <sc-if value="{{ed.is.sets}}" hint-placeholder-val="{{ false }}">
@@ -1004,6 +1003,11 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <div class="pe-f"><label class="field"><span class="field-l">What the button says</span><input type="text" value="{{ed.f.findLabel}}" onInput="{{ed.set.findLabel}}" maxlength="60" placeholder="Hear me on Mixcloud" autocomplete="off" aria-invalid="{{ed.inv.find_label}}"></label><sc-if value="{{ed.err.find_label}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.find_label}}</span></sc-if></div>
 <div class="pe-f"><label class="field"><span class="field-l">Where it goes</span><input type="text" inputmode="url" value="{{ed.f.findUrl}}" onInput="{{ed.set.findUrl}}" placeholder="mixcloud.com/you" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="{{ed.inv.find_url}}"></label><sc-if value="{{ed.err.find_url}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.find_url}}</span></sc-if></div>
 </sc-if>
+<span class="pe-l">Your links</span>
+<span class="pe-hint">Instagram, Mixcloud, your site. They show as buttons under your&nbsp;sets.</span>
+<sc-for list="{{ed.links}}" as="l" hint-placeholder-count="2"><div class="pe-row"><label class="field"><span class="field-l">Name</span><input type="text" value="{{l.label}}" onInput="{{l.setA}}" maxlength="40" placeholder="Instagram" autocomplete="off" aria-invalid="{{l.inv}}"></label><label class="field"><span class="field-l">Link</span><input type="text" inputmode="url" value="{{l.url}}" onInput="{{l.setB}}" placeholder="instagram.com/you" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="{{l.inv}}"></label><button type="button" class="btn btn-sm btn-quiet" onClick="{{l.remove}}" aria-label="{{l.removeAria}}">Remove</button><sc-if value="{{l.bad}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{l.err}}</span></sc-if></div></sc-for>
+<sc-if value="{{ed.err.links}}" hint-placeholder-val="{{ false }}"><span class="pe-err" role="alert">{{ed.errText.links}}</span></sc-if>
+<sc-if value="{{ed.canAddLink}}" hint-placeholder-val="{{ false }}"><div class="pe-acts"><button type="button" class="btn btn-quiet" onClick="{{ed.addLink}}">Add a link</button></div></sc-if>
 </sc-if>
 
 <sc-if value="{{ed.is.rider}}" hint-placeholder-val="{{ false }}">
@@ -1249,11 +1253,19 @@ var b = typeof window !== 'undefined' ? window.BOOKD : null;
 return b && b.ready && b.requests && dj && dj.asks === true ? b.requests : null;
 }
 var K6_ASK = 'bookd.ask';
-function k6AskKeep(slug, form) { try { sessionStorage.setItem(K6_ASK, JSON.stringify({ slug: slug, form: form })); } catch (e) {} }
-function k6AskDrop() { try { sessionStorage.removeItem(K6_ASK); } catch (e) {} }
+function k6AskKeep(slug, form) {
+var v = JSON.stringify({ slug: slug, form: form, t: Date.now() });
+try { sessionStorage.setItem(K6_ASK, v); } catch (e) {}
+try { localStorage.setItem(K6_ASK, v); } catch (e) {}
+}
+function k6AskDrop() { try { sessionStorage.removeItem(K6_ASK); } catch (e) {} try { localStorage.removeItem(K6_ASK); } catch (e) {} }
 function k6AskKept(slug) {
 var o = null, f, out = {};
 try { o = JSON.parse(sessionStorage.getItem(K6_ASK) || 'null'); } catch (e) { o = null; }
+if (!o) {
+try { o = JSON.parse(localStorage.getItem(K6_ASK) || 'null'); } catch (e) { o = null; }
+if (o && !(Date.now() - Number(o.t) < 864e5)) { k6AskDrop(); o = null; }
+}
 if (!o || !slug || o.slug !== slug || !o.form || typeof o.form !== 'object') return null;
 k6AskDrop();
 f = o.form;
@@ -1587,7 +1599,8 @@ this.door.list(BOOKD_DJS).then(got, function () { got(null); });
 }
 setTitle() {
 if (typeof document === 'undefined' || this.ed) return;
-var dj = this.cur(), t = dj ? dj.name + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
+var dj = this.cur(), home = dj ? String(dj.home || '').trim() : '';
+var t = dj ? dj.name + ' \u00b7 DJ' + (home ? ' in ' + home : '') + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
 if (t && document.title !== t) document.title = t;
 }
 show(at, again) {
@@ -1873,7 +1886,7 @@ bio: bio.map(function (t) { return { t: t }; }),
 hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url, at: k6At(l.url) }; }), linksAria: his + ' links',
 costAria: 'How you pay and what ' + dj.first + ' needs',
 riderNote: riderNote, hasRider: rider.length > 0, rider: rider.map(function (t) { return { t: t }; }),
-hasRiderLink: !rider.length && !!d.riderLink, riderLink: d.riderLink || '',
+hasRiderLink: !!d.riderLink, riderLink: d.riderLink || '',
 formRef: this.formRef,
 whoLine: (dj.tag ? dj.tag + '.' : '') + (dj.tag && dj.home ? ' ' : '') + (dj.home ? 'Based in ' + dj.home + '.' : ''),
 form: f, set: this.setters, fieldRef: this.fieldRef,
@@ -1898,10 +1911,10 @@ dockPlayAria: on ? 'Close the SoundCloud player' : (cur ? 'Play ' + cur.title + 
 }
 }</script>
 <script>window.BOOKD_EDIT=true</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="bookd-manage.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="bookd-manage.js?v=269fc45c"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

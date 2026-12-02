@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage;if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace('enter.html');return}}catch(e){}location.replace('waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
 <style>html[data-bookd-wait]{background:#000000}x-dc{display:none}</style>
 <script>document.documentElement.setAttribute("data-bookd-wait", ""); new MutationObserver(function (m, o) { var r = document.getElementById("dc-root"); if (r && r.firstChild) { document.documentElement.removeAttribute("data-bookd-wait"); o.disconnect(); } }).observe(document.documentElement, { childList: true, subtree: true });</script>
-<title>About · BOOKD</title>
+<title>About BOOKD · DJs for private parties</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="What BOOKD is: hosts book DJs for private parties, and DJs see the night before they say yes.">
 <meta name="robots" content="noindex">
@@ -26,10 +26,10 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html .ct-list div{grid-template-columns:minmax(0,1fr);gap:8px;padding:22px 0 24px;border-bottom:1px solid rgba(255,253,233,.28)}
 html .ct-list div:first-child{padding-top:0}
@@ -62,7 +62,7 @@ html button:focus-visible,html a.btn:focus-visible,html .btn:focus-visible,html 
 <style>@media (hover:hover) and (pointer:fine){html .ct .ab-story .btn-main:hover{background:#000000 !important;color:#ffffff !important;opacity:.78}html .ct .ab-story .btn-pale:hover{background:#e2dfc9 !important;color:#000000 !important}}</style>
 </head>
 <body>
-<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>About BOOKD</h1><p>What BOOKD is: hosts book DJs for private parties, and DJs see the night before they say yes.</p><ul><li><a href="./">Home</a></li><li><a href="roster.html">The roster</a></li><li><a href="julian-gjaci.html">Julian Gjaci</a></li><li><a href="kozlow.html">Kozlow</a></li><li><a href="schloss.html">Schloss</a></li><li><a href="artists.html">For artists</a></li><li><a href="contact.html">Contact</a></li><li><a href="terms.html">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
+<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>About BOOKD</h1><p>What BOOKD is: hosts book DJs for private parties, and DJs see the night before they say yes.</p><ul><li><a href="./">Home</a></li><li><a href="roster">The roster</a></li><li><a href="julian-gjaci">Julian Gjaci</a></li><li><a href="kozlow">Kozlow</a></li><li><a href="schloss">Schloss</a></li><li><a href="artists">For artists</a></li><li><a href="about">About</a></li><li><a href="contact">Contact</a></li><li><a href="terms">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,7 +166,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .btn-sm{min-height:44px}
 html .btn-main{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:58px;margin:0;padding:0 28px;border:0;border-radius:999px;background:#d31110;color:#ffffff;font:700 18px/1.1 'Inter',sans-serif;letter-spacing:-0.02em;text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer}
 html .btn-main:active{transform:translateY(1px)}
-html .btn-main:focus-visible{outline:2px solid #d31110;outline-offset:3px}
+html .btn-main:focus-visible{outline:0 !important;opacity:.78}
 html .btn-main[aria-busy="true"]{opacity:.6;cursor:progress}
 html .paper{background:#fffde9;color:#000000;box-shadow:none}
 html .btn-pale,html .btn-quiet{background:#f2f2f0;color:#000000;box-shadow:none}
@@ -431,9 +431,9 @@ failOn: !!s.fail && emailOk && msgOk, failText: s.fail ? ctFail(s.fail) : ''
 }, nav6Vals(this, {}));
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

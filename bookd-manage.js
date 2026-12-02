@@ -303,23 +303,31 @@ var row = artRow(o.row), id = o.id || null, slug = null, wrong = o.private ? bad
 function stop(x) { return { ok: false, code: x.code, id: id, slug: slug }; }
 if (wrong) return Promise.resolve({ ok: false, code: 'invalid', field: 'private.' + wrong, id: id, slug: slug });
 var first = id
-? sb.from('djs').update(row).eq('id', id).select('id, slug').then(function (r) {
+? (function () {
+var q = sb.from('djs').update(row).eq('id', id);
+if (o.expect) q = q.eq('updated_at', o.expect);
+return q.select('id, slug, updated_at').then(function (r) {
 if (r.error) return _.bad(r);
-if (!r.data || !r.data.length) return { ok: false, code: 'forbidden' };
-return { ok: true, id: r.data[0].id, slug: r.data[0].slug };
-})
+if (r.data && r.data.length) return { ok: true, id: r.data[0].id, slug: r.data[0].slug, updated: r.data[0].updated_at || '' };
+if (!o.expect) return { ok: false, code: 'forbidden' };
+return sb.from('djs').select('id, updated_at').eq('id', id).then(function (now) {
+var there = !now.error && now.data && now.data.length ? now.data[0] : null;
+return { ok: false, code: there && there.updated_at !== o.expect ? 'changed' : 'forbidden' };
+});
+});
+})()
 : insertArtist(row, slugOf(o.row && o.row.slug || row.name), 1);
 return _.guard(first.then(function (a) {
 if (!a.ok) return stop(a);
 id = a.id; slug = a.slug;
 return (o.tracks ? setTracks(id, o.tracks) : Promise.resolve({ ok: true })).then(function (t) {
 if (!t.ok) return stop(t);
-if (!o.private) return { ok: true, id: id, slug: slug };
+if (!o.private) return { ok: true, id: id, slug: slug, updated: a.updated || '' };
 return sb.from('dj_private').upsert({
 dj_id: id, contact_email: nul(o.private.contact_email, 200), agent_name: nul(o.private.agent_name, 120), agent_email: nul(o.private.agent_email, 200)
 }, { onConflict: 'dj_id' }).then(function (r) {
 var b = _.bad(r); if (b) return stop(b);
-return { ok: true, id: id, slug: slug };
+return { ok: true, id: id, slug: slug, updated: a.updated || '' };
 });
 });
 }));
@@ -332,6 +340,7 @@ return r.data && r.data.length ? { ok: true } : { ok: false, code: 'forbidden' }
 },
 removeArtist: function (id) {
 return _.guard(sb.from('djs').delete().eq('id', id).eq('status', 'draft').is('owner_id', null).select('id').then(function (r) {
+if (r.error && String(r.error.code) === '23503') return { ok: false, code: 'hasRequests' };
 if (r.error) return _.bad(r);
 if (!r.data || !r.data.length) return { ok: false, code: 'kept' };
 return B.admin.clearPhotos(id, []).then(function () { return { ok: true }; });
@@ -680,6 +689,7 @@ img.src = src;
 }));
 }
 var IDS = {};
+var SEENAT = {};
 function whoAmI() {
 return B.auth.current().then(function (r) {
 if (!r || !r.ok) return r || fail('unknown');
@@ -690,6 +700,7 @@ return r.user.role === 'admin' ? { ok: true } : fail('forbidden');
 function dbMeta(row, a) {
 var t = tidy(a), p = row.private || null;
 IDS[row.slug] = row.id;
+if (row.updated_at) SEENAT[row.slug] = row.updated_at;
 a.dates = datesOf(row);
 a.meta = { origin: 'database', changed: '', siteChanged: false, id: row.id, updated: row.updated_at || '', canRemove: row.status === 'draft' && !row.owner_id, canReset: false,
 missing: t.missing, notes: t.notes, lostPhotos: [],
@@ -757,7 +768,10 @@ if (status) c.status = status;
 for (k in IDS) known.push(k);
 if (!c.slug) c.slug = freeSlug(slugOf(c.name), known) || slugOf(c.name);
 var r = toRow(c);
-return B.admin.saveArtist({ id: IDS[a.slug] || null, row: r.row, tracks: r.tracks, private: priv });
+return B.admin.saveArtist({ id: IDS[a.slug] || null, row: r.row, tracks: r.tracks, private: priv, expect: IDS[a.slug] ? SEENAT[a.slug] : '' }).then(function (w) {
+if (w && w.ok && w.slug) { if (w.updated) SEENAT[w.slug] = w.updated; else delete SEENAT[w.slug]; }
+return w;
+});
 }
 function upload(id) {
 return pics.reduce(function (chain, p) {
@@ -817,6 +831,7 @@ var a = {}, k;
 for (k in (input || {})) if (k !== 'meta') a[k] = input[k];
 a.slug = m.row.slug; a.status = m.row.status === 'live' ? 'live' : 'draft';
 IDS[m.row.slug] = m.row.id;
+if (m.row.updated_at) SEENAT[m.row.slug] = m.row.updated_at;
 return dbSave(a, mineOne);
 });
 }
@@ -1053,10 +1068,33 @@ function line(row) {
 return { id: row.id, side: row.side, kind: row.kind, text: row.body || '', amount: row.amount == null ? null : row.amount, at: row.created_at || '' };
 }
 function waitsOn(req) { return req.status === 'sent' ? 'dj' : (req.status === 'offer' ? 'host' : ''); }
+function passed(req) {
+var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+return !!req && /^\d{4}-\d{2}-\d{2}$/.test(req.date || '') && req.date < today;
+}
+var SEEN = 'bookd.inbox.seen';
+function seenMap() { try { var m = JSON.parse(localStorage.getItem(SEEN) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
+function markSeen(req) {
+if (!req || !req.id || !req.at) return;
+try {
+var m = seenMap(), ks;
+if (m[req.id] >= req.at) return;
+m[req.id] = req.at;
+ks = Object.keys(m);
+if (ks.length > 300) ks.sort(function (a, b) { return m[a] < m[b] ? -1 : 1; }).slice(0, ks.length - 300).forEach(function (k) { delete m[k]; });
+localStorage.setItem(SEEN, JSON.stringify(m));
+} catch (e) {}
+}
+function isNew(req) {
+if (!req || req.side === 'watch' || req.status === 'closed' || req.lastSide === req.side) return false;
+if (req.lastKind !== 'msg' && req.lastKind !== 'yes') return false;
+return !(seenMap()[req.id] >= req.at);
+}
+function wants(req) { return req.side !== 'watch' && ((waitsOn(req) === req.side && !passed(req)) || isNew(req)); }
 var shown = {};
 function whole(v) { var n = B.requests && B.requests.whole ? B.requests.whole(v) : parseInt(v, 10); return n >= 1 ? n : null; }
 B.inbox = {
-waitsOn: waitsOn,
+waitsOn: waitsOn, passed: passed, isNew: isNew, markSeen: markSeen, wants: wants,
 list: function () {
 return _.guard(session().then(function (u) {
 if (!u) return { ok: false, code: 'signedOut' };
@@ -1067,15 +1105,18 @@ var list = (r.data || []).map(function (row) { return shape(row, me); });
 shown = {};
 list.forEach(function (q) { shown[q.id] = { side: q.side, fee: q.fee, budget: q.budget }; });
 return { ok: true, me: { id: me.id, name: me.name, role: me.role }, requests: list,
-waiting: list.filter(function (q) { return q.side !== 'watch' && waitsOn(q) === q.side; }).length };
+waiting: list.filter(wants).length };
 });
 });
 }));
 },
 thread: function (id) {
 if (!UUID.test(String(id || ''))) return Promise.resolve({ ok: false, code: 'invalid' });
-return _.guard(sb.from('request_messages').select('id, side, kind, body, amount, created_at').eq('request_id', id).order('created_at').limit(500).then(function (r) {
+return _.guard(session().then(function (u) {
+if (!u) return { ok: false, code: 'signedOut' };
+return sb.from('request_messages').select('id, side, kind, body, amount, created_at').eq('request_id', id).order('created_at').limit(500).then(function (r) {
 return _.bad(r) || { ok: true, lines: (r.data || []).map(line) };
+});
 }));
 },
 say: function (id, text) {
@@ -1101,14 +1142,18 @@ var was = shown[id], saw = fee == null || fee === '' ? null : whole(fee);
 if (!saw && was) saw = was.side === 'host' ? was.fee : (was.side === 'dj' ? was.budget : null);
 if (saw >= 1) args.p_expect = saw;
 }
-return _.guard(sb.rpc('answer_request', args).then(function (r) {
+return _.guard(session().then(function (u) {
+if (!u) return { ok: false, code: 'signedOut' };
+return sb.rpc('answer_request', args).then(function (r) {
 if (r && r.error && 'p_expect' in args && (r.error.code === 'PGRST202' || r.error.code === '42883')) {
 delete args.p_expect;
 return sb.rpc('answer_request', args);
 }
 return r;
 }).then(function (r) {
+if (r && r.error && /night has passed/i.test(String(r.error.message || ''))) return { ok: false, code: 'passed' };
 return _.bad(r) || { ok: true, status: String(r.data || '') };
+});
 }));
 }
 };
@@ -1121,12 +1166,16 @@ var A = B.artists, M = A.manage, L = A.limits, tidy = A._.tidy;
 var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 var PARTS = {
-basics: { title: 'Name and details.', side: 'right', at: '.k6copy', fields: ['name', 'first', 'tag', 'genres', 'home'] },
+basics: { title: 'Name and details.', side: 'right', at: '.k6hero', fields: ['name', 'first', 'tag', 'genres', 'home'] },
 photo: { title: 'Your photo.', side: 'left', at: '.k6rec', fields: ['img', 'alt', 'pos'] },
-about: { title: 'About you.', side: 'right', at: '.k6aboutbody', fields: ['bio', 'links'] },
-sets: { title: 'Your sets.', side: 'right', at: '.k6songs', fields: ['sets', 'find'] },
+about: { title: 'About you.', side: 'right', at: '.k6aboutbody', fields: ['bio'] },
+sets: { title: 'Your sets and links.', side: 'right', at: '.k6songs', fields: ['sets', 'find', 'links'] },
 rider: { title: 'What you need.', side: 'right', at: '[id$="-needs"]', fields: ['rider', 'riderNote', 'riderLink'] },
 look: { title: 'Your second picture.', side: 'left', at: '', fields: ['look'] }
+};
+var KEYS = {
+basics: ['name', 'first', 'tag', 'genres', 'home'], photo: ['img', 'alt', 'px', 'py'], about: ['bio'],
+sets: ['sets', 'findLabel', 'findUrl', 'links'], rider: ['rider', 'riderNote', 'riderLink'], look: ['bg', 'image', 'record', 'sign']
 };
 var NEEDS = { tag: 'your sound', home: 'a home city', img: 'a photo', bio: 'a few words about you' };
 var BG_NAMES = { red: 'Red', black: 'Black', cream: 'Cream' };
@@ -1165,7 +1214,7 @@ function say(field, why) {
 var row = /^(sets|links)\.\d+\.(title|label|url)$/.exec(field), k = row ? row[1] + '.' + row[2] : field;
 if (why === 'long') return 'Too long. Make it a little\u00a0shorter.';
 if (why === 'many') return k === 'bio' ? 'Too many paragraphs. Keep it to ' + L.bioParas + '.' : 'That is more than fits. Take one\u00a0out.';
-if (why === 'soundcloud') return 'Sets play from SoundCloud, so this has to be a SoundCloud\u00a0link.';
+if (why === 'soundcloud') return 'Sets play from SoundCloud, so this has to be a SoundCloud link. Mixcloud or YouTube can go under your\u00a0links.';
 if (why === 'https') return "That link doesn't look right. Mind checking\u00a0it?";
 if (why === 'required') {
 if (k === 'name') return 'Add your DJ\u00a0name.';
@@ -1188,6 +1237,7 @@ if (code === 'offline') return "We couldn't reach BOOKD. Check your connection a
 if (code === 'rate') return 'Too many tries. Give it a minute and try\u00a0again.';
 if (code === 'signedOut') return 'You were logged out. Log in again, then\u00a0save.';
 if (code === 'forbidden' || code === 'missing') return "This account can't change that\u00a0page.";
+if (code === 'changed') return 'Your page changed somewhere else just now. Press Save\u00a0again.';
 if (code === 'photo' || code === 'tooBig') return photoFail(code);
 return 'Something went wrong on our side. Try\u00a0again.';
 }
@@ -1200,7 +1250,7 @@ dates: [], nd: { city: '', from: '', to: '' }, dateErr: '', dateBusy: false, dat
 pv: { low: '', high: '', agent: '' }, pvWas: null, pvBusy: false, pvMsg: '', pvBad: false,
 reqN: 0
 };
-var gone = false, tick = 0, opener = null, flashT = null, toastT = null, headEl = null, wantHead = false, marked = null;
+var gone = false, escAsked = false, tick = 0, opener = null, flashT = null, toastT = null, headEl = null, wantHead = false, marked = null;
 function draw() { if (!gone) page.setState({ edTick: ++tick }); }
 function shown() {
 if (!s.saved) return null;
@@ -1257,7 +1307,7 @@ try { el = sel && W.document ? W.document.querySelector(sel) : null; } catch (e)
 try {
 if (!el) { if (W.scrollTo) W.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
 el.classList.add('pe-editing'); marked = el;
-el.scrollIntoView({ block: media('(max-width:760px)') ? 'start' : 'center', behavior: calm ? 'auto' : 'smooth' });
+el.scrollIntoView({ block: media('(max-width:1100px)') ? 'start' : 'center', behavior: calm ? 'auto' : 'smooth' });
 } catch (e) {}
 }
 function open(part, e) {
@@ -1269,7 +1319,7 @@ put();
 mark(part);
 }
 function close(back) {
-s.part = ''; s.form = s.saved ? formOf(s.saved) : null; s.errs = {}; s.msg = ''; s.bad = false; s.picking = '';
+s.part = ''; s.form = s.saved ? formOf(s.saved) : null; s.errs = {}; s.msg = ''; s.bad = false; s.picking = ''; escAsked = false;
 unmark();
 put();
 if (back && opener && opener.focus) { try { opener.focus(); } catch (e) {} }
@@ -1280,6 +1330,7 @@ if (!s.form || s.form[key] === value) return;
 s.form[key] = value;
 if (s.errs[key]) delete s.errs[key];
 if (s.bad) { s.msg = ''; s.bad = false; }
+escAsked = false;
 put();
 }
 function rowSet(list, i, key, value) {
@@ -1331,8 +1382,17 @@ function save(e) {
 if (e && e.preventDefault) e.preventDefault();
 if (!s.part || s.busy || !s.form) return;
 if (!dirty()) return close(true);
-s.busy = true; s.msg = ''; s.bad = false; s.errs = {}; draw();
-send(inputOf(s.form, s.saved)).then(function (r) {
+s.busy = true; s.msg = ''; s.bad = false; s.errs = {}; escAsked = false; draw();
+M.mine().then(function (m) {
+if (gone) return null;
+var newest = m && m.ok && m.artist ? m.artist : null, part = s.part;
+if (newest && s.form && KEYS[part] && !same(formOf(newest), formOf(s.saved))) {
+var merged = formOf(newest);
+KEYS[part].forEach(function (k) { merged[k] = s.form[k]; });
+s.saved = newest; s.form = merged;
+}
+return send(inputOf(s.form, s.saved));
+}).then(function (r) {
 if (gone) return;
 s.busy = false;
 if (r && r.ok && r.artist) {
@@ -1397,7 +1457,7 @@ s.dateBusy = true; s.dateErr = ''; s.dateMsg = ''; draw();
 B.dj.removeDate(id).then(function (r) {
 if (gone) return;
 s.dateBusy = false;
-if (!r || !r.ok) { s.dateErr = fail(r && r.code); return draw(); }
+if (!r || !r.ok) { s.dateErr = r && r.code === 'invalid' ? 'BOOKD added this date. Write to us to change\u00a0it.' : fail(r && r.code); return draw(); }
 s.dates = s.dates.filter(function (d) { return d.id !== id; });
 s.dateMsg = 'Removed ' + was.city + '.';
 draw();
@@ -1436,7 +1496,12 @@ Object.keys(PARTS).forEach(function (k) { openers[k] = function (e) { open(k, e)
 var h = {
 cancel: function () { close(true); },
 save: save,
-key: function (e) { if (e && (e.key === 'Escape' || e.key === 'Esc') && !s.busy) { e.stopPropagation(); close(true); } },
+key: function (e) {
+if (!e || (e.key !== 'Escape' && e.key !== 'Esc') || s.busy) return;
+e.stopPropagation();
+if (dirty() && !escAsked) { escAsked = true; s.msg = 'You have changes here. Press Escape again to drop them, or\u00a0Save.'; s.bad = true; return draw(); }
+close(true);
+},
 headRef: function (el) { headEl = el; },
 panelRef: function (el) {
 if (!el || !wantHead) return;
@@ -1459,7 +1524,11 @@ addSet: function () { rowAdd('sets'); },
 retry: load,
 logOut: function () { B.auth.signOut().then(function () { go(links.home || 'index.html'); }); },
 addDate: addDate, savePv: savePv,
-leave: function (e) { if (!dirty()) return undefined; e.preventDefault(); e.returnValue = ''; return ''; }
+leave: function (e) {
+var loose = dirty() || !!(s.nd.city || s.nd.from || s.nd.to) || !!(s.pvWas && !same(s.pv, s.pvWas));
+if (!loose) return undefined;
+e.preventDefault(); e.returnValue = ''; return '';
+}
 };
 var OFF_PART = { basics: false, photo: false, about: false, sets: false, rider: false, look: false };
 function vals() {
@@ -1515,7 +1584,7 @@ signs: ['left', 'right'].map(function (c) { return { label: c === 'left' ? 'Left
 links: rows('links', 'label', 'url'), addLink: h.addLink, canAddLink: (f.links || []).length < L.links,
 sets: rows('sets', 'title', 'url'), addSet: h.addSet, canAddSet: (f.sets || []).length < L.sets, noSetRows: !(f.sets || []).length,
 noBio: ready && !shownBio(),
-dates: s.dates.map(function (d) { return { when: when(d.from, d.to), city: d.city, remove: function () { removeDate(d.id); }, removeAria: 'Remove ' + d.city + ', ' + when(d.from, d.to) }; }),
+dates: s.dates.map(function (d) { var own = !d.source || d.source === 'dj'; return { when: when(d.from, d.to), city: d.city, mine: own, byBookd: !own, remove: function () { if (own) removeDate(d.id); }, removeAria: 'Remove ' + d.city + ', ' + when(d.from, d.to) }; }),
 noDates: !s.dates.length, nd: s.nd, ndSet: ndSet, ndMin: now, ndInv: s.dateErr ? 'true' : 'false',
 addDate: h.addDate, addBusy: s.dateBusy ? 'true' : 'false', addLabel: s.dateBusy ? 'One sec' : 'Add the date',
 hasDateErr: !!s.dateErr, dateErr: s.dateErr, hasDateMsg: !s.dateErr && !!s.dateMsg, dateMsg: s.dateMsg,

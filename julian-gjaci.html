@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage;if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace('enter.html');return}}catch(e){}location.replace('waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
 <style>html[data-bookd-wait]{background:#000000}x-dc{display:none}</style>
 <script>document.documentElement.setAttribute("data-bookd-wait", ""); new MutationObserver(function (m, o) { var r = document.getElementById("dc-root"); if (r && r.firstChild) { document.documentElement.removeAttribute("data-bookd-wait"); o.disconnect(); } }).observe(document.documentElement, { childList: true, subtree: true });</script>
-<title>Julian Gjaci · BOOKD</title>
+<title>Julian Gjaci · DJ in New York, NY · BOOKD</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Julian Gjaci is a DJ based in New York, NY. Afro house. Read the bio on BOOKD.">
 <meta name="robots" content="noindex">
@@ -20,17 +20,17 @@
 <meta property="og:image:alt" content="Julian Gjaci in a red denim jacket and white sunglasses, headphones round his neck, both hands up, beside the BOOKD wordmark">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://bookdplatform.com/julian-gjaci","name":"Julian Gjaci · BOOKD","mainEntity":{"@type":"Person","name":"Julian Gjaci","jobTitle":"DJ","description":"Julian Gjaci is a New York City-based DJ and music producer of Albanian origin, known for his distinctive fusion of Afro House, melodic rhythms, tribal percussion, and hypnotic grooves.","image":"https://bookdplatform.com/assets/0bdf09346142fcf1c2a65dd06ddbee41.webp","homeLocation":{"@type":"Place","name":"New York, NY"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","url":"https://bookdplatform.com/julian-gjaci","name":"Julian Gjaci · DJ in New York, NY · BOOKD","mainEntity":{"@type":"Person","name":"Julian Gjaci","jobTitle":"DJ","description":"Julian Gjaci is a New York City-based DJ and music producer of Albanian origin, known for his distinctive fusion of Afro House, melodic rhythms, tribal percussion, and hypnotic grooves.","image":"https://bookdplatform.com/assets/0bdf09346142fcf1c2a65dd06ddbee41.webp","homeLocation":{"@type":"Place","name":"New York, NY"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BOOKD","item":"https://bookdplatform.com/"},{"@type":"ListItem","position":2,"name":"The roster","item":"https://bookdplatform.com/roster"},{"@type":"ListItem","position":3,"name":"Julian Gjaci","item":"https://bookdplatform.com/julian-gjaci"}]}]}</script>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>.k6sig,.e6-sig,.e6-hsig,.yb-sig,.ts-sig{display:none !important}
 #e6-l-sign,#e6-n-sign,[aria-labelledby="e6-l-sign"]{display:none !important}</style>
@@ -113,6 +113,7 @@
 .k6ed ~ .k6tour .k6dwhat small{flex-basis:100%;margin:2px 0 4px;font-size:15px;line-height:1.2;font-weight:700;letter-spacing:0;text-transform:none;color:#000000}
 .k6ed ~ .k6tour .k6sh{border-bottom-width:5px}
 .k6ed ~ .k6tour .k6nodates{border-bottom:0;font-size:clamp(24px,calc(3.6 * var(--vw)),52px);line-height:1;font-weight:900;letter-spacing:-.06em;text-transform:uppercase;padding:.3em 0}
+@media (max-width:760px){.k6ed ~ .k6tour .k6dwhat > span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}}
 @media (max-width:760px){.k6ed ~ .k6tour .k6dates li{grid-template-columns:minmax(0,1fr) auto;font-size:clamp(26px,9vw,44px)}.k6ed ~ .k6tour .k6dates b{grid-column:1 / -1}}
 .k6ed ~ .k6sets .k6sh,.k6ed ~ .k6costs .k6sh{border-bottom-width:5px}
 .k6ed ~ .k6sets .k6tracks{margin:22px 0 0}
@@ -225,7 +226,7 @@ html .k6ed ~ .k6sets,html .k6ed ~ .k6req{background-image:url(assets/405e93944cc
 <style>html .k6ed ~ .k6req input:-webkit-autofill{-webkit-text-fill-color:#fffde9;-webkit-box-shadow:0 0 0 60px #000000 inset;caret-color:#d31110}</style>
 </head>
 <body>
-<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Julian Gjaci</h1><p>Afro house. Based in New York, NY.</p><p>Julian Gjaci is a New York City-based DJ and music producer of Albanian origin, known for his distinctive fusion of Afro House, melodic rhythms, tribal percussion, and hypnotic grooves.</p><p>With a sound that balances sophistication and raw dance-floor energy, Julian creates immersive musical journeys that move seamlessly between intimate luxury venues and high-energy nightlife experiences.</p><p>His performances have taken him to some of New York City&#x27;s most recognized nightlife destinations, including Zuma New York, Chez Margaux, Nebula, Somewhere Nowhere, The Ned, and Submercer.</p><p>Driven by a passion for musical storytelling, Julian&#x27;s signature sound combines deep emotion, infectious rhythms, and refined underground influences.</p><ul><li><a href="./">Home</a></li><li><a href="roster.html">The roster</a></li><li><a href="julian-gjaci.html">Julian Gjaci</a></li><li><a href="kozlow.html">Kozlow</a></li><li><a href="schloss.html">Schloss</a></li><li><a href="artists.html">For artists</a></li><li><a href="contact.html">Contact</a></li><li><a href="terms.html">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
+<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Julian Gjaci</h1><p>Afro house. Based in New York, NY.</p><p>Julian Gjaci is a New York City-based DJ and music producer of Albanian origin, known for his distinctive fusion of Afro House, melodic rhythms, tribal percussion, and hypnotic grooves.</p><p>With a sound that balances sophistication and raw dance-floor energy, Julian creates immersive musical journeys that move seamlessly between intimate luxury venues and high-energy nightlife experiences.</p><p>His performances have taken him to some of New York City&#x27;s most recognized nightlife destinations, including Zuma New York, Chez Margaux, Nebula, Somewhere Nowhere, The Ned, and Submercer.</p><p>Driven by a passion for musical storytelling, Julian&#x27;s signature sound combines deep emotion, infectious rhythms, and refined underground influences.</p><ul><li><a href="./">Home</a></li><li><a href="roster">The roster</a></li><li><a href="julian-gjaci">Julian Gjaci</a></li><li><a href="kozlow">Kozlow</a></li><li><a href="schloss">Schloss</a></li><li><a href="artists">For artists</a></li><li><a href="about">About</a></li><li><a href="contact">Contact</a></li><li><a href="terms">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1035,11 +1036,19 @@ var b = typeof window !== 'undefined' ? window.BOOKD : null;
 return b && b.ready && b.requests && dj && dj.asks === true ? b.requests : null;
 }
 var K6_ASK = 'bookd.ask';
-function k6AskKeep(slug, form) { try { sessionStorage.setItem(K6_ASK, JSON.stringify({ slug: slug, form: form })); } catch (e) {} }
-function k6AskDrop() { try { sessionStorage.removeItem(K6_ASK); } catch (e) {} }
+function k6AskKeep(slug, form) {
+var v = JSON.stringify({ slug: slug, form: form, t: Date.now() });
+try { sessionStorage.setItem(K6_ASK, v); } catch (e) {}
+try { localStorage.setItem(K6_ASK, v); } catch (e) {}
+}
+function k6AskDrop() { try { sessionStorage.removeItem(K6_ASK); } catch (e) {} try { localStorage.removeItem(K6_ASK); } catch (e) {} }
 function k6AskKept(slug) {
 var o = null, f, out = {};
 try { o = JSON.parse(sessionStorage.getItem(K6_ASK) || 'null'); } catch (e) { o = null; }
+if (!o) {
+try { o = JSON.parse(localStorage.getItem(K6_ASK) || 'null'); } catch (e) { o = null; }
+if (o && !(Date.now() - Number(o.t) < 864e5)) { k6AskDrop(); o = null; }
+}
 if (!o || !slug || o.slug !== slug || !o.form || typeof o.form !== 'object') return null;
 k6AskDrop();
 f = o.form;
@@ -1373,7 +1382,8 @@ this.door.list(BOOKD_DJS).then(got, function () { got(null); });
 }
 setTitle() {
 if (typeof document === 'undefined' || this.ed) return;
-var dj = this.cur(), t = dj ? dj.name + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
+var dj = this.cur(), home = dj ? String(dj.home || '').trim() : '';
+var t = dj ? dj.name + ' \u00b7 DJ' + (home ? ' in ' + home : '') + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
 if (t && document.title !== t) document.title = t;
 }
 show(at, again) {
@@ -1659,7 +1669,7 @@ bio: bio.map(function (t) { return { t: t }; }),
 hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url, at: k6At(l.url) }; }), linksAria: his + ' links',
 costAria: 'How you pay and what ' + dj.first + ' needs',
 riderNote: riderNote, hasRider: rider.length > 0, rider: rider.map(function (t) { return { t: t }; }),
-hasRiderLink: !rider.length && !!d.riderLink, riderLink: d.riderLink || '',
+hasRiderLink: !!d.riderLink, riderLink: d.riderLink || '',
 formRef: this.formRef,
 whoLine: (dj.tag ? dj.tag + '.' : '') + (dj.tag && dj.home ? ' ' : '') + (dj.home ? 'Based in ' + dj.home + '.' : ''),
 form: f, set: this.setters, fieldRef: this.fieldRef,
@@ -1684,9 +1694,9 @@ dockPlayAria: on ? 'Close the SoundCloud player' : (cur ? 'Play ' + cur.title + 
 }
 }</script>
 <script>window.BOOKD_ARTIST='julian-gjaci'</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

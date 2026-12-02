@@ -26,10 +26,10 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <script>(function () {
 var h = location.hash.slice(1), own = window.BOOKD_ARTIST_PAGES || [], to = '', i; try { h = decodeURIComponent(h); } catch (e) {} h = h.toLowerCase();
@@ -117,6 +117,7 @@ if (to) location.replace(to + '.html' + (h === to ? '' : location.hash));
 .k6ed ~ .k6tour .k6dwhat small{flex-basis:100%;margin:2px 0 4px;font-size:15px;line-height:1.2;font-weight:700;letter-spacing:0;text-transform:none;color:#000000}
 .k6ed ~ .k6tour .k6sh{border-bottom-width:5px}
 .k6ed ~ .k6tour .k6nodates{border-bottom:0;font-size:clamp(24px,calc(3.6 * var(--vw)),52px);line-height:1;font-weight:900;letter-spacing:-.06em;text-transform:uppercase;padding:.3em 0}
+@media (max-width:760px){.k6ed ~ .k6tour .k6dwhat > span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}}
 @media (max-width:760px){.k6ed ~ .k6tour .k6dates li{grid-template-columns:minmax(0,1fr) auto;font-size:clamp(26px,9vw,44px)}.k6ed ~ .k6tour .k6dates b{grid-column:1 / -1}}
 .k6ed ~ .k6sets .k6sh,.k6ed ~ .k6costs .k6sh{border-bottom-width:5px}
 .k6ed ~ .k6sets .k6tracks{margin:22px 0 0}
@@ -229,7 +230,7 @@ html .k6ed ~ .k6sets,html .k6ed ~ .k6req{background-image:url(assets/405e93944cc
 <style>html .k6ed ~ .k6req input:-webkit-autofill{-webkit-text-fill-color:#fffde9;-webkit-box-shadow:0 0 0 60px #000000 inset;caret-color:#d31110}</style>
 </head>
 <body>
-<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Artists</h1><p>An artist page on BOOKD. Open the roster to choose a DJ.</p><ul><li><a href="./">Home</a></li><li><a href="roster.html">The roster</a></li><li><a href="julian-gjaci.html">Julian Gjaci</a></li><li><a href="kozlow.html">Kozlow</a></li><li><a href="schloss.html">Schloss</a></li><li><a href="artists.html">For artists</a></li><li><a href="contact.html">Contact</a></li><li><a href="terms.html">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
+<noscript><div class="bookd-plain"><div><p>BOOKD</p><h1>Artists</h1><p>An artist page on BOOKD. Open the roster to choose a DJ.</p><ul><li><a href="./">Home</a></li><li><a href="roster">The roster</a></li><li><a href="julian-gjaci">Julian Gjaci</a></li><li><a href="kozlow">Kozlow</a></li><li><a href="schloss">Schloss</a></li><li><a href="artists">For artists</a></li><li><a href="about">About</a></li><li><a href="contact">Contact</a></li><li><a href="terms">Terms and privacy</a></li></ul><p>Turn on JavaScript to see the whole page.</p></div></div></noscript>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1039,11 +1040,19 @@ var b = typeof window !== 'undefined' ? window.BOOKD : null;
 return b && b.ready && b.requests && dj && dj.asks === true ? b.requests : null;
 }
 var K6_ASK = 'bookd.ask';
-function k6AskKeep(slug, form) { try { sessionStorage.setItem(K6_ASK, JSON.stringify({ slug: slug, form: form })); } catch (e) {} }
-function k6AskDrop() { try { sessionStorage.removeItem(K6_ASK); } catch (e) {} }
+function k6AskKeep(slug, form) {
+var v = JSON.stringify({ slug: slug, form: form, t: Date.now() });
+try { sessionStorage.setItem(K6_ASK, v); } catch (e) {}
+try { localStorage.setItem(K6_ASK, v); } catch (e) {}
+}
+function k6AskDrop() { try { sessionStorage.removeItem(K6_ASK); } catch (e) {} try { localStorage.removeItem(K6_ASK); } catch (e) {} }
 function k6AskKept(slug) {
 var o = null, f, out = {};
 try { o = JSON.parse(sessionStorage.getItem(K6_ASK) || 'null'); } catch (e) { o = null; }
+if (!o) {
+try { o = JSON.parse(localStorage.getItem(K6_ASK) || 'null'); } catch (e) { o = null; }
+if (o && !(Date.now() - Number(o.t) < 864e5)) { k6AskDrop(); o = null; }
+}
 if (!o || !slug || o.slug !== slug || !o.form || typeof o.form !== 'object') return null;
 k6AskDrop();
 f = o.form;
@@ -1377,7 +1386,8 @@ this.door.list(BOOKD_DJS).then(got, function () { got(null); });
 }
 setTitle() {
 if (typeof document === 'undefined' || this.ed) return;
-var dj = this.cur(), t = dj ? dj.name + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
+var dj = this.cur(), home = dj ? String(dj.home || '').trim() : '';
+var t = dj ? dj.name + ' \u00b7 DJ' + (home ? ' in ' + home : '') + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
 if (t && document.title !== t) document.title = t;
 }
 show(at, again) {
@@ -1663,7 +1673,7 @@ bio: bio.map(function (t) { return { t: t }; }),
 hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url, at: k6At(l.url) }; }), linksAria: his + ' links',
 costAria: 'How you pay and what ' + dj.first + ' needs',
 riderNote: riderNote, hasRider: rider.length > 0, rider: rider.map(function (t) { return { t: t }; }),
-hasRiderLink: !rider.length && !!d.riderLink, riderLink: d.riderLink || '',
+hasRiderLink: !!d.riderLink, riderLink: d.riderLink || '',
 formRef: this.formRef,
 whoLine: (dj.tag ? dj.tag + '.' : '') + (dj.tag && dj.home ? ' ' : '') + (dj.home ? 'Based in ' + dj.home + '.' : ''),
 form: f, set: this.setters, fieldRef: this.fieldRef,
@@ -1687,9 +1697,9 @@ dockPlayAria: on ? 'Close the SoundCloud player' : (cur ? 'Play ' + cur.title + 
 }, r6CalVals(this, this.setters.date), nav6Vals(this, {}));
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

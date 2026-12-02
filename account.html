@@ -13,11 +13,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="bookd-config.js" as="script">
-<link rel="preload" href="bookd-supabase.js" as="script">
-<link rel="preload" href="bookd-api.js" as="script">
-<link rel="preload" href="bookd-manage.js" as="script">
-<link rel="preload" href="dc-runtime.js" as="script">
+<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
+<link rel="preload" href="bookd-api.js?v=5e36255e" as="script">
+<link rel="preload" href="bookd-manage.js?v=269fc45c" as="script">
+<link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>@media (hover:hover) and (pointer:fine){
 html .go:not([aria-disabled="true"]):not([aria-busy="true"]):hover,html .btn-main:not([aria-busy="true"]):not([aria-disabled="true"]):hover,html .btn-red:hover{background:#a50d0c !important;color:#ffffff !important;box-shadow:none !important}
@@ -180,7 +180,7 @@ html{scroll-padding-top:88px}
 .ac-face img{display:block;width:100%;height:100%;object-fit:cover}
 .ac-photoacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ac-photoacts label{position:relative}
-.ac-photoacts label:focus-within{outline:2px solid #d31110;outline-offset:3px}
+.ac-photoacts label:has(input:focus-visible){opacity:.78}
 .ac-photo .ac-ok,.ac-photo .ferr{flex-basis:100%}
 .acct{padding:0;overflow:hidden}
 .acct img{display:block;width:100%;height:100%;object-fit:cover}
@@ -345,7 +345,7 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 </sc-if>
 </div>
 <div class="ac-f">
-<label class="field"><span class="field-l">Phone</span><input type="tel" value="{{phone}}" onInput="{{setPhone}}" ref="{{phoneRef}}" autocomplete="tel" aria-invalid="{{phoneInv}}" aria-describedby="{{phoneDesc}}"></label>
+<label class="field"><span class="field-l">Phone (optional)</span><input type="tel" value="{{phone}}" onInput="{{setPhone}}" ref="{{phoneRef}}" autocomplete="tel" aria-invalid="{{phoneInv}}" aria-describedby="{{phoneDesc}}"></label>
 <sc-if value="{{phoneErr}}" hint-placeholder-val="{{ false }}"><span id="ac-err-phone" class="ferr" role="alert">{{phoneMsg}}</span></sc-if>
 </div>
 <sc-if value="{{hostOn}}" hint-placeholder-val="{{ true }}">
@@ -398,10 +398,10 @@ html .footrow a:hover,html .tfoot a:hover{color:#ffffff}
 <section class="ac-sec" aria-labelledby="ac-not">
 <h2 id="ac-not" class="ac-t">Notifications</h2>
 <div class="ac-body" style="gap: 0;">
-<h3 class="ac-group">Texts</h3>
+<sc-if value="{{textsOn}}" hint-placeholder-val="{{ true }}"><h3 class="ac-group">Texts</h3>
 <sc-for list="{{texts}}" as="n" hint-placeholder-count="2">
 <button class="ac-tog" type="button" role="switch" aria-checked="{{n.on}}" onClick="{{n.flip}}"><span><span class="vh">Texts: </span>{{n.label}}</span><span class="ac-sw" aria-hidden="true"></span></button>
-</sc-for>
+</sc-for></sc-if>
 <h3 class="ac-group">Emails</h3>
 <sc-for list="{{emails}}" as="n" hint-placeholder-count="2">
 <button class="ac-tog" type="button" role="switch" aria-checked="{{n.on}}" onClick="{{n.flip}}"><span><span class="vh">Emails: </span>{{n.label}}</span><span class="ac-sw" aria-hidden="true"></span></button>
@@ -542,7 +542,7 @@ function acLive() {
 var b = typeof window !== 'undefined' ? window.BOOKD : null;
 return b && b.ready && b.account ? b.account : null;
 }
-var AC_LIVE_NOTE = 'Offers, messages and reminders';
+var AC_LIVE_NOTE = 'New requests, answers and messages';
 function acMock() {
 var c = typeof window !== 'undefined' ? window.BOOKD_CONFIG : null;
 return !!(c && c.demo === true);
@@ -810,7 +810,7 @@ var input = e && e.target, file = input && input.files ? input.files[0] : null;
 if (!file || self.state.photoBusy || (api && !self.state.loaded)) { if (input) input.value = ''; return; }
 self.setState({ photoBusy: true, photoSaved: '', photoFail: '' });
 acSquare(file).then(function (pic) {
-if (input) input.value = '';
+if (input) { input.value = ''; if (input.blur) input.blur(); }
 if (self.gone) return;
 if (!pic) { self.setState({ photoBusy: false, photoFail: 'file' }); return; }
 if (!api) { self.setState({ photoBusy: false, photo: pic, photoSaved: 'ok' }); return; }
@@ -873,14 +873,14 @@ notFail: !!s.notFail, notFailText: s.notFail === 'offline' ? "We couldn't reach 
 name: s.name, email: s.email, phone: s.phone,
 nameRef: this.nameRef, emailRef: this.emailRef, phoneRef: this.phoneRef,
 setName: put('name', 'youBad', { youSaved: false }), setEmail: put('email', 'youBad', { youSaved: false }), setPhone: put('phone', 'youBad', { youSaved: false }),
-nameErr: !!yb.name, emailErr: !!yb.email, phoneErr: !!yb.phone, phoneMsg: s.phone.trim() ? 'That number looks a little off. Mind checking\u00a0it?' : 'Add a phone number so your DJ can find the\u00a0door.',
+nameErr: !!yb.name, emailErr: !!yb.email, phoneErr: !!yb.phone, phoneMsg: 'That number looks a little off. Mind checking\u00a0it?',
 nameInv: inv(yb, 'name'), emailInv: inv(yb, 'email'), phoneInv: inv(yb, 'phone'),
 nameDesc: yb.name ? 'ac-err-name' : '', emailDesc: yb.email ? 'ac-err-email' : '', phoneDesc: yb.phone ? 'ac-err-phone' : '',
 youSaved: s.youSaved,
 saveYou: function (e) {
 if (e && e.preventDefault) e.preventDefault();
 if (api) {
-var st = self.state, lc = check(st.me && st.me.role !== 'host' && !st.phone.trim() ? ['name', 'email'] : ['name', 'email', 'phone']);
+var st = self.state, lc = check(st.phone.trim() ? ['name', 'email', 'phone'] : ['name', 'email']);
 if (!st.loaded || st.youBusy) return;
 if (lc.first) { self.setState({ youBad: lc.bad, youSaved: false, youFail: '' }); self.focus(lc.first); return; }
 var typed = st.email.trim(), same = typed.toLowerCase() === String(st.me.email).toLowerCase() || typed.toLowerCase() === String(st.me.pending).toLowerCase();
@@ -898,7 +898,7 @@ self.setState({ youBusy: false, youFail: (r && r.code) || 'unknown', youFailPart
 });
 return;
 }
-var c = check(['name', 'email', 'phone']);
+var c = check(self.state.phone.trim() ? ['name', 'email', 'phone'] : ['name', 'email']);
 self.setState({ youBad: c.bad, youSaved: !c.first });
 if (c.first) self.focus(c.first);
 },
@@ -931,7 +931,7 @@ return;
 }
 self.setState({ pwBad: {}, pwOld: '', pwNew: '', pwSaved: true, showOld: false, showNew: false });
 },
-texts: api ? [liveTog('nText', 'text')] : AC_TEXTS.map(tog), emails: api ? [liveTog('nEmail', 'email')] : AC_EMAILS.map(tog),
+textsOn: !api, texts: api ? [] : AC_TEXTS.map(tog), emails: api ? [liveTog('nEmail', 'email')] : AC_EMAILS.map(tog),
 cardNone: !!api, cardView: !api && !s.cardEdit, cardEdit: !api && s.cardEdit, cardSaved: s.cardSaved,
 cardBtnRef: this.cardBtnRef, cNumRef: this.cNumRef, cExpRef: this.cExpRef, cCvcRef: this.cCvcRef,
 cNum: s.cNum, cExp: s.cExp, cCvc: s.cCvc,
@@ -992,10 +992,10 @@ inboxHref: api && me.role === 'dj' ? 'dashboard.html' : api && me.role === 'admi
 }));
 }
 }</script>
-<script src="bookd-config.js"></script>
-<script src="bookd-supabase.js"></script>
-<script src="bookd-api.js"></script>
-<script src="bookd-manage.js"></script>
-<script src="dc-runtime.js"></script>
+<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-supabase.js?v=bcb55476"></script>
+<script src="bookd-api.js?v=5e36255e"></script>
+<script src="bookd-manage.js?v=269fc45c"></script>
+<script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>
