@@ -442,7 +442,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{hasAppsNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{appsNote}}</p></sc-if>
 <sc-if value="{{appsFailed}}" hint-placeholder-val="{{ false }}"><div class="e6-fail" role="alert"><p>{{appsFailText}}</p><button class="btn paper" type="button" onClick="{{appsRetry}}">Try again</button></div></sc-if>
 <sc-if value="{{hasApps}}" hint-placeholder-val="{{ false }}">
-<p class="e6-appnote">Approve makes a draft with their email on it. Nothing is emailed either way, so write to them&nbsp;yourself.</p>
+<p class="e6-appnote">Approve makes a draft with their email on it and emails them their sign up link. Pass sends them nothing, so write to them&nbsp;yourself.</p>
 <ul class="e6-apps" role="list">
 <sc-for list="{{apps}}" as="a" hint-placeholder-count="2">
 <li class="e6-app">
