@@ -15,7 +15,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=1bee170d" as="script">
+<link rel="preload" href="bookd-api.js?v=d130d886" as="script">
 <link rel="preload" href="bookd-manage.js?v=979513a5" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -551,7 +551,7 @@ html .footrow a:hover{color:#d31110}
 <h3 class="e6-h3" id="e6-l-genres">Sounds they come up&nbsp;under</h3>
 <p class="e6-note" id="e6-n-genres">The same choices as the Sound search on the roster. Pick every one that&nbsp;fits.</p>
 <div class="e6-chips e6-sounds" role="group" aria-labelledby="e6-l-genres" aria-describedby="e6-n-genres">
-<sc-for list="{{genres}}" as="g" hint-placeholder-count="6"><button type="button" class="e6-chip" aria-pressed="{{g.on}}" onClick="{{g.flip}}">{{g.label}}</button></sc-for>
+<sc-for list="{{genres}}" as="g" hint-placeholder-count="5"><button type="button" class="e6-chip" aria-pressed="{{g.on}}" onClick="{{g.flip}}">{{g.label}}</button></sc-for>
 </div>
 <sc-if value="{{err.genres}}" hint-placeholder-val="{{ false }}"><span class="e6-err ferr" role="alert">{{errText.genres}}</span></sc-if>
 </section>
@@ -975,7 +975,7 @@ if (own && own.indexOf(slug) >= 0) return slug + '.html' + (spot ? '#' + spot : 
 return 'artist.html#' + (spot || slug);
 }
 var E6_LIMITS = { name: 120, first: 24, tag: 60, home: 120, alt: 200, bioParas: 8, bioChars: 2000, sets: 4, setTitle: 120, findLabel: 60, links: 8, linkLabel: 40, rider: 12, riderLine: 160, riderNote: 160, photoMB: 40 };
-var E6_SOUNDS = ['Afro / Amapiano', 'House / Tech house', 'Techno / EBM', 'Disco', 'R&B', 'Rap'];
+var E6_SOUNDS = ['Afro / Amapiano', 'House / Tech house', 'Techno / EBM', 'Disco', 'R&B'];
 var E6_TEXT = ['name', 'first', 'home', 'tag', 'alt', 'bio', 'findLabel', 'findUrl', 'rider', 'riderNote', 'riderLink', 'email', 'agent', 'agentEmail'];
 var E6_PICS = ['img', 'image'];
 var E6_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -2000,7 +2000,7 @@ offA: clean && !isLive ? 'true' : 'false', offB: clean && isLive ? 'true' : 'fal
 }</script>
 <script src="bookd-config.js?v=1b3953fd"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=1bee170d"></script>
+<script src="bookd-api.js?v=d130d886"></script>
 <script src="bookd-manage.js?v=979513a5"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>

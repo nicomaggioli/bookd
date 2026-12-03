@@ -199,7 +199,7 @@ var W = typeof window !== 'undefined' ? window : {};
 var B = W.BOOKD = W.BOOKD || { ready: false };
 var LIVE = !!B.ready;
 var MODE = LIVE ? 'database' : 'preview';
-var GENRES = ['Afro / Amapiano', 'House / Tech house', 'Techno / EBM', 'Disco', 'R&B', 'Rap'];
+var GENRES = ['Afro / Amapiano', 'House / Tech house', 'Techno / EBM', 'Disco', 'R&B'];
 var BGS = ['red', 'black', 'cream'];
 var PLACES = [
 { key: 'nyc', names: ['new york', 'nyc', 'brooklyn', 'manhattan', 'queens', 'bronx', 'bushwick', 'williamsburg', 'greenpoint', 'bed stuy', 'harlem', 'soho', 'tribeca', 'astoria'] },
