@@ -298,7 +298,14 @@ return { ok: true, id: id, slug: slug, updated: a.updated || '' };
 });
 }));
 },
-removeArtist: function (id) { return _.guard(removeDraft(id)); },
+removeArtist: function (id, o) {
+if (!(o && o.withRequests)) return _.guard(removeDraft(id));
+return _.guard(sb.rpc('remove_artist_with_requests', { p_id: id }).then(function (r) {
+var b = _.bad(r); if (b) return b;
+if (r.data !== true) return { ok: false, code: 'kept' };
+return clearPhotos(id, []).then(function () { return { ok: true }; });
+}));
+},
 uploadPhoto: function (djId, name, bytes, type) {
 var ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
 var path = String(djId) + '/' + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 64) + '.' + ext;
@@ -619,12 +626,12 @@ A.manage = {
 mode: MODE,
 load: function () { return db(dbLoad); },
 save: function (artist) { return db(function () { return whoAmI().then(function (w) { return w.ok ? adminSave(artist) : w; }); }); },
-remove: function (slug) {
+remove: function (slug, o) {
 slug = str(slug).toLowerCase();
 return db(function () {
 return whoAmI().then(function (w) { return w.ok ? idOf(slug) : w; }).then(function (r) {
 if (!r.ok) return r;
-return B.admin.removeArtist(r.id).then(function (d) { if (d.ok) { delete IDS[slug]; d.mode = MODE; } return d; });
+return B.admin.removeArtist(r.id, o).then(function (d) { if (d.ok) { delete IDS[slug]; d.mode = MODE; } return d; });
 });
 });
 },
