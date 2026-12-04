@@ -881,7 +881,7 @@ return _.bad(r) || { ok: true };
 })();
 (function () {
 if (typeof document === 'undefined') return;
-var BLOCKS = 'p, h1, h2, h3, h4, h5, h6, li, dd, dt, blockquote, figcaption, label, .lede, [class*="lede"], [class*="-sub"], [class*="-hint"], [class*="-note"]';
+var BLOCKS = 'p, h1, h2, h3, h4, h5, h6, li, dd, dt, blockquote, figcaption, label, .lede, [class*="lede"], [class*="-sub"], [class*="-hint"], [class*="-note"], .k6ttitle';
 var SKIP = 'input, textarea, select, option, script, style, svg, code, pre, [contenteditable], [contenteditable] *, [aria-hidden="true"], .vh, .sr-only, x-dc';
 var NB = '\u00a0';
 var MAX_PAIR = 26;
