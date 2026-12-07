@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage;if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace('enter.html');return}}catch(e){}location.replace('waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
+<meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage,r='';if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace(r+'enter.html');return}}catch(e){}location.replace((typeof r==='string'?r:'')+'waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
 <style>html[data-bookd-wait]{background:#000000}x-dc{display:none}</style>
 <script>document.documentElement.setAttribute("data-bookd-wait", ""); new MutationObserver(function (m, o) { var r = document.getElementById("dc-root"); if (r && r.firstChild) { document.documentElement.removeAttribute("data-bookd-wait"); o.disconnect(); } }).observe(document.documentElement, { childList: true, subtree: true });</script>
 <title>Inbox · BOOKD</title>
@@ -13,10 +13,10 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=922e2efa" as="script">
-<link rel="preload" href="bookd-manage.js?v=86af385a" as="script">
+<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
+<link rel="preload" href="bookd-manage.js?v=9cb1fe16" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -133,7 +133,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .metaline a{position:relative;font-weight:700}
 .metaline a:focus-visible{outline:0;color:#d31110}
 .metaline a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
-.log{flex:1 1 auto;padding:24px clamp(16px,calc(3 * var(--vw)),36px);display:flex;flex-direction:column;justify-content:flex-start;gap:12px}
+.log{flex:1 1 auto;padding:24px clamp(16px,calc(3 * var(--vw)),36px) 32px;scroll-padding-bottom:32px;display:flex;flex-direction:column;justify-content:flex-start;gap:12px}
 .log > *{flex-shrink:0}
 .chatbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .log::before{content:"";flex:1 0 0;margin-bottom:-12px}
@@ -411,11 +411,11 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 </aside>
 
 <sc-if value="{{tabEmpty}}" hint-placeholder-val="{{ false }}">
-<section class="rq-none" id="main" aria-labelledby="rq-none-h">
+<main class="rq-none" id="main" aria-labelledby="rq-none-h">
 <h2 id="rq-none-h">{{emptyText}}</h2>
 <p class="small">{{emptyMore}}</p>
 <sc-if value="{{emptyJump}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-cream" onClick="{{emptyGo}}">{{emptyJumpText}}</button></sc-if>
-</section>
+</main>
 </sc-if>
 
 <sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}">
@@ -848,7 +848,15 @@ return null;
 }
 load(first) {
 var self = this, api = rqApi();
-if (!api) { window.location.replace('login.html'); return; }
+if (!api) {
+if (window.BOOKD_CONFIG && window.BOOKD_CONFIG.supabaseUrl) {
+this.setState({ phase: 'failed', code: 'offline' });
+return;
+}
+try { if (window.BOOKD && window.BOOKD.next) window.BOOKD.next.set(); } catch (e) {}
+window.location.replace('login.html');
+return;
+}
 if (first) this.setState({ phase: 'loading', code: '' });
 this.listRead = Date.now();
 this.listBusy = true;
@@ -1136,7 +1144,7 @@ showActions: showActions, canAccept: canAccept, canOffer: canOffer,
 acceptLabel: 'Accept ' + rqMoney(yesTo), acceptBtnRef: this.acceptBtnRef,
 askAccept: function () { self.wantFocus = 'acceptAsk'; self.setState({ accepting: true, declining: false, offering: false, offerErr: false, actFail: '' }); },
 accepting: st.accepting, acceptAsk: 'Accept ' + rqMoney(yesTo) + ' for ' + rqNight(req.date) + '?', acceptAskRef: this.acceptAskRef,
-yesAccept: st.busy ? 'Sending' : 'Yes, accept',
+yesAccept: st.busy ? 'One sec' : 'Yes, accept',
 accept: function () { self.act('accept', yesTo); },
 cancelAccept: putAway,
 offerLabel: status === 'offer' ? 'Send a new offer' : 'Send an offer', offerBtnRef: this.offerBtnRef,
@@ -1145,7 +1153,7 @@ busy: st.busy ? 'true' : 'false',
 startOffer: function () { self.wantFocus = 'offer'; self.setState({ offering: true, accepting: false, declining: false, offerErr: false, actFail: '', offerAmt: String(fee != null ? fee : (req.budget != null ? req.budget : '')).replace(/\B(?=(\d{3})+(?!\d))/g, ',') }); },
 offering: st.offering, offerAmt: st.offerAmt, offerRef: this.offerRef, offerErr: st.offerErr,
 offerInvalid: st.offerErr ? 'true' : 'false', offerDescribe: st.offerErr ? 'err-offer' : '',
-sendOfferText: st.busy ? 'Sending' : 'Send offer',
+sendOfferText: st.busy ? 'One sec' : 'Send offer',
 typeOffer: function (e) { var v = e.target.value; self.setState({ offerAmt: v, offerErr: self.state.offerErr && !/[1-9]/.test(v) }); },
 sendOffer: function (e) {
 if (e && e.preventDefault) e.preventDefault();
@@ -1153,13 +1161,13 @@ var n = IN.whole(self.state.offerAmt);
 if (!n) { self.wantFocus = 'offer'; self.setState({ offerErr: true }); return; }
 self.act('offer', n);
 },
-offerKey: function (e) { if (e && (e.key === 'Escape' || e.key === 'Esc')) { e.preventDefault(); self.wantFocus = 'offerBtn'; self.setState({ offering: false, offerErr: false }); } },
+offerKey: function (e) { if (e && e.key === 'Escape') { e.preventDefault(); self.wantFocus = 'offerBtn'; self.setState({ offering: false, offerErr: false }); } },
 cancelOffer: function () { self.wantFocus = 'offerBtn'; self.setState({ offering: false, offerErr: false }); },
 declining: st.declining, declineAsk: declineAsk, declineAskRef: this.declineAskRef,
-declineYes: st.busy ? 'Sending' : (status === 'accepted' ? 'Yes, call it off' : (isDj ? 'Yes, decline' : (status === 'offer' ? 'Yes, pass' : 'Yes, take it back'))),
+declineYes: st.busy ? 'One sec' : (status === 'accepted' ? 'Yes, call it off' : (isDj ? 'Yes, decline' : (status === 'offer' ? 'Yes, pass' : 'Yes, take it back'))),
 askDecline: function () { self.wantFocus = 'declineAsk'; self.setState({ declining: true, accepting: false, offering: false, offerErr: false, actFail: '' }); },
 cancelDecline: putAway,
-askKey: function (e) { if (e && (e.key === 'Escape' || e.key === 'Esc')) { e.preventDefault(); putAway(); } },
+askKey: function (e) { if (e && e.key === 'Escape') { e.preventDefault(); putAway(); } },
 decline: function () { self.act('decline'); },
 showBox: showBox, canCallOff: showBox && !closed && !past, callOffRef: this.callOffRef,
 boxLine: closed ? outcome : (past ? 'That night has\u00a0passed.' : "You're agreed at " + rqMoney(fee) + '.'),
@@ -1182,10 +1190,10 @@ factRows: factRows
 }, nav);
 }
 }</script>
-<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=922e2efa"></script>
-<script src="bookd-manage.js?v=86af385a"></script>
+<script src="bookd-api.js?v=c40cd818"></script>
+<script src="bookd-manage.js?v=9cb1fe16"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

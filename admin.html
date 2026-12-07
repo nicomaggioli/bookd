@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage;if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace('enter.html');return}}catch(e){}location.replace('waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
+<meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage,r='';if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace(r+'enter.html');return}}catch(e){}location.replace((typeof r==='string'?r:'')+'waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
 <style>html[data-bookd-wait]{background:#000000}x-dc{display:none}</style>
 <script>document.documentElement.setAttribute("data-bookd-wait", ""); new MutationObserver(function (m, o) { var r = document.getElementById("dc-root"); if (r && r.firstChild) { document.documentElement.removeAttribute("data-bookd-wait"); o.disconnect(); } }).observe(document.documentElement, { childList: true, subtree: true });</script>
 <title>Dashboard · BOOKD</title>
@@ -13,10 +13,10 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=922e2efa" as="script">
-<link rel="preload" href="bookd-manage.js?v=86af385a" as="script">
+<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
+<link rel="preload" href="bookd-manage.js?v=9cb1fe16" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -254,6 +254,10 @@ html .e6-drop .fhint{padding:0}
 .e6-pvmeta{margin:6px 0 0;font-size:14px;line-height:1.35;color:rgba(255,253,233,.8)}
 .e6-pvopen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;min-width:0;margin-top:16px}
 .e6-pvopen p{margin:0;flex:1 1 12em;font-size:15px;line-height:1.45;color:#a2a5a4}
+.e6-pvshare{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.e6-pvshare p{margin:0;font-size:14px;line-height:1.45;color:#a2a5a4}
+.e6-pvshare-acts{display:flex;flex-wrap:wrap;gap:8px}
+.e6-pvshare-err{margin:0;font-size:14px;line-height:1.4;font-weight:700;color:#d31110}
 .e6-bar{position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-top:16px;padding:10px;border-radius:var(--r-card);background:#fffde9;color:#000000;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .e6-barnav{display:flex;gap:8px}
 .e6-barmsg{flex:1 1 15em;min-width:0;margin:0;padding:0 8px;font-size:15px;line-height:1.35;font-weight:700}
@@ -460,7 +464,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{a.hasErr}}" hint-placeholder-val="{{ false }}"><p class="e6-apperr" role="alert">{{a.err}}</p></sc-if>
 </div>
 <dl class="e6-appfacts">
-<div><dt>Sets</dt><dd><sc-for list="{{a.sets}}" as="l" hint-placeholder-count="2"><a href="{{l.href}}" target="_blank" rel="noopener">{{l.label}}<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-for><sc-if value="{{a.noSets}}" hint-placeholder-val="{{ false }}">None sent</sc-if></dd></div>
+<div><dt>Sets</dt><dd><sc-for list="{{a.sets}}" as="l" hint-placeholder-count="2"><a href="{{l.href}}" target="_blank" rel="noopener noreferrer">{{l.label}}<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-for><sc-if value="{{a.noSets}}" hint-placeholder-val="{{ false }}">None sent</sc-if></dd></div>
 <div><dt>Fee range</dt><dd>{{a.fee}}</dd></div>
 <div><dt>Playing next</dt><dd>{{a.next}}</dd></div>
 <div><dt>Email</dt><dd><a href="{{a.mailto}}">{{a.email}}</a></dd></div>
@@ -524,7 +528,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{hasNeed}}" hint-placeholder-val="{{ false }}"><p class="e6-need">{{needText}}</p></sc-if>
 </nav>
 <div class="e6-grid">
-<form class="e6-form" data-step="{{step}}" aria-label="{{formAria}}" onSubmit="{{noSubmit}}" novalidate="">
+<form class="e6-form" data-step="{{step}}" aria-label="{{formAria}}" onSubmit="{{noSubmit}}" noValidate="">
 
 <section class="e6-card" data-s="basics" aria-labelledby="e6-c-basics">
 <h2 id="e6-c-basics" tabindex="-1">The&nbsp;basics.</h2>
@@ -769,8 +773,19 @@ html .footrow a:hover{color:#d31110}
 </div>
 <div class="e6-pvopen">
 <p>{{openNote}}</p>
-<sc-if value="{{canOpen}}" hint-placeholder-val="{{ false }}"><a class="btn paper" href="{{profileHref}}" target="_blank" rel="noopener">Open their page<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
+<sc-if value="{{canOpen}}" hint-placeholder-val="{{ false }}"><a class="btn paper" href="{{profileHref}}" target="_blank" rel="noopener noreferrer">Open their page<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
 </div>
+<sc-if value="{{canPreview}}" hint-placeholder-val="{{ false }}">
+<div class="e6-pvshare">
+<p>Private link. Shows only their profile, with no login or other&nbsp;DJs.</p>
+<div class="e6-pvshare-acts">
+<button type="button" class="btn btn-sm paper" onClick="{{previewCopy}}" aria-busy="{{previewBusy}}">{{previewLabel}}</button>
+<sc-if value="{{hasPreviewHref}}" hint-placeholder-val="{{ false }}"><a class="btn btn-sm ink" href="{{previewHref}}" target="_blank" rel="noopener noreferrer">Open preview<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
+</div>
+<sc-if value="{{hasPreviewErr}}" hint-placeholder-val="{{ false }}"><p class="e6-pvshare-err" role="alert">{{previewErr}}</p></sc-if>
+<span class="vh" role="status">{{previewCopiedSay}}</span>
+</div>
+</sc-if>
 </aside>
 </div>
 
@@ -780,7 +795,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn ink" onClick="{{stepNext}}">{{nextLabel}}</button></sc-if>
 </div>
 <p class="{{barCls}}" role="status">{{barText}}</p>
-<sc-if value="{{hasBarErr}}" hint-placeholder-val="{{ false }}"><div class="e6-barerr"><p class="e6-barmsg e6-barmsg-err" role="alert">{{barErr}}</p><sc-if value="{{barLogin}}" hint-placeholder-val="{{ false }}"><a class="btn ink" href="login.html" target="_blank" rel="noopener">Log in again<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if></div></sc-if>
+<sc-if value="{{hasBarErr}}" hint-placeholder-val="{{ false }}"><div class="e6-barerr"><p class="e6-barmsg e6-barmsg-err" role="alert">{{barErr}}</p><sc-if value="{{barLogin}}" hint-placeholder-val="{{ false }}"><a class="btn ink" href="login.html" target="_blank" rel="noopener noreferrer">Log in again<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if></div></sc-if>
 <div class="e6-baracts">
 <button type="button" class="{{clsA}}" onClick="{{saveA}}" aria-busy="{{busyA}}" aria-disabled="{{offA}}">{{labelA}}</button>
 <button type="button" class="{{clsB}}" onClick="{{saveB}}" aria-busy="{{busyB}}" aria-disabled="{{offB}}">{{labelB}}</button>
@@ -806,7 +821,7 @@ html .footrow a:hover{color:#d31110}
 <svg class="bigmark" viewBox="80 455 1190 170" aria-hidden="true"><path d="M1205.65,591.81c0-16.32,12.92-28.22,29.58-28.22s29.58,11.9,29.58,28.22-12.58,28.56-29.58,28.56-29.58-11.9-29.58-28.56Z"></path><path d="M418.27,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM529.45,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M529.45,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM529.45,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.53-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM529.45,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM529.45,497.86c-33.6,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M636.3,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM747.47,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M747.47,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM747.47,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.52-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM747.47,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM747.47,497.86c-33.61,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M911.46,539.97v77.56h-49.1v-154.96h49.1v73.37l77.51-73.37h56.52l-79.37,74.04,81.22,80.92h-58.68l-77.21-77.56Z"></path><path d="M1054.41,620.37h-66.9l-3.05-3.07-70.16-70.64v73.71h-54.79v-160.65h54.79v69.6l73.54-69.6h64.86l-82.45,76.91,84.16,83.74ZM989.81,611.62h50.45l-78.29-75.04,76.29-71.17h-48.17l-76.64,72.54,76.35,73.66ZM865.2,611.62h43.42v-146.2h-43.42v146.2Z"></path><path d="M1038.07,462.57h75.35c67.01,0,110.56,30.29,110.56,76.28s-42.93,75.61-106.24,75.61h-4.63l-12.35-33.65h12.66c36.44,0,60.22-16.6,60.22-42.4s-24.09-42.18-60.22-42.18h-26.25v119.4h-49.1v-153.05Z"></path><path d="M1117.74,620.37h-6.62l-14.44-42.41h16.73c34.86,0,57.38-15.53,57.38-39.56s-22.52-39.34-57.38-39.34h-23.41v121.31h-54.79v-160.65h78.2c33.42,0,61.78,7.4,82.03,21.4,20.52,14.19,31.37,34.16,31.37,57.73,0,46.92-43.83,81.52-109.08,81.52ZM1115.1,611.62h2.65c61.84,0,103.39-29.24,103.39-72.76s-42.28-73.44-107.72-73.44h-72.51v149.28h43.42v-121.31h29.09c37.72,0,63.06,18.09,63.06,45.02s-24.75,45.25-63.06,45.25h-8.59l10.27,27.97Z"></path><path d="M85.18,460.31h287.36c42.68,0,56.54,17.29,56.54,34.79v2.26c0,19.14-19.73,39-29.37,41.26,12.72,1.8,30.55,3.97,35.36,28.11v2.47c0,24.09-13.96,51.58-61.76,51.58H85.18v-160.48ZM240.92,498.76v24.59h114.7c11.6,0,14.95-5.62,14.95-12.18v-.47c0-6.79-3.34-11.94-14.95-11.94h-114.7ZM240.92,555.98v26.35h118.24c14.55,0,17.31-7.2,17.31-13.18v-.62c0-6.59-2.95-12.56-17.31-12.56h-118.24Z"></path></svg>
 <div class="footrow">
 <span>© 2026 BOOKD. DJs for private&nbsp;parties.</span>
-<nav aria-label="Footer"><a href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener">Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a><a href="contact.html">Contact</a><a href="terms.html#terms">Terms</a><a href="terms.html#privacy">Privacy</a></nav>
+<nav aria-label="Footer"><a href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener noreferrer">Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a><a href="contact.html">Contact</a><a href="terms.html#terms">Terms</a><a href="terms.html#privacy">Privacy</a></nav>
 </div>
 </div>
 </footer>
@@ -1030,8 +1045,9 @@ var out = [];
 String(text || '').split(/\s+/).forEach(function (t) {
 t = t.replace(/[,;]+$/, '');
 if (!/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(t)) return;
-var url = t.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
-out.push({ label: url.length > 60 ? url.slice(0, 57) + '...' : url, url: url });
+var href = /^https?:\/\//i.test(t) ? t : 'https://' + t;
+var label = t.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+out.push({ label: label.length > 60 ? label.slice(0, 57) + '...' : label, url: href });
 });
 return out;
 }
@@ -1049,7 +1065,7 @@ function e6AppDraft(a) {
 var slot = {};
 a.sets.forEach(function (x) {
 var k = /soundcloud/i.test(x.url) ? 'soundcloud_url' : /mixcloud/i.test(x.url) ? 'mixcloud_url' : /youtu/i.test(x.url) ? 'youtube_url' : '';
-if (k && !slot[k]) slot[k] = 'https://' + x.url;
+if (k && !slot[k]) slot[k] = x.url.replace(/^http:\/\//i, 'https://');
 });
 return { name: a.name, home_city: a.city, soundcloud_url: slot.soundcloud_url || '', mixcloud_url: slot.mixcloud_url || '', youtube_url: slot.youtube_url || '',
 contact_email: a.email, fee_range: a.fee };
@@ -1096,6 +1112,10 @@ return f;
 function e6ClaimLink(code) {
 var l = window.location, local = /^(localhost|127\.0\.0\.1)$/.test(l.hostname);
 return l.origin + l.pathname.replace(/[^/]*$/, '') + (local ? 'login.html' : 'login') + '#claim=' + code;
+}
+function e6PreviewLink(token) {
+var l = window.location, local = /^(localhost|127\.0\.0\.1)$/.test(l.hostname);
+return l.origin + l.pathname.replace(/[^/]*$/, '') + (local ? 'artist.html' : 'artist') + '#preview=' + token;
 }
 function e6Print(f) {
 if (!f) return '';
@@ -1354,7 +1374,7 @@ this.toPreview = function () { var el = self.pvEl; if (!el) return; try { el.scr
 this.onHash = function () {
 var r = e6Route(window.location.hash);
 if (!r || self.state.phase !== 'ready') return;
-if (r.view === 'list' && self.route.view === 'list') { if (r.tab) self.setTab(r.tab, true); return; }
+if (r.view === 'list' && self.route.view === 'list') { self.setTab(r.tab || 'roster', true); return; }
 if (e6Same(r, self.route)) return;
 self.go(r, true);
 };
@@ -1382,6 +1402,45 @@ var done = function () { self.setState({ copied: true }); clearTimeout(self.copy
 var old = function () { try { box.select(); if (document.execCommand('copy')) done(); } catch (x) {} };
 try { navigator.clipboard.writeText(link).then(done, old); } catch (x) { old(); }
 };
+this.previewCopy = function () {
+var f = self.state.form, saved = f && f.slug ? self.find(f.slug) : null;
+if (!saved || self.state.pvBusy) return;
+var finishCopy = function (tok) {
+var link = e6PreviewLink(tok);
+var done = function () {
+self.setState({ pvCopied: true, pvBusy: false, pvErr: '' });
+clearTimeout(self.pvCopyT);
+self.pvCopyT = setTimeout(function () { if (!self.gone) self.setState({ pvCopied: false }); }, 2000);
+};
+var fallback = function () {
+try {
+var ta = document.createElement('textarea');
+ta.value = link; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+document.body.appendChild(ta); ta.select();
+var ok = document.execCommand('copy');
+document.body.removeChild(ta);
+if (ok) { done(); return; }
+} catch (x) {}
+self.setState({ pvBusy: false, pvErr: "Couldn't copy automatically. Use Open preview and copy its address." });
+};
+try { navigator.clipboard.writeText(link).then(done, fallback); } catch (x) { fallback(); }
+};
+var existing = saved.meta && saved.meta.private ? saved.meta.private.preview_token : '';
+if (existing) { finishCopy(existing); return; }
+var M = window.BOOKD && window.BOOKD.artists && window.BOOKD.artists.manage;
+if (!M || !M.previewToken) { self.setState({ pvErr: 'Save the profile once to create a preview\u00a0link.' }); return; }
+self.setState({ pvBusy: true, pvErr: '' });
+M.previewToken(saved.slug).then(function (r) {
+if (self.gone) return;
+if (r && r.ok && r.token) {
+saved.meta = saved.meta || {}; saved.meta.private = saved.meta.private || {};
+saved.meta.private.preview_token = r.token;
+finishCopy(r.token);
+} else {
+self.setState({ pvBusy: false, pvErr: "Couldn't create a preview link. Make sure migration 0023 has run and try\u00a0again." });
+}
+});
+};
 this.askRemove = function () { self.confirmRemove(); };
 this.pickRoster = function () { self.setTab('roster'); };
 this.pickApps = function () { self.setTab('apps'); };
@@ -1395,7 +1454,16 @@ if (e && e.preventDefault) e.preventDefault();
 nav6Set(self, { menuOpen: false });
 var b = window.BOOKD;
 if (!b || !b.auth || !b.auth.signOut) return;
-var out = function () { self.leaving = true; b.auth.signOut().then(function () { window.location.href = 'index.html'; }); };
+var out = function () {
+self.leaving = true;
+b.auth.signOut().then(function (r) {
+if (r && r.ok) window.location.href = 'index.html';
+else { self.leaving = false; self.setState({ bar: { bad: true, text: "Couldn't log out. Try\u00a0again." } }); }
+}, function () {
+self.leaving = false;
+self.setState({ bar: { bad: true, text: "Couldn't log out. Try\u00a0again." } });
+});
+};
 if (!self.isDirty()) { out(); return; }
 var f = self.state.form, name = e6One(f.name) || 'this DJ';
 self.ask({ title: 'Save before you log\u00a0out?', text: 'Your changes to ' + name + " aren't saved yet. Log out without saving and they are\u00a0gone.",
@@ -1429,6 +1497,9 @@ this.start();
 }
 componentWillUnmount() {
 this.gone = true;
+clearTimeout(this.copyT);
+clearTimeout(this.pvCopyT);
+this.dlgBehind(false);
 window.removeEventListener('hashchange', this.onHash);
 window.removeEventListener('beforeunload', this.onLeave);
 window.removeEventListener('resize', this.onSize);
@@ -1534,7 +1605,7 @@ if (route.view === 'edit' && !a) { route = { view: 'list' }; if (how === 'none')
 if (route.view === 'edit') form = e6Form(a); else if (route.view === 'add') form = e6Blank();
 this.route = route; this.token++; this.drag = false; this.datesFor = '';
 this.focusHead = true; this.focusBad = false;
-var patch = { view: route.view, form: form, base: e6Print(form), errors: {}, tips: a ? e6Tips(a) : {}, busy: '', picking: '', bar: null, listMsg: msg || '', dialog: null, copied: false, step: 'basics', stepFade: '',
+var patch = { view: route.view, form: form, base: e6Print(form), errors: {}, tips: a ? e6Tips(a) : {}, busy: '', picking: '', bar: null, listMsg: msg || '', dialog: null, copied: false, pvCopied: false, pvBusy: false, pvErr: '', step: 'basics', stepFade: '',
 dateList: null, dateForm: { city: '', from: '', to: '' }, dateErr: '', dateBusy: '', dateFail: false, dateNote: '', dateUndo: null };
 if (route.view === 'list' && route.tab && this.mode === 'database') patch.tab = route.tab;
 this.setState(patch);
@@ -1542,17 +1613,26 @@ this.address(route, how);
 }
 address(route, how) {
 var want = e6Hash(route), has = window.location.hash;
-if (how === 'none' || has === want || (route.view === 'list' && (has === '' || has === '#'))) return;
+if (how === 'none' || has === want || (route.view === 'list' && (!route.tab || route.tab === 'roster') && (has === '' || has === '#'))) return;
 try { if (how === 'replace') window.history.replaceState(null, '', want); else window.history.pushState(null, '', want); } catch (e) {}
+}
+dlgBehind(on) {
+if (typeof document === 'undefined') return;
+var els = [].slice.call(document.querySelectorAll('header, footer'));
+var wrap = document.querySelector('.e6 > .wrap');
+if (wrap) [].slice.call(wrap.children).forEach(function (c) { if (!c.classList.contains('e6-scrim')) els.push(c); });
+els.forEach(function (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
 }
 ask(d) {
 this.lastFocus = document.activeElement;
+this.dlgBehind(true);
 document.addEventListener('keydown', this.dlgKey, true);
 this.setState({ dialog: d });
 }
 answer(how) {
 var d = this.state.dialog, back = this.lastFocus;
 if (!d) return;
+this.dlgBehind(false);
 document.removeEventListener('keydown', this.dlgKey, true);
 this.lastFocus = null;
 this.setState({ dialog: null });
@@ -1880,7 +1960,7 @@ apps: s.apps.map(function (a) {
 var busy = s.appBusy[a.id] || '', err = s.appErr[a.id] || '', made = self.made[a.id], yes = a.status === 'approved', waiting = a.status === 'pending';
 var mine = made || (yes ? self.draftFor(a.email) : null);
 return { name: a.name, meta: [a.city, a.sent].filter(Boolean).join(' · '), fee: a.fee || 'Not given', next: a.next || 'Not given', email: a.email, mailto: 'mailto:' + encodeURIComponent(a.email).replace(/%40/g, '@'),
-sets: a.sets.map(function (x) { return { label: x.label, href: 'https://' + x.url }; }), noSets: !a.sets.length,
+sets: a.sets.map(function (x) { return { label: x.label, href: x.url }; }), noSets: !a.sets.length,
 waiting: waiting, decided: !waiting, doneWord: yes ? 'Approved' : 'Passed', pillCls: 'e6-pill ' + (yes ? 'e6-pill-live' : 'e6-pill-draft'),
 canOpen: yes && !!mine, canUndo: !waiting && (!yes || !!made),
 approveLabel: busy === 'yes' ? 'One sec' : 'Approve', passLabel: busy === 'no' ? 'One sec' : 'Pass', undoLabel: busy === 'undo' ? 'One sec' : 'Undo',
@@ -1990,8 +2070,16 @@ removeNote: 'Removing ' + called + ' deletes their page, sets, tour dates, conta
 removeLabel: s.busy === 'remove' ? 'One sec' : 'Remove them', removeBusy: s.busy === 'remove' ? 'true' : 'false', askRemove: this.askRemove,
 pv: { name: name || 'Their name', tag: tag || 'Their sound', home: home || 'Their city', alt: e6One(f.alt) || name, pos: f.px + '% ' + f.py + '%' },
 canOpen: canOpen, profileHref: BOOKD_DJ_URL(f.slug),
+canPreview: database && !!saved,
+hasPreviewHref: database && !!saved && !!pvSaved.preview_token,
+previewHref: pvSaved.preview_token ? e6PreviewLink(pvSaved.preview_token) : '',
+previewCopy: this.previewCopy,
+previewBusy: s.pvBusy ? 'true' : 'false',
+previewLabel: s.pvBusy ? 'One sec' : s.pvCopied ? 'Copied' : 'Copy preview link',
+previewCopiedSay: s.pvCopied ? 'Preview link copied.' : '',
+hasPreviewErr: !!s.pvErr, previewErr: s.pvErr || '',
 openNote: !f.slug ? 'Their page opens from here once they are\u00a0saved.'
-: !canOpen ? 'A draft has no page to\u00a0open.'
+: !canOpen ? (dirty ? 'Save draft to include your latest changes in the preview\u00a0link.' : 'Drafts are hidden from the public roster.')
 : dirty ? 'This opens the last saved version. Save to see your changes\u00a0there.'
 : '',
 barText: barSay, barCls: 'e6-barmsg' + (barErr ? ' e6-off' : barSay ? '' : ' e6-quiet'),
@@ -2004,10 +2092,10 @@ offA: clean && !isLive ? 'true' : 'false', offB: clean && isLive ? 'true' : 'fal
 }, e6Nav(this));
 }
 }</script>
-<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=922e2efa"></script>
-<script src="bookd-manage.js?v=86af385a"></script>
+<script src="bookd-api.js?v=c40cd818"></script>
+<script src="bookd-manage.js?v=9cb1fe16"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

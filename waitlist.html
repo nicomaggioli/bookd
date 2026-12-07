@@ -15,20 +15,25 @@
 <meta property="og:description" content="BOOKD is opening soon. Leave your email and you will hear when it does.">
 <meta property="og:url" content="https://bookdplatform.com/waitlist">
 <meta property="og:image" content="https://bookdplatform.com/assets/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The BOOKD wordmark over blurred lights in black, white and red">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The BOOKD waitlist">
+<meta name="twitter:description" content="BOOKD is opening soon. Leave your email and you will hear when it does.">
+<meta name="twitter:image" content="https://bookdplatform.com/assets/share.jpg">
+<meta name="twitter:image:alt" content="The BOOKD wordmark over blurred lights in black, white and red">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#d31110}.bookd-plain{min-height:100vh;background:#d31110}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=922e2efa" as="script">
+<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible{outline:0 !important}
@@ -122,7 +127,7 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <p class="wl-what">DJs for private parties.</p>
 <p class="wl-sub" role="status">{{sub}}</p>
 <sc-if value="{{formOn}}" hint-placeholder-val="{{ true }}">
-<form class="wl-form" onSubmit="{{join}}" novalidate="" aria-label="Join the waitlist">
+<form class="wl-form" onSubmit="{{join}}" noValidate="" aria-label="Join the waitlist">
 <div class="wl-pill">
 <label class="vh" for="wl-email">Email</label>
 <input id="wl-email" type="email" name="email" value="{{email}}" onInput="{{setEmail}}" ref="{{emailRef}}" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Your email" aria-invalid="{{emailBad}}" aria-describedby="wl-note">
@@ -170,6 +175,9 @@ this.headRef = function (el) { self.headEl = el; };
 componentDidUpdate() {
 if (this.wantHead && this.headEl && this.headEl.focus) { this.wantHead = false; this.headEl.focus(); }
 }
+componentWillUnmount() {
+this.gone = true;
+}
 renderVals() {
 var self = this, s = this.state, soon = wlSoon();
 var isIn = s.done === 'in', isSoon = s.done === 'soon', err = s.bad || !!s.fail;
@@ -197,6 +205,7 @@ var api = wlLive();
 if (!api) { self.wantHead = true; self.setState({ done: wlSoon() ? 'soon' : 'in', bad: false, fail: '' }); return; }
 self.setState({ busy: true, bad: false, fail: '' });
 api.join({ email: em }).then(function (r) {
+if (self.gone) return;
 if (r && r.ok) { self.wantHead = true; self.setState({ busy: false, done: 'in' }); }
 else self.setState({ busy: false, fail: (r && r.code) || 'unknown' });
 });
@@ -204,9 +213,9 @@ else self.setState({ busy: false, fail: (r && r.code) || 'unknown' });
 };
 }
 }</script>
-<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=922e2efa"></script>
+<script src="bookd-api.js?v=c40cd818"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

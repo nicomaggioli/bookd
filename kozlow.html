@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage;if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace('enter.html');return}}catch(e){}location.replace('waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
+<meta charset="utf-8"><script>/* beta gate */(function(){try{var l=location,h=l.hostname,s=localStorage,r='';if((h==='localhost'||h==='127.0.0.1')&&!s.getItem('bookd.beta.force'))return;if(s.getItem('bookd.beta')==='3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1')return;if(/access_token=|type=recovery|type=signup|type=email_change|[?&]code=|[#&]claim=/.test(l.hash+l.search)){var f=l.pathname.split('/').pop()||'index.html';if(f.indexOf('.')<0)f+='.html';sessionStorage.setItem('bookd.beta.next',f+l.search+l.hash);l.replace(r+'enter.html');return}}catch(e){}location.replace((typeof r==='string'?r:'')+'waitlist.html')})();</script><script>/* tidy address */(function(){try{var l=location,h=l.hostname;if((h==='localhost'||h==='127.0.0.1')&&!localStorage.getItem('bookd.clean.force'))return;var p=l.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');if(p!==l.pathname)history.replaceState(history.state,'',p+l.search+l.hash);/* links: a page of this site only (no scheme, no //), its .html dropped; index.html becomes ./ */var R=/^(?![a-z][a-z0-9+.-]*:|\/\/)([^?#]*?)\.html(?=[?#]|$)/i;function fix(a){var v=a.getAttribute('href');if(!v||!R.test(v))return;var n=v.replace(R,function(m,b){return /(^|\/)index$/.test(b)?(b.replace(/index$/,'')||'./'):b});if(n!==v)a.setAttribute('href',n)}function all(r){if(r.nodeType!==1)return;if(r.tagName==='A')fix(r);var q=r.querySelectorAll?r.querySelectorAll('a[href]'):[];for(var i=0;i<q.length;i++)fix(q[i])}function go(){all(document.documentElement);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){if(m.target.tagName==='A')fix(m.target)}else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['href']})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();</script>
 <style>html[data-bookd-wait]{background:#000000}x-dc{display:none}</style>
 <script>document.documentElement.setAttribute("data-bookd-wait", ""); new MutationObserver(function (m, o) { var r = document.getElementById("dc-root"); if (r && r.firstChild) { document.documentElement.removeAttribute("data-bookd-wait"); o.disconnect(); } }).observe(document.documentElement, { childList: true, subtree: true });</script>
 <title>Kozlow · DJ in Brooklyn, NY · BOOKD</title>
@@ -15,11 +15,16 @@
 <meta property="og:description" content="Kozlow is a DJ based in Brooklyn, NY. Indie house, live violin. Read the bio and hear a set on BOOKD.">
 <meta property="og:url" content="https://bookdplatform.com/kozlow">
 <meta property="og:image" content="https://bookdplatform.com/assets/share-kozlow.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kozlow, curly hair and a moustache, in a dark blazer with headphones on, beside the BOOKD wordmark">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kozlow on BOOKD">
+<meta name="twitter:description" content="Kozlow is a DJ based in Brooklyn, NY. Indie house, live violin. Read the bio and hear a set on BOOKD.">
+<meta name="twitter:image" content="https://bookdplatform.com/assets/share-kozlow.jpg">
+<meta name="twitter:image:alt" content="Kozlow, curly hair and a moustache, in a dark blazer with headphones on, beside the BOOKD wordmark">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfilePage","url":"https://bookdplatform.com/kozlow","name":"Kozlow · DJ in Brooklyn, NY · BOOKD","mainEntity":{"@type":"Person","name":"Kozlow","jobTitle":"DJ","description":"Grant Kozlow Gardner is a Brooklyn-based DJ, producer, electronic violinist and founder of ANTHR FCKNG PARTY. Classically trained from age four, he began with the violin before moving into club music.","image":"https://bookdplatform.com/assets/22e9880e3fad66734077380759757c18.webp","homeLocation":{"@type":"Place","name":"Brooklyn, NY"},"sameAs":["https://soundcloud.com/grant-gardner-mp3","https://open.spotify.com/artist/1Ms8hcf17jkqevIIRI0YkH","https://music.apple.com/us/artist/kozlow/1841645633","https://kozlow.bandcamp.com/","https://www.instagram.com/kozlow","https://www.anthrfckngparty.com/kozlow"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BOOKD","item":"https://bookdplatform.com/"},{"@type":"ListItem","position":2,"name":"The roster","item":"https://bookdplatform.com/roster"},{"@type":"ListItem","position":3,"name":"Kozlow","item":"https://bookdplatform.com/kozlow"}]}]}</script>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -27,9 +32,9 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
-<link rel="preload" href="bookd-config.js?v=1b3953fd" as="script">
+<link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=922e2efa" as="script">
+<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible,html .btn-main:focus-visible,html .btn-quiet:focus-visible{outline:0 !important}
@@ -230,6 +235,9 @@ html .k6req .btn-quiet{background:#fffde9;color:#000000}
 .k6none{background:#000000;padding:var(--sec) 0}
 .k6none .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
 .k6none .h2{color:#fffde9}
+.k6pv-bar .k6pv-grid{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.k6pv-pill{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#fffde9;color:#000000;font:700 13px/1 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+#k6pv-h{margin:0;padding:0 0 16px;border-bottom:5px solid #fffde9;color:#d31110;font-size:clamp(44px,calc(6.4 * var(--vw)),84px);line-height:.88;font-weight:900;letter-spacing:-.065em;text-transform:lowercase}
 .k6dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:10px;width:min(560px,calc(100% - 32px));box-sizing:border-box;padding:6px 6px 6px 8px;border-radius:999px;background:#fffde9;color:#000000;box-shadow:0 18px 40px rgba(0,0,0,.5);transform:translate(-50%,140%);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility 0s linear .35s}
 .k6dock-on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility 0s}
 .k6dock :focus-visible{outline-color:#000000}
@@ -368,6 +376,7 @@ html .footrow a:hover{color:#d31110}
 }</style>
 </helmet>
 <div style="min-height: calc(100 * var(--vh)); display: flex; flex-direction: column; background: #000000;">
+<sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
 <header class="{{navCls}}">
 <a class="skip" href="#main">Skip to content</a>
 <div class="navgrid">
@@ -400,9 +409,30 @@ html .footrow a:hover{color:#d31110}
 </nav>
 </sc-if>
 </header>
+</sc-if>
+<sc-if value="{{pvMode}}" hint-placeholder-val="{{ false }}">
+<header class="nav6 k6pv-bar">
+<a class="skip" href="#main">Skip to content</a>
+<div class="navgrid k6pv-grid">
+<span class="navhome" aria-label="BOOKD" style="justify-self: start; display: block; line-height: 0; padding: 15px 0; margin: -15px 0;"><svg viewBox="80 455 1190 170" style="width: 124px; height: auto; fill: #ffffff;" aria-hidden="true"><path d="M1205.65,591.81c0-16.32,12.92-28.22,29.58-28.22s29.58,11.9,29.58,28.22-12.58,28.56-29.58,28.56-29.58-11.9-29.58-28.56Z"></path><path d="M418.27,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM529.45,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M529.45,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM529.45,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.53-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM529.45,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM529.45,497.86c-33.6,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M636.3,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM747.47,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M747.47,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM747.47,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.52-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM747.47,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM747.47,497.86c-33.61,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M911.46,539.97v77.56h-49.1v-154.96h49.1v73.37l77.51-73.37h56.52l-79.37,74.04,81.22,80.92h-58.68l-77.21-77.56Z"></path><path d="M1054.41,620.37h-66.9l-3.05-3.07-70.16-70.64v73.71h-54.79v-160.65h54.79v69.6l73.54-69.6h64.86l-82.45,76.91,84.16,83.74ZM989.81,611.62h50.45l-78.29-75.04,76.29-71.17h-48.17l-76.64,72.54,76.35,73.66ZM865.2,611.62h43.42v-146.2h-43.42v146.2Z"></path><path d="M1038.07,462.57h75.35c67.01,0,110.56,30.29,110.56,76.28s-42.93,75.61-106.24,75.61h-4.63l-12.35-33.65h12.66c36.44,0,60.22-16.6,60.22-42.4s-24.09-42.18-60.22-42.18h-26.25v119.4h-49.1v-153.05Z"></path><path d="M1117.74,620.37h-6.62l-14.44-42.41h16.73c34.86,0,57.38-15.53,57.38-39.56s-22.52-39.34-57.38-39.34h-23.41v121.31h-54.79v-160.65h78.2c33.42,0,61.78,7.4,82.03,21.4,20.52,14.19,31.37,34.16,31.37,57.73,0,46.92-43.83,81.52-109.08,81.52ZM1115.1,611.62h2.65c61.84,0,103.39-29.24,103.39-72.76s-42.28-73.44-107.72-73.44h-72.51v149.28h43.42v-121.31h29.09c37.72,0,63.06,18.09,63.06,45.02s-24.75,45.25-63.06,45.25h-8.59l10.27,27.97Z"></path><path d="M85.18,460.31h287.36c42.68,0,56.54,17.29,56.54,34.79v2.26c0,19.14-19.73,39-29.37,41.26,12.72,1.8,30.55,3.97,35.36,28.11v2.47c0,24.09-13.96,51.58-61.76,51.58H85.18v-160.48ZM240.92,498.76v24.59h114.7c11.6,0,14.95-5.62,14.95-12.18v-.47c0-6.79-3.34-11.94-14.95-11.94h-114.7ZM240.92,555.98v26.35h118.24c14.55,0,17.31-7.2,17.31-13.18v-.62c0-6.59-2.95-12.56-17.31-12.56h-118.24Z"></path></svg></span>
+<span class="k6pv-pill" role="status">Private preview</span>
+</div>
+</header>
+</sc-if>
 <main id="main" style="flex: 1 1 auto;">
 
 
+<sc-if value="{{pvWait}}" hint-placeholder-val="{{ false }}">
+<section class="k6none"><div class="wrap"><p class="lede" role="status">One sec. Loading your&nbsp;preview.</p></div></section>
+</sc-if>
+<sc-if value="{{noPreview}}" hint-placeholder-val="{{ false }}">
+<section class="k6none" aria-labelledby="none-pv-h">
+<div class="wrap">
+<h1 id="none-pv-h" class="h2">This preview link isn't&nbsp;active.</h1>
+<p class="lede">{{noPreviewText}}</p>
+</div>
+</section>
+</sc-if>
 <sc-if value="{{noDj}}" hint-placeholder-val="{{ false }}">
 <section class="k6none" aria-labelledby="none-h">
 <div class="wrap">
@@ -443,15 +473,15 @@ html .footrow a:hover{color:#d31110}
 <div class="k6songs">
 <h2 id="sets-h" class="h2 k6sh">listen</h2>
 <sc-if value="{{hasLinks}}" hint-placeholder-val="{{ false }}">
-<ul class="k6links" role="list" aria-label="{{linksAria}}"><sc-for list="{{links}}" as="l" hint-placeholder-count="3"><li><a class="btn btn-sm" href="{{l.url}}" target="_blank" rel="noopener"><span class="k6ln">{{l.label}}</span><span class="vh">&nbsp;(opens in a new tab)</span></a></li></sc-for></ul>
+<ul class="k6links" role="list" aria-label="{{linksAria}}"><sc-for list="{{links}}" as="l" hint-placeholder-count="3"><li><a class="btn btn-sm" href="{{l.url}}" target="_blank" rel="noopener noreferrer"><span class="k6ln">{{l.label}}</span><span class="vh">&nbsp;(opens in a new tab)</span></a></li></sc-for></ul>
 </sc-if>
 <sc-if value="{{hasSets}}" hint-placeholder-val="{{ true }}">
-<ol class="k6tracks"><sc-for list="{{songs}}" as="t" hint-placeholder-count="3"><li><button type="button" class="{{t.cls}}" onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-expanded="{{t.expanded}}"><span class="k6ttext"><span class="k6ttitle">{{t.title}}</span><sc-if value="{{t.open}}" hint-placeholder-val="{{ false }}"><span class="k6tmeta">The player is open below. If it stays empty, open the set on&nbsp;SoundCloud.</span></sc-if></span><span class="k6tplay" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path class="ic-play" d="M6 4 L16 10 L6 16 Z" fill="currentColor"></path><path class="ic-stop" d="M7.5 5 H12.5 A2.5 2.5 0 0 1 15 7.5 V12.5 A2.5 2.5 0 0 1 12.5 15 H7.5 A2.5 2.5 0 0 1 5 12.5 V7.5 A2.5 2.5 0 0 1 7.5 5 Z" fill="currentColor"></path></svg></span></button><a class="btn btn-sm k6tout" href="{{t.url}}" target="_blank" rel="noopener"><span>Open<span class="vh">&nbsp;{{t.title}}</span> on SoundCloud<span class="vh">&nbsp;(opens in a new tab)</span></span></a><div class="k6emb" ref="{{t.embRef}}"></div></li></sc-for><sc-if value="{{demoOn}}" hint-placeholder-val="{{ false }}"><sc-for list="{{demoSets}}" as="x" hint-placeholder-count="0"><li><span class="k6trk"><span class="k6ttext"><span class="k6ttitle">{{x.title}}</span></span></span></li></sc-for></sc-if></ol>
+<ol class="k6tracks"><sc-for list="{{songs}}" as="t" hint-placeholder-count="3"><li><button type="button" class="{{t.cls}}" onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-expanded="{{t.expanded}}"><span class="k6ttext"><span class="k6ttitle">{{t.title}}</span><sc-if value="{{t.open}}" hint-placeholder-val="{{ false }}"><span class="k6tmeta">The player is open below. If it stays empty, open the set on&nbsp;SoundCloud.</span></sc-if></span><span class="k6tplay" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path class="ic-play" d="M6 4 L16 10 L6 16 Z" fill="currentColor"></path><path class="ic-stop" d="M7.5 5 H12.5 A2.5 2.5 0 0 1 15 7.5 V12.5 A2.5 2.5 0 0 1 12.5 15 H7.5 A2.5 2.5 0 0 1 5 12.5 V7.5 A2.5 2.5 0 0 1 7.5 5 Z" fill="currentColor"></path></svg></span></button><a class="btn btn-sm k6tout" href="{{t.url}}" target="_blank" rel="noopener noreferrer"><span>Open<span class="vh">&nbsp;{{t.title}}</span> on SoundCloud<span class="vh">&nbsp;(opens in a new tab)</span></span></a><div class="k6emb" ref="{{t.embRef}}"></div></li></sc-for><sc-if value="{{demoOn}}" hint-placeholder-val="{{ false }}"><sc-for list="{{demoSets}}" as="x" hint-placeholder-count="0"><li><span class="k6trk"><span class="k6ttext"><span class="k6ttitle">{{x.title}}</span></span></span></li></sc-for></sc-if></ol>
 </sc-if>
 <sc-if value="{{noSets}}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{setsSoon}}" hint-placeholder-val="{{ false }}"><p class="lede">Sets coming&nbsp;soon.</p></sc-if>
 <sc-if value="{{demoOn}}" hint-placeholder-val="{{ false }}"><ol class="k6tracks"><sc-for list="{{demoSets}}" as="x" hint-placeholder-count="0"><li><span class="k6trk"><span class="k6ttext"><span class="k6ttitle">{{x.title}}</span></span></span></li></sc-for></ol></sc-if>
-<sc-if value="{{hasFind}}" hint-placeholder-val="{{ false }}"><a class="btn btn-lg paper k6find" href="{{find.url}}" target="_blank" rel="noopener">{{find.label}}<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
+<sc-if value="{{hasFind}}" hint-placeholder-val="{{ false }}"><a class="btn btn-lg paper k6find" href="{{find.url}}" target="_blank" rel="noopener noreferrer">{{find.label}}<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
 </sc-if>
 </div>
 </div>
@@ -479,7 +509,7 @@ html .footrow a:hover{color:#d31110}
 <ul class="k6lines" role="list"><sc-for list="{{rider}}" as="r" hint-placeholder-count="5"><li>{{r.t}}</li></sc-for></ul>
 </sc-if>
 <sc-if value="{{hasRiderLink}}" hint-placeholder-val="{{ false }}">
-<a class="btn btn-lg go k6riderbtn" href="{{riderLink}}" target="_blank" rel="noopener">See the rider<span class="vh">&nbsp;(opens in a new tab)</span></a>
+<a class="btn btn-lg go k6riderbtn" href="{{riderLink}}" target="_blank" rel="noopener noreferrer">See the rider<span class="vh">&nbsp;(opens in a new tab)</span></a>
 </sc-if>
 </div>
 <div><h3>The price</h3><p>It comes with the offer, from the artist. You pay nothing to&nbsp;ask.</p></div>
@@ -487,7 +517,7 @@ html .footrow a:hover{color:#d31110}
 <div><h3>Deposit and payment</h3><p>50% to lock the date. The rest within 48 hours after the&nbsp;party.</p></div>
 <sc-for list="{{fineMore}}" as="x" hint-placeholder-count="0"><div><h3>{{x.h}}</h3><p>{{x.t}}</p></div></sc-for>
 </div>
-<p class="k6costfoot">These terms are the same on every BOOKD booking. Read the <a href="terms.html#terms">full&nbsp;terms</a>.</p>
+<p class="k6costfoot">These terms are the same on every BOOKD booking.<sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}"> Read the <a href="terms.html#terms">full&nbsp;terms</a>.</sc-if></p>
 <sc-if value="{{demoOn}}" hint-placeholder-val="{{ false }}"><p class="k6costfoot" style="margin-top: 6px;">Preview: the tour dates, some of the sets and some of the fine print on this page are samples.</p></sc-if>
 </div>
 </section>
@@ -499,7 +529,7 @@ html .footrow a:hover{color:#d31110}
 <p class="lede">Start with the night, the place and a rough budget. You pay nothing to&nbsp;ask.</p>
 <div id="{{ids.request}}" class="k6card" ref="{{formRef}}">
 <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
-<form class="k6form" aria-labelledby="req-h" onSubmit="{{send}}" onKeyDown="{{sendKey}}" novalidate="">
+<form class="k6form" aria-labelledby="req-h" onSubmit="{{send}}" onKeyDown="{{sendKey}}" noValidate="">
 <div class="k6fgrid">
 <div class="k6f">
 <div class="qf-when" onBlur="{{calBlur}}"><label class="field"><span class="field-l">Date</span><input type="text" id="qfwhen" name="party_date" value="{{form.date}}" onInput="{{set.date}}" onFocus="{{calIn}}" onClick="{{calShow}}" onKeyDown="{{whenKey}}" inputmode="{{whenMode}}" ref="{{fieldRef.date}}" placeholder="Which night?" autocomplete="off" role="combobox" aria-haspopup="dialog" aria-controls="qfcal" aria-expanded="{{calExp}}" aria-required="true" aria-invalid="{{invalid.date}}" aria-describedby="{{describe.date}}"></label><sc-if value="{{calOpen}}"><div class="qf-cal" id="qfcal" role="dialog" aria-label="Choose a date" tabindex="-1" onPointerDown="{{calHold}}" onKeyDown="{{calKey}}"><div class="qf-cal-h"><span class="qf-cal-t" aria-live="polite">{{calTitle}}</span><span class="qf-cal-n"><button type="button" class="qf-cal-b" aria-label="Previous month" aria-disabled="{{calPrevOff}}" onClick="{{calPrev}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 L7 10 L12.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="qf-cal-b" aria-label="Next month" onClick="{{calNext}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 4.5 L13 10 L7.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></span></div><div class="qf-cal-w" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="qf-cal-g"><sc-for list="{{calDays}}" as="d"><button type="button" class="{{d.cls}}" data-d="{{d.key}}" tabindex="{{d.tab}}" aria-label="{{d.lab}}" aria-pressed="{{d.on}}" aria-disabled="{{d.off}}" aria-hidden="{{d.hide}}" onClick="{{d.pick}}">{{d.n}}</button></sc-for></div></div></sc-if></div>
@@ -532,7 +562,7 @@ html .footrow a:hover{color:#d31110}
 <h3 class="ns-h" tabindex="-1" ref="{{nsRef}}">{{nsHead}}</h3>
 <p class="ns-p">{{nsText}}</p>
 <div class="ns-acts">
-<sc-if value="{{nsInsta}}" hint-placeholder-val="{{ true }}"><a class="btn-main" href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener">Message BOOKD on Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
+<sc-if value="{{nsInsta}}" hint-placeholder-val="{{ true }}"><a class="btn-main" href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener noreferrer">Message BOOKD on Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
 <sc-if value="{{nsInbox}}" hint-placeholder-val="{{ false }}"><a class="btn-main" href="{{inboxHref}}">Open your inbox</a></sc-if>
 <sc-if value="{{nsLogin}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn-main" onClick="{{askLogin}}">Log in or sign up</button></sc-if>
 <button type="button" class="btn-quiet" onClick="{{nsBack}}">{{nsBackText}}</button>
@@ -550,21 +580,32 @@ html .footrow a:hover{color:#d31110}
 <span class="fav" aria-hidden="true"><sc-if value="{{hasImg}}" hint-placeholder-val="{{ true }}"><img sc-camel-src="{{dj.img}}" alt="" loading="lazy" decoding="async" style="object-position: {{dj.pos}};"></sc-if></span>
 <span class="k6dockt"><b>{{dj.name}}</b><span><span class="k6dpre">{{dockPre}}</span>{{dockLine}}</span></span>
 <sc-if value="{{hasSets}}" hint-placeholder-val="{{ true }}"><button type="button" class="{{dockPlayCls}}" onClick="{{togglePlay}}" aria-label="{{dockPlayAria}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="ic-play" d="M6 4 L16 10 L6 16 Z" fill="currentColor"></path><path class="ic-stop" d="M7.5 5 H12.5 A2.5 2.5 0 0 1 15 7.5 V12.5 A2.5 2.5 0 0 1 12.5 15 H7.5 A2.5 2.5 0 0 1 5 12.5 V7.5 A2.5 2.5 0 0 1 7.5 5 Z" fill="currentColor"></path></svg></button></sc-if>
-<a class="btn go" href="{{hrefs.request}}">Request</a>
+<sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}"><a class="btn go" href="{{hrefs.request}}">Request</a></sc-if>
 </aside>
+</sc-if>
+
+<sc-if value="{{pvFoot}}" hint-placeholder-val="{{ false }}">
+<section class="k6req k6sec rip-top" aria-labelledby="k6pv-h">
+<div class="wrap">
+<h2 id="k6pv-h" class="h2">Private preview.</h2>
+<p class="lede">This is a private preview of your BOOKD profile. Once your page goes live, hosts can listen to your sets and send booking requests straight&nbsp;here.</p>
+</div>
+</section>
 </sc-if>
 
 </sc-if>
 </main>
+<sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
 <footer class="foot6" style="padding-bottom: {{footPad}};">
 <div class="wrap">
 <svg class="bigmark" viewBox="80 455 1190 170" aria-hidden="true"><path d="M1205.65,591.81c0-16.32,12.92-28.22,29.58-28.22s29.58,11.9,29.58,28.22-12.58,28.56-29.58,28.56-29.58-11.9-29.58-28.56Z"></path><path d="M418.27,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM529.45,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M529.45,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM529.45,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.53-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM529.45,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM529.45,497.86c-33.6,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M636.3,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM747.47,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M747.47,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM747.47,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.52-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM747.47,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM747.47,497.86c-33.61,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M911.46,539.97v77.56h-49.1v-154.96h49.1v73.37l77.51-73.37h56.52l-79.37,74.04,81.22,80.92h-58.68l-77.21-77.56Z"></path><path d="M1054.41,620.37h-66.9l-3.05-3.07-70.16-70.64v73.71h-54.79v-160.65h54.79v69.6l73.54-69.6h64.86l-82.45,76.91,84.16,83.74ZM989.81,611.62h50.45l-78.29-75.04,76.29-71.17h-48.17l-76.64,72.54,76.35,73.66ZM865.2,611.62h43.42v-146.2h-43.42v146.2Z"></path><path d="M1038.07,462.57h75.35c67.01,0,110.56,30.29,110.56,76.28s-42.93,75.61-106.24,75.61h-4.63l-12.35-33.65h12.66c36.44,0,60.22-16.6,60.22-42.4s-24.09-42.18-60.22-42.18h-26.25v119.4h-49.1v-153.05Z"></path><path d="M1117.74,620.37h-6.62l-14.44-42.41h16.73c34.86,0,57.38-15.53,57.38-39.56s-22.52-39.34-57.38-39.34h-23.41v121.31h-54.79v-160.65h78.2c33.42,0,61.78,7.4,82.03,21.4,20.52,14.19,31.37,34.16,31.37,57.73,0,46.92-43.83,81.52-109.08,81.52ZM1115.1,611.62h2.65c61.84,0,103.39-29.24,103.39-72.76s-42.28-73.44-107.72-73.44h-72.51v149.28h43.42v-121.31h29.09c37.72,0,63.06,18.09,63.06,45.02s-24.75,45.25-63.06,45.25h-8.59l10.27,27.97Z"></path><path d="M85.18,460.31h287.36c42.68,0,56.54,17.29,56.54,34.79v2.26c0,19.14-19.73,39-29.37,41.26,12.72,1.8,30.55,3.97,35.36,28.11v2.47c0,24.09-13.96,51.58-61.76,51.58H85.18v-160.48ZM240.92,498.76v24.59h114.7c11.6,0,14.95-5.62,14.95-12.18v-.47c0-6.79-3.34-11.94-14.95-11.94h-114.7ZM240.92,555.98v26.35h118.24c14.55,0,17.31-7.2,17.31-13.18v-.62c0-6.59-2.95-12.56-17.31-12.56h-118.24Z"></path></svg>
 <div class="footrow">
 <span>© 2026 BOOKD. DJs for private&nbsp;parties.</span>
-<nav aria-label="Footer"><a href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener">Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a><a href="contact.html">Contact</a><a href="terms.html#terms">Terms</a><a href="terms.html#privacy">Privacy</a></nav>
+<nav aria-label="Footer"><a href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener noreferrer">Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a><a href="contact.html">Contact</a><a href="terms.html#terms">Terms</a><a href="terms.html#privacy">Privacy</a></nav>
 </div>
 </div>
 </footer>
+</sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4300}}'>var BOOKD_DJS = [
@@ -838,7 +879,7 @@ function r6CalVals(self, setWhen) {
 var s = self.state, cal = { y: s.calY, m: s.calM, days: [], first: true };
 self.calSet = setWhen;
 if (s.calOpen) {
-var cNow = new Date(), cMin = new Date(cNow.getFullYear(), cNow.getMonth(), cNow.getDate()), cSel = H6_WHENDATE(s.when, cNow), cLead = new Date(s.calY, s.calM, 1).getDay(), cLen = new Date(s.calY, s.calM + 1, 0).getDate(), cTab = 0, ci;
+var cNow = new Date(), cMin = new Date(cNow.getFullYear(), cNow.getMonth(), cNow.getDate()), cSel = H6_WHENDATE(s.when, cNow), cLead = new Date(s.calY, s.calM, 1).getDay(), cLen = new Date(s.calY, s.calM + 1, 0).getDate(), cTab = -1, ci;
 cal.first = s.calY === cNow.getFullYear() && s.calM === cNow.getMonth();
 for (ci = 0; ci < cLead; ci++) cal.days.push({ n: '', cls: 'qf-day qf-blank', key: 'b' + ci, tab: '-1', lab: '', on: 'false', off: 'true', hide: 'true', pick: function () {} });
 for (ci = 1; ci <= cLen; ci++) (function (dd) {
@@ -847,8 +888,8 @@ cal.days.push({ n: dd, cls: 'qf-day' + (on ? ' qf-day-on' : (today ? ' qf-day-to
 lab: H6_WD[d.getDay()] + ', ' + H6_MON[s.calM] + ' ' + dd + ', ' + s.calY + (today ? ', today' : '') + (off ? ', past' : ''), pick: function () { if (!off) self.calPick(d); } });
 })(ci);
 cal.days.forEach(function (x, i) { if (x.on === 'true') cTab = i; });
-if (!cTab) cal.days.some(function (x, i) { if (x.off === 'false') { cTab = i; return true; } return false; });
-if (cal.days[cTab]) cal.days[cTab].tab = '0';
+if (cTab < 0) cal.days.some(function (x, i) { if (x.off === 'false') { cTab = i; return true; } return false; });
+if (cTab >= 0 && cal.days[cTab]) cal.days[cTab].tab = '0';
 }
 return {
 calOpen: s.calOpen, calExp: s.calOpen ? 'true' : 'false', calTitle: H6_MON[cal.m] + ' ' + cal.y, calDays: cal.days, calPrevOff: cal.first ? 'true' : 'false',
@@ -1017,6 +1058,10 @@ if (!y) return { navCls: 'nav6', pubBar: true };
 return { navCls: 'nav6 nav6-in', pubBar: false, acctOpen: !!self.state.acctOpen, acctExpanded: self.state.acctOpen ? 'true' : 'false',
 acctBtnRef: y.btnRef, acctWrapRef: y.wrapRef, toggleAcct: y.toggle, whoName: (who && who.name) || 'you', logOut: y.logOut };
 }
+function k6PreviewTok(hash) {
+var m = /^#preview=([0-9a-f]{24})$/i.exec(String(hash || '').trim());
+return m ? m[1].toLowerCase() : '';
+}
 var K6_NOED = { on: false, waiting: false, failed: false, noPage: false, canSee: false, panel: false, toast: false, noBio: false, noDates: false,
 open: {}, is: {}, f: {}, set: {}, err: {}, inv: {}, errText: {}, desc: {}, pick: {}, clear: {}, pickBusy: {}, pickLabel: {},
 nd: {}, ndSet: {}, ndErr: {}, ndInv: {}, ndDesc: {}, ndCls: {}, pv: {}, pvSet: {}, pvErr: {}, pvInv: {}, pvDesc: {},
@@ -1039,7 +1084,11 @@ this.own = typeof window !== 'undefined' && typeof window.BOOKD_ARTIST === 'stri
 var dash = typeof window !== 'undefined' && window.BOOKD_EDIT === true;
 var pe = dash && window.BOOKD && window.BOOKD.pageEditor ? window.BOOKD.pageEditor : null;
 this.ed = pe ? pe.attach(this, { login: 'login.html', account: 'account.html', home: 'index.html', artistUrl: BOOKD_DJ_URL }) : dash ? K6_DOWN : null;
+this.previewTok = !dash && !this.own ? k6PreviewTok(typeof window !== 'undefined' && window.location ? window.location.hash : '') : '';
+this.previewDoor = null;
+this.previewFail = '';
 if (this.ed) { this.djs = []; this.ready = false; this.door = null; this.own = ''; }
+else if (this.previewTok) { this.djs = []; this.ready = false; this.door = null; this.previewDoor = A && A.preview ? A : null; }
 var at = this.where();
 this.state = {
 slug: at.dj ? at.dj.slug : '',
@@ -1110,7 +1159,7 @@ if (this.ed) k6YouInit(this);
 }
 where() {
 var hash = typeof window !== 'undefined' && window.location ? window.location.hash : '', djs = this.djs, own = this.own, at, h;
-if (this.ed) return { dj: djs[0] || null, part: '' };
+if (this.ed || this.previewTok) return { dj: djs[0] || null, part: '' };
 if (own) {
 at = k6Where(own, djs); h = k6Clean(hash);
 return { dj: at && !at.part ? at.dj : null, part: h.indexOf(own + '-') === 0 ? h.slice(own.length + 1) : '' };
@@ -1126,6 +1175,11 @@ return null;
 componentDidMount() {
 var self = this, at = this.where();
 if (this.ed) { this.ed.start(); return; }
+if (this.previewTok) {
+if (window.addEventListener) window.addEventListener('hashchange', this.onHash);
+this.loadPreview();
+return;
+}
 this.setTitle();
 if (window.addEventListener) window.addEventListener('hashchange', this.onHash);
 if (at.dj && at.part) this.hashT = setTimeout(function () { self.hashT = null; self.goPart(at.part, true); }, 80);
@@ -1142,6 +1196,11 @@ this.door.list(BOOKD_DJS).then(got, function () { got(null); });
 setTitle() {
 if (typeof document === 'undefined' || this.ed) return;
 var dj = this.cur(), home = dj ? String(dj.home || '').trim() : '';
+if (this.previewTok) {
+var pt = dj ? dj.name + ' \u00b7 Preview \u00b7 BOOKD' : (this.ready ? 'Private preview \u00b7 BOOKD' : '');
+if (pt && document.title !== pt) document.title = pt;
+return;
+}
 var t = dj ? dj.name + ' \u00b7 DJ' + (home ? ' in ' + home : '') + ' \u00b7 BOOKD' : (this.ready ? 'Not on the roster \u00b7 BOOKD' : '');
 if (t && document.title !== t) document.title = t;
 }
@@ -1160,8 +1219,30 @@ if (at.dj && at.part) self.goPart(at.part, true);
 else if (window.scrollTo) window.scrollTo(0, 0);
 }, 60);
 }
+loadPreview() {
+var self = this, tok = this.previewTok;
+this.setTitle();
+if (!this.previewDoor) { this.ready = true; this.previewFail = 'unsupported'; this.forceUpdate(); return; }
+this.ready = false; this.djs = []; this.previewFail = '';
+this.forceUpdate();
+this.previewDoor.preview(tok).then(function (r) {
+if (self.gone || self.previewTok !== tok) return;
+self.djs = r && r.ok && r.artist ? [r.artist] : [];
+self.previewFail = r && !r.ok ? (r.code || 'offline') : '';
+self.ready = true;
+self.show(self.where(), true);
+}, function () {
+if (self.gone || self.previewTok !== tok) return;
+self.djs = []; self.previewFail = 'offline'; self.ready = true; self.forceUpdate();
+});
+}
 fromHash() {
 var raw = window.location ? window.location.hash : '', id = String(raw || '').replace(/^#/, ''), here = this.cur();
+if (this.previewTok) {
+var nextTok = k6PreviewTok(raw);
+if (nextTok && nextTok !== this.previewTok) { this.previewTok = nextTok; this.loadPreview(); }
+return;
+}
 if (id && !k6Where(raw, this.djs) && document.getElementById(id)) {
 if (here && !this.own) { try { window.history.replaceState(null, '', '#' + here.slug); } catch (err) {} }
 return;
@@ -1190,6 +1271,7 @@ if (this.calDoc) document.removeEventListener('pointerdown', this.calDoc, true);
 if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('hashchange', this.onHash);
 if (this.hashT) clearTimeout(this.hashT);
 if (this.errT) clearTimeout(this.errT);
+if (this.calGoT) clearTimeout(this.calGoT);
 this.closeSet();
 nav6Off(this);
 k6YouSet(this, false);
@@ -1215,7 +1297,7 @@ try {
 fr = document.createElement('iframe');
 fr.title = 'SoundCloud player: ' + st.title;
 fr.setAttribute('allow', 'autoplay; encrypted-media');
-fr.setAttribute('scrolling', 'no');
+fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
 fr.src = K6_SC + encodeURIComponent(st.url) + K6_SC_OPTS;
 host.appendChild(fr);
 } catch (err) {
@@ -1225,7 +1307,9 @@ fr = null;
 }
 if (!fr) {
 this.setState({ playing: null, cur: i });
-try { window.open(st.url, '_blank', 'noopener'); } catch (err2) {}
+if (/^https:\/\//i.test(String(st.url || ''))) {
+try { window.open(st.url, '_blank', 'noopener,noreferrer'); } catch (err2) {}
+}
 return;
 }
 this.frame = fr;
@@ -1309,7 +1393,8 @@ var now = new Date(), min = new Date(now.getFullYear(), now.getMonth(), now.getD
 if (d < min) d = min;
 if (d.getFullYear() !== this.state.calY || d.getMonth() !== this.state.calM || !this.state.calOpen) { this.setState({ calOpen: true, calY: d.getFullYear(), calM: d.getMonth() }); this.calWatch(true); }
 var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-setTimeout(function () { var el = document.querySelector('#qfcal [data-d="' + key + '"]'); if (el) el.focus(); }, 30);
+clearTimeout(this.calGoT);
+this.calGoT = setTimeout(function () { var el = document.querySelector('#qfcal [data-d="' + key + '"]'); if (el) el.focus(); }, 30);
 }
 calPick(d) {
 this.calWatch(false);
@@ -1318,9 +1403,15 @@ if (this.calSet) this.calSet({ target: { value: H6_WHENTEXT(d, new Date()) } });
 var el = document.getElementById('qfwhen'); if (el && document.activeElement !== el) { this.calSkip = true; el.focus(); }
 }
 renderVals() {
-var self = this, s = this.state;
+var self = this, s = this.state, pvMode = !!this.previewTok;
 var d = this.cur();
-if (!d) return Object.assign({ hasDj: false, noDj: this.ready && !this.ed, footPad: '22px', ed: this.ed ? this.ed.vals() : K6_NOED }, nav6Vals(this, {}), k6Bar(this));
+if (!d) return Object.assign({
+hasDj: false, noDj: this.ready && !this.ed && !pvMode,
+pvMode: pvMode, showNav: !pvMode, pvWait: !this.ready && pvMode, pvFoot: false,
+noPreview: this.ready && !this.ed && pvMode,
+noPreviewText: this.previewFail === 'offline' ? "Couldn't reach BOOKD. Check your connection and reload the\u00a0page." : 'Ask BOOKD for a fresh preview\u00a0link.',
+footPad: '22px', ed: this.ed ? this.ed.vals() : K6_NOED
+}, nav6Vals(this, {}), k6Bar(this));
 var name = String(d.name || ''), dj = {
 slug: d.slug, name: name, first: String(d.first || name.split(' ')[0] || ''), tag: String(d.tag || ''), home: String(d.home || ''),
 img: String(d.img || ''), alt: String(d.alt || name), pos: d.pos || '50% 50%', dates: d.dates || []
@@ -1328,7 +1419,7 @@ img: String(d.img || ''), alt: String(d.alt || name), pos: d.pos || '50% 50%', d
 var sets = d.sets || [], hasSets = sets.length > 0, links = d.links || [], rider = d.rider || [], bio = d.bio || [];
 var live = s.playing !== null && sets[s.playing] ? sets[s.playing] : null, on = !!live;
 var next = sets[s.cur] || sets[0] || null;
-var his = dj.first + "'s";
+var artistPoss = dj.first + "'s";
 var row = function (st, i) {
 var open = on && s.playing === i;
 return {
@@ -1345,25 +1436,26 @@ var f = s.form;
 var liveSite = !!(typeof window !== 'undefined' && window.BOOKD && window.BOOKD.ready), canAsk = !!k6Ask(d);
 var ask = k6AskCard(s.ask, dj, liveSite && window.BOOKD.who ? window.BOOKD.who.role : '');
 var look = d.look || {}, second = typeof look.image === 'string' ? look.image.replace(/^\s+|\s+$/g, '') : '';
-var riderNote = rider.length ? 'Straight from ' + his + '\u00a0rider.'
-: d.riderLink ? his + ' full rider opens in a new\u00a0tab.'
+var riderNote = rider.length ? 'Straight from ' + artistPoss + '\u00a0rider.'
+: d.riderLink ? artistPoss + ' full rider opens in a new\u00a0tab.'
 : (d.riderNote || 'No rider listed\u00a0yet.');
 var dockOn = s.heroOut && (on || (!s.formIn && !s.pastForm && !s.sent));
 var dockCompact = dockOn ? !!s.formIn : !!this.dockCompact;
 this.dockCompact = dockCompact;
 var edit = !!this.ed;
-if (edit) dockOn = false;
+if (edit || (pvMode && !hasSets)) dockOn = false;
 var tornA = k6Tear(dj.img, dj.slug, dj.pos, 1.03), tornB = k6Tear(second || dj.img, dj.slug + '-b', second ? '50% 50%' : dj.pos, 1.5);
 var torn = !!tornA && !!tornB && tornA !== 'wait' && tornB !== 'wait' && tornA !== 'none' && tornB !== 'none';
 var word = String(dj.first || dj.name || '').toLowerCase();
 var day = function (iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso || '')); return m ? K6_MON[+m[2] - 1] + ' ' + (+m[3]) : ''; };
 var tour = dj.dates.map(function (t) { var a = day(t.from), b = day(t.to), more = !!b && b !== a; return { when: a, city: t.city, more: more ? 'Until ' + b : '', hasMore: more, tag: 'In town', cls: 'k6dstat' }; }).filter(function (t) { return t.when && t.city; });
-var demo = k6Demo(dj.slug);
+var demo = !pvMode && k6Demo(dj.slug);
 if (demo && !tour.length) tour = k6Sample('tours', dj.slug);
 return Object.assign({
 col: { cls: torn ? 'k6clg k6torn' : 'k6clg', a: torn ? tornA : dj.img || K6_BLANK, b: torn ? tornB : second || dj.img || K6_BLANK, word: word, wk: Math.min(1, 3.3 / Math.max(1, word.length)).toFixed(3) },
 tour: tour, hasTour: tour.length > 0, noTour: !tour.length && !edit, fineMore: demo ? k6Sample('fine') : [], demoOn: demo, demoSets: demo ? k6Sample('sets', dj.slug) : [],
-hasDj: true, noDj: false, ed: edit ? this.ed.vals() : K6_NOED, reqOn: !edit,
+hasDj: true, noDj: false, pvMode: pvMode, showNav: !pvMode, pvWait: false, noPreview: false, noPreviewText: '', pvFoot: pvMode,
+ed: edit ? this.ed.vals() : K6_NOED, reqOn: !edit && !pvMode,
 tags: dj.tag.split(/,\s*/).concat(dj.home ? [dj.home] : []).filter(function (t) { return !!t; }).map(function (t) { return { t: t }; }),
 dj: dj, tagLine: dj.tag ? dj.tag + '.' : '', hasImg: !!dj.img, hasHome: !!dj.home,
 ids: { sets: dj.slug + '-sets', about: dj.slug + '-about', needs: dj.slug + '-needs', request: dj.slug + '-request' },
@@ -1374,7 +1466,7 @@ hasSets: hasSets, noSets: !hasSets, setsSoon: !hasSets && !demo, songs: sets.map
 hasFind: !hasSets && !!(d.find && d.find.url), find: d.find || { label: '', url: '' },
 hasAbout: edit || bio.length > 0,
 bio: bio.map(function (t) { return { t: t }; }),
-hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url }; }), linksAria: his + ' links',
+hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url }; }), linksAria: artistPoss + ' links',
 costAria: 'How you pay and what ' + dj.first + ' needs',
 riderNote: riderNote, hasRider: rider.length > 0, rider: rider.map(function (t) { return { t: t }; }),
 hasRiderLink: !!d.riderLink, riderLink: d.riderLink || '',
@@ -1388,7 +1480,7 @@ send: function (e) { self.sendReq(e); },
 sendKey: function (e) { if (e && e.key === 'Enter' && !e.isComposing && e.target && e.target.tagName === 'INPUT') self.sendReq(e); },
 notSent: !s.sent, sent: s.sent, nsRef: this.nsRef, nsBack: this.nsBack, askLogin: this.askLogin,
 nsHead: ask.head, nsText: ask.text, nsInsta: ask.act === 'insta', nsInbox: ask.act === 'inbox', inboxHref: 'inbox.html' + (s.ask === 'done' && s.askId ? '#' + s.askId : ''), nsLogin: ask.act === 'login', nsBackText: ask.back,
-sendText: s.askBusy ? 'Sending' : 'Ask about ' + dj.first, askBusy: s.askBusy ? 'true' : 'false',
+sendText: s.askBusy ? 'One sec' : 'Ask about ' + dj.first, askBusy: s.askBusy ? 'true' : 'false',
 askErr: !!s.askFail, askErrText: k6AskFail(s.askFail),
 soonOn: canAsk ? false : (liveSite ? !!this.ready : true),
 dockCls: 'k6dock' + (dockOn ? ' k6dock-on' : '') + (dockCompact ? ' k6dock-form' : ''),
@@ -1401,9 +1493,9 @@ dockPlayAria: on ? 'Close the SoundCloud player' : (next ? 'Play ' + next.title 
 }
 }</script>
 <script>window.BOOKD_ARTIST='kozlow'</script>
-<script src="bookd-config.js?v=1b3953fd"></script>
+<script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=922e2efa"></script>
+<script src="bookd-api.js?v=c40cd818"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>
