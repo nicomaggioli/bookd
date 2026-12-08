@@ -16,7 +16,7 @@
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=72d3c013" as="script">
-<link rel="preload" href="bookd-manage.js?v=9cb1fe16" as="script">
+<link rel="preload" href="bookd-manage.js?v=775760df" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -439,6 +439,39 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <div class="e6-listhead">
 <div class="e6-tabs" role="group" aria-label="Show"><sc-for list="{{tabs}}" as="v" hint-placeholder-count="2"><button class="e6-tab" type="button" aria-pressed="{{v.on}}" onClick="{{v.pick}}"><span>{{v.label}}</span><span class="e6-tabn">{{v.count}}</span></button></sc-for></div>
+<sc-if value="{{isBookingsTab}}" hint-placeholder-val="{{ false }}">
+<h2 class="vh">Bookings</h2>
+<sc-if value="{{hasBookNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{bookNote}}</p></sc-if>
+<sc-if value="{{bookFailed}}" hint-placeholder-val="{{ false }}"><div class="e6-fail" role="alert"><p>Bookings could not load. Check your connection and try&nbsp;again.</p><button class="btn paper" type="button" onClick="{{bookRetry}}">Try again</button></div></sc-if>
+<sc-if value="{{hasBookings}}" hint-placeholder-val="{{ false }}">
+<p class="e6-appnote">Payouts transfer automatically to the DJ's Stripe account as soon as the final balance is paid. Use Release payout only if a transfer needs a manual&nbsp;retry.</p>
+<ul class="e6-apps" role="list">
+<sc-for list="{{bookings}}" as="b" hint-placeholder-count="2">
+<li class="e6-app">
+<div class="e6-apphead">
+<h3 class="e6-appname">{{b.title}}</h3>
+<p class="e6-appmeta">{{b.meta}}</p>
+</div>
+<div class="e6-appdo">
+<div class="e6-appacts">
+<span class="{{b.pillCls}}">{{b.statusWord}}</span>
+<sc-if value="{{b.canPayout}}" hint-placeholder-val="{{ false }}"><button class="btn go" type="button" onClick="{{b.release}}" aria-busy="{{b.busyPay}}">{{b.releaseLabel}}</button></sc-if>
+<sc-if value="{{b.canRefund}}" hint-placeholder-val="{{ false }}"><button class="btn paper" type="button" onClick="{{b.refund}}" aria-busy="{{b.busyRef}}">{{b.refundLabel}}</button></sc-if>
+<sc-if value="{{b.hasContract}}" hint-placeholder-val="{{ false }}"><button class="btn paper" type="button" onClick="{{b.viewAgreement}}">Agreement</button></sc-if>
+</div>
+<sc-if value="{{b.hasErr}}" hint-placeholder-val="{{ false }}"><p class="e6-apperr" role="alert">{{b.err}}</p></sc-if>
+</div>
+<dl class="e6-appfacts">
+<div><dt>Agreed rate</dt><dd>{{b.feeText}}</dd></div>
+<div><dt>Deposit (50%)</dt><dd>{{b.depositText}}</dd></div>
+<div><dt>Balance (50%)</dt><dd>{{b.balanceText}}</dd></div>
+<div><dt>DJ Stripe payout</dt><dd>{{b.payoutText}}</dd></div>
+</dl>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</sc-if>
 <sc-if value="{{isRosterTab}}" hint-placeholder-val="{{ true }}"><a class="btn btn-lg go e6-addbtn" href="#add" onClick="{{addNew}}">Add a DJ</a></sc-if>
 </div>
 <sc-if value="{{isAppsTab}}" hint-placeholder-val="{{ false }}">
@@ -468,6 +501,39 @@ html .footrow a:hover{color:#d31110}
 <div><dt>Fee range</dt><dd>{{a.fee}}</dd></div>
 <div><dt>Playing next</dt><dd>{{a.next}}</dd></div>
 <div><dt>Email</dt><dd><a href="{{a.mailto}}">{{a.email}}</a></dd></div>
+</dl>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</sc-if>
+<sc-if value="{{isBookingsTab}}" hint-placeholder-val="{{ false }}">
+<h2 class="vh">Bookings</h2>
+<sc-if value="{{hasBookNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{bookNote}}</p></sc-if>
+<sc-if value="{{bookFailed}}" hint-placeholder-val="{{ false }}"><div class="e6-fail" role="alert"><p>Bookings could not load. Check your connection and try&nbsp;again.</p><button class="btn paper" type="button" onClick="{{bookRetry}}">Try again</button></div></sc-if>
+<sc-if value="{{hasBookings}}" hint-placeholder-val="{{ false }}">
+<p class="e6-appnote">Payouts transfer automatically to the DJ's Stripe account as soon as the final balance is paid. Use Release payout only if a transfer needs a manual&nbsp;retry.</p>
+<ul class="e6-apps" role="list">
+<sc-for list="{{bookings}}" as="b" hint-placeholder-count="2">
+<li class="e6-app">
+<div class="e6-apphead">
+<h3 class="e6-appname">{{b.title}}</h3>
+<p class="e6-appmeta">{{b.meta}}</p>
+</div>
+<div class="e6-appdo">
+<div class="e6-appacts">
+<span class="{{b.pillCls}}">{{b.statusWord}}</span>
+<sc-if value="{{b.canPayout}}" hint-placeholder-val="{{ false }}"><button class="btn go" type="button" onClick="{{b.release}}" aria-busy="{{b.busyPay}}">{{b.releaseLabel}}</button></sc-if>
+<sc-if value="{{b.canRefund}}" hint-placeholder-val="{{ false }}"><button class="btn paper" type="button" onClick="{{b.refund}}" aria-busy="{{b.busyRef}}">{{b.refundLabel}}</button></sc-if>
+<sc-if value="{{b.hasContract}}" hint-placeholder-val="{{ false }}"><button class="btn paper" type="button" onClick="{{b.viewAgreement}}">Agreement</button></sc-if>
+</div>
+<sc-if value="{{b.hasErr}}" hint-placeholder-val="{{ false }}"><p class="e6-apperr" role="alert">{{b.err}}</p></sc-if>
+</div>
+<dl class="e6-appfacts">
+<div><dt>Agreed rate</dt><dd>{{b.feeText}}</dd></div>
+<div><dt>Deposit (50%)</dt><dd>{{b.depositText}}</dd></div>
+<div><dt>Balance (50%)</dt><dd>{{b.balanceText}}</dd></div>
+<div><dt>DJ Stripe payout</dt><dd>{{b.payoutText}}</dd></div>
 </dl>
 </li>
 </sc-for>
@@ -1078,12 +1144,12 @@ function e6Route(hash) {
 var h = String(hash || '').replace(/^#/, '');
 try { h = decodeURIComponent(h); } catch (e) {}
 if (h === '') return { view: 'list' };
-if (h === 'roster' || h === 'applications') return { view: 'list', tab: h === 'applications' ? 'apps' : 'roster' };
+if (h === 'roster' || h === 'applications' || h === 'bookings') return { view: 'list', tab: h === 'applications' ? 'apps' : (h === 'bookings' ? 'bookings' : 'roster') };
 if (h === 'add') return { view: 'add' };
 var m = /^edit\/([a-z0-9-]+)$/.exec(h);
 return m ? { view: 'edit', slug: m[1] } : null;
 }
-function e6Hash(r) { return r.view === 'add' ? '#add' : r.view === 'edit' ? '#edit/' + r.slug : r.tab === 'apps' ? '#applications' : '#roster'; }
+function e6Hash(r) { return r.view === 'add' ? '#add' : r.view === 'edit' ? '#edit/' + r.slug : r.tab === 'apps' ? '#applications' : r.tab === 'bookings' ? '#bookings' : '#roster'; }
 function e6Same(a, b) { return !!a && !!b && a.view === b.view && (a.slug || '') === (b.slug || ''); }
 var E6_OWN = 'Brings their own equipment.';
 function e6Blank() {
@@ -1344,6 +1410,7 @@ this.token = 0;
 this.state = { phase: 'loading', loadCode: '', artists: [], view: 'list', form: null, base: '', errors: {}, tips: {},
 busy: '', picking: '', bar: null, listMsg: '', dialog: null, step: 'basics',
 tab: 'roster', apps: [], appsPhase: 'idle', appBusy: {}, appErr: {}, find: '', stepFade: '',
+bookings: [], bookPhase: 'idle', bookBusy: {}, bookErr: {},
 dateList: null, dateForm: { city: '', from: '', to: '' }, dateErr: '', dateBusy: '', dateFail: false, dateNote: '', dateUndo: null };
 this.made = {};
 this.datesFor = '';
@@ -1390,6 +1457,7 @@ this.setFind = function (e) { self.setState({ find: e && e.target ? e.target.val
 this.findKey = function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && self.state.find) { e.preventDefault(); self.setState({ find: '' }); } };
 this.clearFind = function () { self.setState({ find: '' }); self.focusNext = '.e6-find input'; };
 this.appsRetry = function () { self.loadApps(); };
+this.bookRetry = function () { self.loadBookings(); };
 this.noSubmit = function (e) { if (e && e.preventDefault) e.preventDefault(); };
 this.retry = function () { if (self.mode === 'offline') { window.location.reload(); return; } self.setState({ phase: 'loading', loadCode: '' }); self.start(); };
 this.saveA = function () { var f = self.state.form; if (f) self.save(f.status === 'live' ? 'off' : 'draft'); };
@@ -1444,6 +1512,7 @@ self.setState({ pvBusy: false, pvErr: "Couldn't create a preview link. Make sure
 this.askRemove = function () { self.confirmRemove(); };
 this.pickRoster = function () { self.setTab('roster'); };
 this.pickApps = function () { self.setTab('apps'); };
+this.pickBookings = function () { self.setTab('bookings'); };
 this.setDate = {};
 ['city', 'from', 'to'].forEach(function (k) { self.setDate[k] = function (e) { var d = Object.assign({}, self.state.dateForm); d[k] = e && e.target ? e.target.value : ''; self.setState({ dateForm: d, dateErr: '' }); }; });
 this.addDate = function () { self.dateAdd(); };
@@ -1567,6 +1636,7 @@ return;
 var list = r.artists || [];
 self.setState({ phase: 'ready', artists: list, tab: self.mode === 'database' && window.location.hash === '#applications' ? 'apps' : 'roster' });
 self.loadApps();
+self.loadBookings();
 var want = e6Route(window.location.hash);
 if (want && want.view !== 'list') self.enter(want, 'replace', list);
 });
@@ -1648,8 +1718,64 @@ return h;
 setTab(t, fromAddress) {
 if (this.mode !== 'database' || this.state.tab === t) return;
 this.setState({ tab: t });
-if (!fromAddress) { try { window.history.replaceState(null, '', t === 'apps' ? '#applications' : '#roster'); } catch (e) {} }
+if (!fromAddress) { try { window.history.replaceState(null, '', t === 'apps' ? '#applications' : (t === 'bookings' ? '#bookings' : '#roster')); } catch (e) {} }
 if (t === 'apps' && this.state.appsPhase === 'error') this.loadApps();
+if (t === 'bookings' && (this.state.bookPhase === 'idle' || this.state.bookPhase === 'error')) this.loadBookings();
+}
+loadBookings() {
+var self = this, P = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.payments : null;
+if (this.mode !== 'database' || !P) return;
+this.setState({ bookPhase: 'loading' });
+P.adminList().then(function (r) {
+if (self.gone) return;
+if (!r || !r.ok) { self.setState({ bookPhase: 'error' }); return; }
+self.setState({ bookPhase: 'ready', bookings: r.bookings || [] });
+});
+}
+releaseBookingPayout(b) {
+var self = this, P = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.payments : null;
+if (!P || this.state.bookBusy[b.id]) return;
+var amt = b.fee ? '$' + String(Math.round(b.fee)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : 'the DJ rate';
+this.ask({
+title: 'Release ' + amt + ' payout?',
+text: 'This transfers 100% of ' + b.dj_name + "'s rate via Stripe Connect right away.",
+yes: 'Release payout', no: 'Not yet',
+onYes: function () {
+var busy = Object.assign({}, self.state.bookBusy), err = Object.assign({}, self.state.bookErr);
+busy[b.id] = 'pay'; delete err[b.id];
+self.setState({ bookBusy: busy, bookErr: err });
+P.releasePayout(b.id).then(function (r) {
+if (self.gone) return;
+var b2 = Object.assign({}, self.state.bookBusy), e2 = Object.assign({}, self.state.bookErr);
+delete b2[b.id];
+if (!r || !r.ok) { e2[b.id] = (r && r.error) || 'Payout failed.'; self.setState({ bookBusy: b2, bookErr: e2 }); return; }
+self.setState({ bookBusy: b2, listMsg: 'Payout transferred to ' + b.dj_name + '.' });
+self.loadBookings();
+});
+}
+});
+}
+refundBookingAdmin(b) {
+var self = this, P = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.payments : null;
+if (!P || this.state.bookBusy[b.id]) return;
+this.ask({
+title: 'Cancel & full refund?',
+text: 'This cancels ' + b.dj_name + ' × ' + b.host_name + ' (' + b.party_date + ') as force majeure and refunds 100% to the host via Stripe.',
+yes: 'Yes, refund 100%', no: 'Keep booking',
+onYes: function () {
+var busy = Object.assign({}, self.state.bookBusy), err = Object.assign({}, self.state.bookErr);
+busy[b.id] = 'ref'; delete err[b.id];
+self.setState({ bookBusy: busy, bookErr: err });
+P.cancelBooking(b.id, 'Canceled by BOOKD (force majeure)', true).then(function (r) {
+if (self.gone) return;
+var b2 = Object.assign({}, self.state.bookBusy), e2 = Object.assign({}, self.state.bookErr);
+delete b2[b.id];
+if (!r || !r.ok) { e2[b.id] = (r && r.error) || 'Refund failed.'; self.setState({ bookBusy: b2, bookErr: e2 }); return; }
+self.setState({ bookBusy: b2, listMsg: r.note || 'Booking refunded and closed.' });
+self.loadBookings();
+});
+}
+});
 }
 loadApps() {
 var self = this, A = e6Admin();
@@ -1949,9 +2075,50 @@ hasFind: hasFind, find: s.find, setFind: this.setFind, findKey: this.findKey, cl
 findSay: words.length ? shown + ' of ' + s.artists.length + ' shown.' : '',
 noMatch: words.length > 0 && !shown, noMatchText: 'Nobody matches \u201c' + e6One(s.find) + '\u201d.',
 canLogOut: database,
-tabs: database ? [{ label: 'Roster', count: String(s.artists.length), on: s.tab === 'apps' ? 'false' : 'true', pick: this.pickRoster },
-{ label: 'Applications', count: s.appsPhase === 'ready' ? String(s.apps.filter(function (a) { return a.status === 'pending'; }).length) : '', on: s.tab === 'apps' ? 'true' : 'false', pick: this.pickApps }] : [],
-isRosterTab: !database || s.tab !== 'apps', isAppsTab: database && s.tab === 'apps',
+tabs: database ? [
+{ label: 'Roster', count: String(s.artists.length), on: s.tab === 'roster' ? 'true' : 'false', pick: this.pickRoster },
+{ label: 'Applications', count: s.appsPhase === 'ready' ? String(s.apps.filter(function (a) { return a.status === 'pending'; }).length) : '', on: s.tab === 'apps' ? 'true' : 'false', pick: this.pickApps },
+{ label: 'Bookings', count: s.bookPhase === 'ready' ? String(s.bookings.filter(function (b) { return b.status === 'booked' || b.status === 'paid' || b.status === 'accepted'; }).length) : '', on: s.tab === 'bookings' ? 'true' : 'false', pick: this.pickBookings }
+] : [],
+isRosterTab: !database || s.tab === 'roster', isAppsTab: database && s.tab === 'apps', isBookingsTab: database && s.tab === 'bookings',
+hasBookings: s.bookings.length > 0,
+hasBookNote: s.bookPhase !== 'error' && (s.bookPhase !== 'ready' || !s.bookings.length),
+bookNote: s.bookPhase !== 'ready' ? 'One sec. Getting the\u00a0bookings.' : 'No bookings yet. Requests and paid nights show up\u00a0here.',
+bookFailed: s.bookPhase === 'error', bookRetry: this.bookRetry,
+bookings: s.bookings.map(function (b) {
+var P = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.payments : null;
+var fmt = function (c) { return P ? P.fmtCents(c) : (c != null ? '$' + Math.round(c / 100) : '—'); };
+var busy = s.bookBusy[b.id] || '', err = s.bookErr[b.id] || '';
+var stWord = { sent: 'Sent', offer: 'Offer', accepted: 'Accepted', booked: 'Date locked', paid: 'Paid in full', closed: 'Closed' }[b.status] || b.status;
+var pillCls = 'e6-pill ' + (b.status === 'paid' || b.status === 'booked' ? 'e6-pill-live' : 'e6-pill-draft');
+var canPayout = b.payout_status !== 'paid' && (b.status === 'paid' || (b.status === 'closed' && b.closed_by === 'host' && b.payout_status === 'pending'));
+var canRefund = (b.status === 'booked' || b.status === 'paid') && b.payout_status !== 'paid';
+var payNote = b.payout_status === 'paid' ? 'Paid out via Stripe' : (!b.djPayoutsReady ? (b.djStripeConnected ? 'DJ Stripe setup incomplete' : 'DJ not connected to Stripe') : (canPayout ? 'Ready to release' : 'Waiting on final balance'));
+return {
+title: b.dj_name + ' × ' + b.host_name,
+meta: [b.party_date, b.place].filter(Boolean).join(' · '),
+statusWord: stWord, pillCls: pillCls,
+feeText: b.fee ? '$' + String(Math.round(b.fee)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : 'No price yet',
+depositText: b.deposit_paid_at ? 'Paid (' + fmt(b.deposit_cents) + ')' : (b.deposit_cents ? 'Unpaid (' + fmt(b.deposit_cents) + ')' : 'Not due'),
+balanceText: b.balance_paid_at ? 'Paid (' + fmt(b.balance_cents) + ')' : (b.balance_cents ? 'Due after party (' + fmt(b.balance_cents) + ')' : 'Not due'),
+payoutText: payNote,
+canPayout: canPayout,
+releaseLabel: busy === 'pay' ? 'Sending...' : 'Release payout',
+busyPay: busy === 'pay' ? 'true' : 'false',
+canRefund: canRefund,
+refundLabel: busy === 'ref' ? 'Refunding...' : 'Full refund',
+busyRef: busy === 'ref' ? 'true' : 'false',
+hasContract: !!(b.contract && b.contract.terms_text),
+hasErr: !!err, err: err,
+release: function () { self.releaseBookingPayout(b); },
+refund: function () { self.refundBookingAdmin(b); },
+viewAgreement: function () {
+var c = b.contract || {};
+var txt = (c.terms_text || '') + (c.host_signed_at ? '\n\nHost signed: ' + c.host_signed_name : '') + (c.dj_signed_at ? '\nDJ signed: ' + c.dj_signed_name : '');
+self.ask({ title: 'Booking Agreement', text: txt, yes: 'Close', no: 'OK', onYes: function () {} });
+}
+};
+}),
 hasApps: s.apps.length > 0,
 hasAppsNote: s.appsPhase !== 'error' && (s.appsPhase !== 'ready' || !s.apps.length),
 appsNote: s.appsPhase !== 'ready' ? 'One sec. Getting the applications.' : 'No applications yet. They land here when a DJ sends the form on For artists.',
@@ -2095,7 +2262,7 @@ offA: clean && !isLive ? 'true' : 'false', offB: clean && isLive ? 'true' : 'fal
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=72d3c013"></script>
-<script src="bookd-manage.js?v=9cb1fe16"></script>
+<script src="bookd-manage.js?v=775760df"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

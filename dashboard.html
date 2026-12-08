@@ -16,7 +16,7 @@
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=72d3c013" as="script">
-<link rel="preload" href="bookd-manage.js?v=9cb1fe16" as="script">
+<link rel="preload" href="bookd-manage.js?v=775760df" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible,html .btn-main:focus-visible,html .btn-quiet:focus-visible{outline:0 !important}
@@ -739,12 +739,15 @@ html .footrow a:hover{color:#d31110}
 <section class="k6req k6sec rip-top" aria-labelledby="pe-pv-h">
 <div class="wrap">
 <div class="pe-pv">
-<div class="pe-pills pe-inl"><button type="button" class="pe-pill" onClick="{{ed.open.fee}}">Edit fee and agent</button></div>
+<div class="pe-pills pe-inl"><button type="button" class="pe-pill" onClick="{{ed.open.fee}}">Edit fee and agent</button><button type="button" class="pe-pill" onClick="{{ed.payAction}}" aria-busy="{{ed.payBusy}}">{{ed.payBtnLabel}}</button></div>
 <h2 id="pe-pv-h" class="h2">Only you see&nbsp;this.</h2>
-<p class="lede">Your fee and your agent stay between you and BOOKD. They are never on your&nbsp;page.</p>
+<p class="lede">Your fee, your agent and your Stripe payouts stay between you and BOOKD. They are never on your&nbsp;page.</p>
+<sc-if value="{{ed.hasPayErr}}" hint-placeholder-val="{{ false }}"><p class="pe-err" role="alert" style="margin: 0 0 14px;">{{ed.payErr}}</p></sc-if>
 <dl class="pe-sum">
 <div><dt>Your fee</dt><dd>{{ed.feeText}}</dd></div>
 <div><dt>Your agent</dt><dd>{{ed.agentText}}</dd></div>
+<div><dt>Payouts</dt><dd>{{ed.payText}}</dd></div>
+<div><dt>Paid out so far</dt><dd>{{ed.paidOutText}}</dd></div>
 </dl>
 </div>
 </div>
@@ -1753,7 +1756,7 @@ dockPlayAria: on ? 'Close the SoundCloud player' : (next ? 'Play ' + next.title 
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=72d3c013"></script>
-<script src="bookd-manage.js?v=9cb1fe16"></script>
+<script src="bookd-manage.js?v=775760df"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

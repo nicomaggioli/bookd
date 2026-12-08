@@ -979,7 +979,7 @@ signOut: function () { return B.auth.signOut(); }
 var B = window.BOOKD;
 if (!B || !B.ready) return;
 var _ = B._, sb = _.sb, session = _.session;
-var COLS = 'id, host_id, dj_slug, dj_name, host_name, party_date, place, guests, budget, note, status, fee, closed_by, last_side, last_kind, last_text, created_at, updated_at';
+var COLS = 'id, host_id, dj_slug, dj_name, host_name, party_date, place, guests, budget, note, status, fee, closed_by, deposit_cents, balance_cents, platform_fee_cents, deposit_paid_at, balance_paid_at, payout_status, payout_paid_at, cancel_reason, refund_cents, last_side, last_kind, last_text, created_at, updated_at';
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var SEEN_PREFIX = 'bookd.inbox.seen.';
 var activeUid = '';
@@ -1002,6 +1002,15 @@ note: row.note || '',
 status: row.status,
 fee: row.fee == null ? null : row.fee,
 closedBy: row.closed_by || '',
+depositCents: row.deposit_cents == null ? null : row.deposit_cents,
+balanceCents: row.balance_cents == null ? null : row.balance_cents,
+platformFeeCents: row.platform_fee_cents == null ? null : row.platform_fee_cents,
+depositPaidAt: row.deposit_paid_at || '',
+balancePaidAt: row.balance_paid_at || '',
+payoutStatus: row.payout_status || 'none',
+payoutPaidAt: row.payout_paid_at || '',
+cancelReason: row.cancel_reason || '',
+refundCents: row.refund_cents == null ? null : row.refund_cents,
 lastSide: row.last_side || 'host',
 lastKind: row.last_kind || 'msg',
 lastText: row.last_text || '',
@@ -1042,7 +1051,7 @@ localStorage.setItem(seenKey(), JSON.stringify(m));
 }
 function isNewWith(req, seen) {
 if (!req || req.side === 'watch' || req.status === 'closed' || req.lastSide === req.side) return false;
-if (req.lastKind !== 'msg' && req.lastKind !== 'yes') return false;
+if (!/^(msg|yes|signed|deposit|balance|payout|cancel)$/.test(req.lastKind)) return false;
 return !(seen[req.id] && ts(seen[req.id]) >= ts(req.at));
 }
 function isNew(req) { return isNewWith(req, seenMap()); }
@@ -1248,6 +1257,7 @@ phase: 'loading', code: '', user: null, id: '', saved: null, form: null, part: '
 errs: {}, picking: '', toast: '', ask: null,
 dates: [], nd: { city: '', from: '', to: '' }, dateErr: '', dateAt: '', dateBusy: false, dateMsg: '', dateAsk: '',
 pv: { low: '', high: '', agent: '' }, pvWas: null, pvBusy: false, pvErr: { low: '', high: '' },
+pay: { ready: false, connected: false, payoutsEnabled: false, detailsSubmitted: false, paidCents: 0, busy: false, err: '' },
 reqN: 0
 };
 var gone = false, tick = 0, opener = null, askFrom = null, toastT = null, slowT = null, topT = 0;
@@ -1308,6 +1318,24 @@ s.saved = m.artist;
 s.form = formOf(m.artist);
 s.phase = 'ready';
 if (count) count.then(function (q) { if (!gone && q && q.ok && q.waiting !== s.reqN) { s.reqN = q.waiting; draw(); } });
+if (B.payments) {
+B.payments.connectStatus().then(function (st) {
+if (gone || !st || !st.ok) return;
+s.pay.ready = true;
+s.pay.connected = !!st.connected;
+s.pay.detailsSubmitted = !!st.detailsSubmitted;
+s.pay.payoutsEnabled = !!st.payoutsEnabled;
+if (W.location && /[?&]stripe=return\b/.test(W.location.search || '')) {
+toast(st.payoutsEnabled ? 'Stripe payouts are ready.' : 'Stripe setup saved. Finish any remaining steps when ready.');
+}
+draw();
+});
+B.payments.myPayouts().then(function (py) {
+if (gone || !py || !py.ok) return;
+s.pay.paidCents = py.paidCents || 0;
+draw();
+});
+}
 put(true);
 });
 }
@@ -1940,6 +1968,22 @@ ndCls: { from: s.nd.from ? '' : 'pe-empty', to: s.nd.to ? '' : 'pe-empty' },
 addDate: h.addDate, addBusy: s.dateBusy ? 'true' : 'false', addLabel: s.dateBusy ? 'One sec' : 'Add the date',
 dateErr: s.dateErr && !s.dateAt ? s.dateErr : '', hasDateMsg: !s.dateErr && !!s.dateMsg, dateMsg: s.dateMsg,
 feeText: feeLine(s.pvWas || s.pv), agentText: (s.pvWas || s.pv).agent || 'None',
+payText: s.pay.payoutsEnabled ? 'Ready via Stripe Express' : (s.pay.connected ? 'Setup incomplete' : 'Not set up yet'),
+payBtnLabel: s.pay.busy ? 'One sec' : (s.pay.payoutsEnabled ? 'Open Stripe Express' : (s.pay.connected ? 'Finish Stripe setup' : 'Set up payouts with Stripe')),
+payBusy: s.pay.busy ? 'true' : 'false',
+hasPayErr: !!s.pay.err, payErr: s.pay.err,
+paidOutText: B.payments ? B.payments.fmtCents(s.pay.paidCents) : '$0',
+payAction: function () {
+if (!B.payments || s.pay.busy) return;
+s.pay.busy = true; s.pay.err = ''; draw();
+var call = s.pay.payoutsEnabled ? B.payments.expressDashboard() : B.payments.startOnboarding();
+call.then(function (res) {
+if (gone) return;
+s.pay.busy = false;
+if (!res || !res.ok || !res.url) { s.pay.err = (res && res.error) || 'Could not reach Stripe. Try again.'; draw(); return; }
+W.location.href = res.url;
+});
+},
 pv: s.pv, pvSet: pvSet, savePv: h.savePv, pvBusy: s.pvBusy ? 'true' : 'false',
 pvErr: s.pvErr, pvInv: { low: s.pvErr.low ? 'true' : 'false', high: s.pvErr.high ? 'true' : 'false' },
 pvDesc: { low: 'pe-h-fee' + (s.pvErr.low ? ' pe-e-low' : ''), high: 'pe-h-fee' + (s.pvErr.high ? ' pe-e-high' : '') }
@@ -1971,4 +2015,187 @@ vals: vals
 };
 }
 B.pageEditor = { attach: attach };
+})();
+(function () {
+var B = window.BOOKD;
+if (!B || !B.ready) return;
+var _ = B._, sb = _.sb, session = _.session;
+var cfg = window.BOOKD_CONFIG || {};
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function fnUrl(name) {
+return String(cfg.supabaseUrl || '').replace(/\/+$/, '') + '/functions/v1/' + name;
+}
+function invoke(name, body) {
+return _.guard(sb.auth.getSession().then(function (r) {
+var tok = r && r.data && r.data.session && r.data.session.access_token;
+if (!tok) return { ok: false, code: 'signedOut', error: 'Sign in first.' };
+return fetch(fnUrl(name), {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'apikey': cfg.supabaseAnonKey || '',
+'Authorization': 'Bearer ' + tok
+},
+body: JSON.stringify(body || {})
+}).then(function (res) {
+return res.json().catch(function () { return {}; }).then(function (data) {
+if (!res.ok || !data || data.ok === false) {
+return {
+ok: false,
+code: (data && data.code) || (res.status === 401 ? 'signedOut' : 'unknown'),
+error: (data && data.error) || 'Something went wrong. Try again.'
+};
+}
+return data;
+});
+});
+}));
+}
+function calcMoney(feeDollars, method) {
+var m = method === 'card' ? 'card' : 'ach';
+var feeRate = m === 'card' ? 0.10 : 0.07;
+var djFeeCents = Math.round(Number(feeDollars) || 0) * 100;
+var platformFeeCents = Math.round(djFeeCents * feeRate);
+var totalCents = djFeeCents + platformFeeCents;
+var depositCents = Math.floor(totalCents / 2);
+var balanceCents = totalCents - depositCents;
+return {
+method: m,
+feeRate: feeRate,
+djFeeCents: djFeeCents,
+platformFeeCents: platformFeeCents,
+totalCents: totalCents,
+depositCents: depositCents,
+balanceCents: balanceCents
+};
+}
+function fmtCents(cents) {
+if (cents == null || !isFinite(cents)) return '';
+var v = (Number(cents) / 100).toFixed(2);
+var parts = v.split('.');
+return '$' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (parts[1] === '00' ? '' : '.' + parts[1]);
+}
+function daysUntil(iso) {
+var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+if (!m) return 0;
+var target = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+var now = new Date();
+var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+return Math.floor((target - today) / 86400000);
+}
+function cancelPreview(req) {
+if (!req) return { refundRatio: 1, label: '' };
+if (req.side === 'dj') {
+return { refundRatio: 1, label: 'If you cancel, the host receives a 100% refund, booking fee included.' };
+}
+var days = daysUntil(req.date);
+if (days >= 14) {
+return { refundRatio: 1, label: '14+ days before the party: 100% of your deposit is refunded.' };
+}
+if (days >= 7) {
+return { refundRatio: 0.5, label: '7 to 13 days before the party: 50% of your deposit is refunded and 50% goes to the DJ.' };
+}
+return { refundRatio: 0, label: 'Less than 7 days before the party: your deposit is non-refundable and goes to the DJ.' };
+}
+B.payments = {
+calcMoney: calcMoney,
+fmtCents: fmtCents,
+cancelPreview: cancelPreview,
+connectStatus: function () { return invoke('stripe-connect-onboard', { action: 'status' }); },
+startOnboarding: function () { return invoke('stripe-connect-onboard', { action: 'onboard' }); },
+expressDashboard: function () { return invoke('stripe-connect-onboard', { action: 'dashboard' }); },
+myPayouts: function () {
+return _.guard(session().then(function (u) {
+if (!u) return { ok: false, code: 'signedOut' };
+return sb.from('booking_payouts')
+.select('id, request_id, amount_cents, reason, status, created_at')
+.order('created_at', { ascending: false })
+.limit(100)
+.then(function (r) {
+var b = _.bad(r);
+if (b) return b;
+var rows = r.data || [];
+var paidCents = rows.reduce(function (sum, x) { return sum + (x.status === 'paid' ? Number(x.amount_cents || 0) : 0); }, 0);
+return { ok: true, payouts: rows, paidCents: paidCents };
+});
+}));
+},
+details: function (requestId) {
+if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid' });
+return _.guard(session().then(function (u) {
+if (!u) return { ok: false, code: 'signedOut' };
+return Promise.all([
+sb.from('booking_contracts').select('id, terms_version, terms_text, terms_sha256, dj_fee_cents, platform_fee_cents, deposit_cents, balance_cents, dj_signed_name, dj_signed_at, host_signed_name, host_signed_at').eq('request_id', requestId).maybeSingle(),
+sb.from('booking_payments').select('id, kind, payment_method, amount_cents, status, refunded_cents, paid_at, created_at').eq('request_id', requestId).order('created_at', { ascending: true })
+]).then(function (res) {
+var b0 = _.bad(res[0]), b1 = _.bad(res[1]);
+if (b0) return b0;
+if (b1) return b1;
+return {
+ok: true,
+contract: res[0].data || null,
+payments: res[1].data || []
+};
+});
+}));
+},
+signContract: function (requestId, legalName) {
+if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid booking.' });
+return invoke('booking-sign', { request_id: requestId, legal_name: String(legalName || '').trim(), agree: true });
+},
+startCheckout: function (requestId, kind, paymentMethod) {
+if (!UUID.test(String(requestId || '')) || (kind !== 'deposit' && kind !== 'balance')) {
+return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid payment request.' });
+}
+return invoke('stripe-checkout', {
+request_id: requestId,
+kind: kind,
+payment_method: paymentMethod === 'card' ? 'card' : 'ach'
+});
+},
+cancelBooking: function (requestId, reason, forceMajeure) {
+if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid booking.' });
+return invoke('booking-cancel', {
+request_id: requestId,
+reason: String(reason || '').trim(),
+force_majeure: !!forceMajeure
+});
+},
+adminList: function () {
+return _.guard(session().then(function (u) {
+if (!u) return { ok: false, code: 'signedOut' };
+return Promise.all([
+sb.from('booking_requests')
+.select('id, dj_id, dj_slug, dj_name, host_name, party_date, place, guests, fee, status, closed_by, deposit_cents, balance_cents, platform_fee_cents, deposit_paid_at, balance_paid_at, payout_status, payout_paid_at, cancel_reason, refund_cents, created_at, updated_at')
+.order('updated_at', { ascending: false })
+.limit(200),
+sb.from('dj_private').select('dj_id, stripe_account_id, stripe_payouts_enabled, stripe_details_submitted'),
+sb.from('booking_contracts').select('request_id, terms_text, dj_signed_name, dj_signed_at, host_signed_name, host_signed_at')
+]).then(function (res) {
+var b0 = _.bad(res[0]), b1 = _.bad(res[1]), b2 = _.bad(res[2]);
+if (b0) return b0;
+if (b1) return b1;
+if (b2) return b2;
+var privMap = {};
+(res[1].data || []).forEach(function (p) { privMap[p.dj_id] = p; });
+var conMap = {};
+(res[2].data || []).forEach(function (c) { conMap[c.request_id] = c; });
+var rows = (res[0].data || []).map(function (r) {
+var pv = privMap[r.dj_id] || {};
+var cn = conMap[r.id] || null;
+return Object.assign({}, r, {
+djStripeConnected: !!pv.stripe_account_id,
+djPayoutsReady: !!pv.stripe_payouts_enabled,
+contract: cn
+});
+});
+return { ok: true, bookings: rows };
+});
+}));
+},
+releasePayout: function (requestId) {
+if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid booking.' });
+return invoke('booking-payout', { request_id: requestId });
+}
+};
 })();
