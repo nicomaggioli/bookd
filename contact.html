@@ -34,7 +34,7 @@
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
+<link rel="preload" href="bookd-api.js?v=72d3c013" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible,html .btn-main:focus-visible,html .btn-quiet:focus-visible{outline:0 !important}
@@ -238,7 +238,7 @@ html .footrow a:hover{color:#d31110}
 <div class="ct-f"><label class="field"><span class="field-l">Your name</span><input type="text" name="name" autocomplete="name" value="{{name}}" onInput="{{setName}}" ref="{{firstRef}}" placeholder="Dani Rivera"></label></div>
 <div class="ct-f"><label class="field"><span class="field-l">Email</span><input type="email" name="email" autocomplete="email" value="{{email}}" onInput="{{setEmail}}" aria-required="true" aria-invalid="{{emailBad}}" aria-describedby="{{emailDesc}}" placeholder="you@example.com"></label><sc-if value="{{emailErr}}" hint-placeholder-val="{{ false }}"><span id="err-email" class="ferr" role="alert">Add an email we can reply&nbsp;to.</span></sc-if></div>
 </div>
-<label class="field"><span class="field-l">I'm a</span><select name="who" value="{{who}}" onChange="{{setWho}}"><option value="host">Host planning a party</option><option value="dj">DJ</option><option value="agent">Agent or manager</option><option value="other">Something else</option></select></label>
+<label class="field"><span class="field-l">I'm a</span><select name="who" value="{{who}}" onChange="{{setWho}}"><option value="host">Host planning a party</option><option value="dj">DJ</option><option value="agent">Agent or manager</option><option value="collab">Collaboration Inquiry</option><option value="other">Something else</option></select></label>
 <div class="ct-f"><label class="field"><span class="field-l">Message</span><textarea name="message" rows="5" value="{{msg}}" onInput="{{setMsg}}" aria-required="true" aria-invalid="{{msgBad}}" aria-describedby="{{msgDesc}}" placeholder="What's up?"></textarea></label><sc-if value="{{msgErr}}" hint-placeholder-val="{{ false }}"><span id="err-message" class="ferr" role="alert">Add a message, even a short&nbsp;one.</span></sc-if></div>
 <sc-if value="{{failOn}}" hint-placeholder-val="{{ false }}"><span class="ferr" role="alert">{{failText}}</span></sc-if>
 <button class="btn-main ct-send" type="submit" aria-busy="{{sendBusy}}">{{sendLabel}}</button>
@@ -426,7 +426,7 @@ failOn: !!s.fail && emailOk && msgOk, failText: s.fail ? formFail(s.fail) : ''
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=c40cd818"></script>
+<script src="bookd-api.js?v=72d3c013"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

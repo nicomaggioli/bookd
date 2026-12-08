@@ -291,7 +291,7 @@ if (!isEmail(email)) return Promise.resolve({ ok: false, code: 'invalid' });
 return add('contact_messages', {
 name: clip(o.name, 120) || 'No name given',
 email: email,
-who: /^(host|dj|agent|other)$/.test(o.who) ? o.who : 'other',
+who: /^(host|dj|agent|collab|other)$/.test(o.who) ? o.who : 'other',
 message: clip(o.message, 4000)
 });
 };

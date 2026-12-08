@@ -34,7 +34,7 @@
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
+<link rel="preload" href="bookd-api.js?v=72d3c013" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -175,8 +175,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .rt-you::before{background-image:url(assets/28b47444b0a361ab17fed52cbf356406.webp) !important;transform:none !important}
 .rt-and{font-size:clamp(18px,calc(1.5 * var(--vw)),24px);font-weight:700;letter-spacing:-0.04em}
 .rt-big{font-size:clamp(56px,calc(5.6 * var(--vw)),88px);line-height:.84;font-weight:700;letter-spacing:-0.075em;color:#000000;transition:color .25s}
-.rt-youp{margin-top:6px;font-size:14px;line-height:1.35;font-weight:700}
-.rt-youbtn{align-self:flex-start;margin-top:8px}
+.rt-youbtn{align-self:flex-start;margin-top:14px}
 .rg-empty{flex-direction:column;align-items:flex-start;gap:14px;padding:0}
 .rg-emptyp{margin:0;font-size:17px;line-height:1.45;color:#a2a5a4;max-width:30em}
 .rg-fine{margin:clamp(32px,calc(4 * var(--vw)),56px) 0 0;max-width:46em;font-size:13px;line-height:1.5;color:#a2a5a4}
@@ -185,18 +184,15 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:1181px){
 .rg-grid:not(:has(> :nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr))}
 .rt-you:nth-child(5n+1){grid-column:1 / -1;aspect-ratio:auto;flex-flow:row wrap;align-items:baseline;justify-content:flex-start;gap:6px 14px;padding:22px}
-.rt-you:nth-child(5n+1) .rt-youp{flex:1 1 12em;margin:0;font-size:14px}
-.rt-you:nth-child(5n+1) .rt-youbtn{align-self:center;margin:0;padding:0 20px;font-size:15px}
+.rt-you:nth-child(5n+1) .rt-youbtn{align-self:center;margin:0 0 0 auto;padding:0 20px;font-size:15px}
 }
 @media (min-width:901px) and (max-width:1180px){
 .rt-you:nth-child(4n+1){grid-column:1 / -1;aspect-ratio:auto;flex-flow:row wrap;align-items:baseline;justify-content:flex-start;gap:6px 14px;padding:22px}
-.rt-you:nth-child(4n+1) .rt-youp{flex:1 1 12em;margin:0;font-size:14px}
-.rt-you:nth-child(4n+1) .rt-youbtn{align-self:center;margin:0;padding:0 20px;font-size:15px}
+.rt-you:nth-child(4n+1) .rt-youbtn{align-self:center;margin:0 0 0 auto;padding:0 20px;font-size:15px}
 }
 @media (min-width:601px) and (max-width:900px){
 .rt-you:nth-child(3n+1){grid-column:1 / -1;aspect-ratio:auto;flex-flow:row wrap;align-items:baseline;justify-content:flex-start;gap:6px 14px;padding:22px}
-.rt-you:nth-child(3n+1) .rt-youp{flex:1 1 12em;margin:0;font-size:14px}
-.rt-you:nth-child(3n+1) .rt-youbtn{align-self:center;margin:0;padding:0 20px;font-size:15px}
+.rt-you:nth-child(3n+1) .rt-youbtn{align-self:center;margin:0 0 0 auto;padding:0 20px;font-size:15px}
 }
 @media (max-width:1240px){
 .r6-find{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -216,10 +212,8 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .r6-go{width:100%}
 .rg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rt-big{font-size:56px}
-.rt-youp{font-size:13px}
 .rt-you:nth-child(2n+1){grid-column:1 / -1;aspect-ratio:auto;flex-flow:row wrap;align-items:baseline;justify-content:flex-start;gap:6px 14px;padding:22px}
-.rt-you:nth-child(2n+1) .rt-youp{flex:1 1 12em;margin:0;font-size:14px}
-.rt-you:nth-child(2n+1) .rt-youbtn{align-self:center;margin:0;padding:0 20px;font-size:15px}
+.rt-you:nth-child(2n+1) .rt-youbtn{align-self:center;margin:0 0 0 auto;padding:0 20px;font-size:15px}
 }
 @media (max-width:480px){
 .footrow nav{display:grid;grid-template-columns:repeat(4,max-content);gap:0 clamp(12px,calc(4.5 * var(--vw)),24px);flex-basis:100%}
@@ -235,7 +229,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:368px){
 .rt-you{gap:4px}
 .rt-big{font-size:44px}
-.rt-youp,.rt-youbtn{margin-top:0}
+.rt-youbtn{margin-top:6px}
 }
 @media (max-width:330px){
 .rt-you{gap:2px}
@@ -386,7 +380,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}"><p class="rt-note">{{d.note}}</p></sc-if>
 </article>
 </sc-for>
-<a class="rt rt-you" data-bg="light" href="artists.html"><span class="rt-and">and</span><span class="rt-big">You?</span><span class="rt-youp">Apply to join the&nbsp;roster.</span><span class="btn ink rt-youbtn">Join the roster</span></a>
+<a class="rt rt-you" data-bg="light" href="artists.html"><span class="rt-and">and</span><span class="rt-big">You?</span><span class="btn ink rt-youbtn">Join the roster</span></a>
 </div>
 <div class="rg-empty" style="display: {{emptyDisplay}};">
 <p class="rg-emptyp">{{emptyLine}}</p>
@@ -1042,7 +1036,7 @@ return Object.assign(V, r6CalVals(this, V.setWhen));
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=c40cd818"></script>
+<script src="bookd-api.js?v=72d3c013"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

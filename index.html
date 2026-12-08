@@ -34,7 +34,7 @@
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=c40cd818" as="script">
+<link rel="preload" href="bookd-api.js?v=72d3c013" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <script>(function () {
@@ -185,8 +185,7 @@ html[data-bookd-wait] .first-paint:has(.first-paint-end){display:block}
 .tc-you::before{background-image:url(assets/28b47444b0a361ab17fed52cbf356406.webp) !important;transform:none !important}
 .tc-you .lineup{color:rgba(0,0,0,.78);font-size:clamp(15px,6.2cqw,22px)}
 .tc-you .lineup-you{color:#000000;font-size:39cqw !important;line-height:.86;letter-spacing:-.075em;margin:3cqw 0 0 -1.6cqw;transition:color .25s}
-.tc-you .tc-line{margin-top:auto;font-size:clamp(14px,5.4cqw,18px);line-height:1.3;font-weight:700}
-.tc-you .djgo{align-self:flex-start;background:#000000;color:#ffffff;border-radius:999px}
+.tc-you .djgo{margin-top:auto;align-self:flex-start;background:#000000;color:#ffffff;border-radius:999px}
 @media (hover:hover) and (pointer:fine){
 .tgrid .tcard:hover{transform:translateY(-8px) rotate(0deg)}
 .tcard:hover .djlink::after{bottom:-8px}
@@ -748,7 +747,6 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 </sc-for>
 <a class="tcard tc-you" data-bg="light" href="#apply" onClick="{{joinCard}}" aria-label="Are you a DJ? Join the roster">
 <span class="lineup" aria-hidden="true"><sc-for list="{{lineup}}" as="ln" hint-placeholder-count="3"><span>{{ln.name}}</span></sc-for><span class="lineup-you">You?</span></span>
-<span class="tc-line">Apply to join the&nbsp;roster.</span>
 <span class="djgo btn">Join the roster</span>
 </a>
 </div>
@@ -769,7 +767,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <div class="hc-calm">
 <div class="hc-in">
 <h2 id="hc-h" class="hc-h">Or you could just do&nbsp;this.</h2>
-<ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Date, room, budget and the vibe. It goes to the DJ and their&nbsp;team.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">A price, set length and rider, right in the&nbsp;chat.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Accept, sign and pay 50% to lock the date, all in the chat. The rest is due within 48 hours after the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up, and nobody touches the&nbsp;aux.</span></li></ol>
+<ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Date, room, budget and the vibe. It goes to the DJ and their&nbsp;team.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">A price, set length and rider, right in the&nbsp;chat.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Accept, sign and pay 50% to lock the date, all in the chat. The rest is due within 48 hours after the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up and the soundtrack to your night is locked&nbsp;in.</span></li></ol>
 <div class="hc-end">
 <div class="hc-acts"><a class="go btn btn-lg" href="#find">Find my DJ</a><a class="hc-q btn btn-lg" href="roster.html">See the roster</a></div>
 <div class="hc-last" aria-hidden="true"><img class="hc-av" loading="lazy" src="assets/14758040895c5040c3e276ee03fdee88.jpg" alt="" decoding="async"><span class="hc-bt"><span class="hc-n">Maya</span>ok it's bookd.</span></div>
@@ -1554,7 +1552,7 @@ apKey: function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=c40cd818"></script>
+<script src="bookd-api.js?v=72d3c013"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>
