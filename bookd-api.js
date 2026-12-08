@@ -772,6 +772,164 @@ window.addEventListener('resize', soon);
 window.addEventListener('load', apply);
 })();
 (function () {
+var B = window.BOOKD;
+if (typeof document === 'undefined' || !B) return;
+var PAGES = ['index', 'roster', 'about', 'artists', 'contact', 'waitlist'];
+var page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
+var inStudio = false;
+try { inStudio = window.name === 'bookd-studio' && window.parent !== window; } catch (e) {}
+var SKIP = 'script, style, noscript, x-dc, svg, select, option, textarea, input, [contenteditable], .vh, .sr-only, .skip, header, nav, footer, a[href="/__backend-off"], .tcard, .lineup, .rt, .rg-grid, [aria-live], [data-noedit]';
+function norm(s) { return String(s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); }
+function wordy(s) { return s.length >= 2 && /[A-Za-z]/.test(s); }
+function fileOf(u) { return String(u || '').split(/[?#]/)[0].split('/').pop(); }
+function skipped(el) { return !el || !el.closest || !!el.closest(SKIP); }
+function textNodes(root) {
+var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+while ((n = w.nextNode())) if (n.parentElement && !skipped(n.parentElement)) out.push(n);
+return out;
+}
+function scan() {
+var seen = {}, out = [], body = document.body;
+function label(el) {
+for (var p = el.parentElement, h; p && p !== body; p = p.parentElement) {
+h = p.querySelector('h1, h2, h3');
+if (h && !skipped(h)) return norm(textNodes(h).map(function (n) { return n.data; }).join(' ')).slice(0, 60);
+}
+return '';
+}
+function kindOf(el) {
+var b = el.closest('h1, h2, h3, h4, button, a, label, li, dt, dd, p');
+var t = b ? b.tagName : '';
+return /^H[1-4]$/.test(t) ? 'Headline' : t === 'BUTTON' || (t === 'A' && /btn|go|pill/.test(b.className)) ? 'Button' : t === 'A' ? 'Link' : t === 'LABEL' ? 'Label' : 'Text';
+}
+var all = body.querySelectorAll('*'), i, el, c, k;
+for (i = 0; i < all.length; i++) {
+el = all[i];
+if (skipped(el)) continue;
+if (el.tagName === 'IMG') {
+k = fileOf(el.getAttribute('src'));
+if (/^[0-9a-f]{32}\.(jpg|png|webp)$/.test(k) && !seen['i' + k]) { seen['i' + k] = 1; out.push({ kind: 'image', k: k, src: el.currentSrc || el.src, alt: el.alt || '', where: label(el) }); }
+continue;
+}
+if (el.tagName === 'VIDEO') {
+k = fileOf(el.getAttribute('data-src') || el.getAttribute('src'));
+if (/^[0-9a-f]{32}\.(mp4|webm)$/.test(k) && !seen['v' + k]) {
+seen['v' + k] = 1;
+out.push({ kind: 'video', k: k, src: new URL(el.getAttribute('data-src') || el.getAttribute('src'), location.href).href, where: label(el) });
+}
+continue;
+}
+for (c = el.firstChild; c; c = c.nextSibling) {
+if (c.nodeType !== 3) continue;
+k = norm(c.data);
+if (wordy(k) && !seen['t' + k]) { seen['t' + k] = 1; out.push({ kind: 'text', k: k, what: kindOf(el), where: label(el) }); }
+}
+}
+return out;
+}
+B.content = { page: page, pages: PAGES.slice(), norm: norm, scan: scan, studio: inStudio };
+if (inStudio || PAGES.indexOf(page) < 0) return;
+var KEY = 'bookd.content.' + page;
+var rows = { text: {}, image: {}, video: {}, still: {} };
+var builtText = new WeakMap();
+var builtAttr = new WeakMap();
+function take(list) {
+var r = { text: {}, image: {}, video: {}, still: {} };
+(list || []).forEach(function (x) { if (x && r[x.kind] && typeof x.k === 'string' && typeof x.v === 'string' && x.v) r[x.kind][x.k] = x.v; });
+return r;
+}
+try { rows = take(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+function doText(n) {
+var was = builtText.get(n), now = norm(n.data), to;
+if (was !== undefined && now !== norm(rows.text[was] || was) && now !== was) { was = undefined; builtText.delete(n); }
+var k = was !== undefined ? was : now;
+if (!wordy(k)) return;
+to = rows.text[k];
+if (to !== undefined) {
+if (now !== norm(to)) { builtText.set(n, k); n.data = (/^\s/.test(n.data) ? ' ' : '') + to + (/\s$/.test(n.data) ? ' ' : ''); }
+else builtText.set(n, k);
+} else if (was !== undefined) {
+n.data = (/^\s/.test(n.data) ? ' ' : '') + was + (/\s$/.test(n.data) ? ' ' : '');
+builtText.delete(n);
+}
+}
+function setAttr(el, name, v) { if (v == null) el.removeAttribute(name); else if (el.getAttribute(name) !== v) el.setAttribute(name, v); }
+function doMedia(el) {
+var b = builtAttr.get(el), k, to;
+if (el.tagName === 'IMG') {
+if (!b) { b = { src: el.getAttribute('src'), srcset: el.getAttribute('srcset') }; builtAttr.set(el, b); }
+to = rows.image[fileOf(b.src)];
+if (to) { setAttr(el, 'srcset', null); setAttr(el, 'src', to); }
+else { setAttr(el, 'src', b.src); setAttr(el, 'srcset', b.srcset); }
+return;
+}
+if (!b) {
+b = {};
+['src', 'data-src', 'data-src-phone', 'data-still', 'data-still-phone', 'poster'].forEach(function (a) { b[a] = el.getAttribute(a); });
+builtAttr.set(el, b);
+}
+k = fileOf(b['data-src'] || b.src);
+to = rows.video[k];
+if (to) {
+var still = rows.still[k] || null;
+setAttr(el, 'data-src-phone', null); setAttr(el, 'data-still-phone', null);
+if (b['data-src'] != null) setAttr(el, 'data-src', to);
+if (b['data-still'] != null || still) setAttr(el, 'data-still', still);
+if (b.poster != null || (still && b['data-still'] == null)) setAttr(el, 'poster', still);
+if (el.getAttribute('src') && el.getAttribute('src') !== to) { el.setAttribute('src', to); try { el.load(); if (el.autoplay || !el.paused) el.play().catch(function () {}); } catch (e) {} }
+if (still && el.style && /url\(/.test(el.style.backgroundImage || '')) el.style.backgroundImage = 'url("' + still + '")';
+} else {
+['data-src', 'data-src-phone', 'data-still', 'data-still-phone', 'poster'].forEach(function (a) { setAttr(el, a, b[a]); });
+}
+}
+function sweep(root) {
+if (!root) return;
+if (root.nodeType === 3) { if (root.parentElement && !skipped(root.parentElement)) doText(root); return; }
+if (root.nodeType !== 1 || skipped(root)) return;
+textNodes(root).forEach(doText);
+var m = root.querySelectorAll ? root.querySelectorAll('img, video') : [], i;
+if (root.tagName === 'IMG' || root.tagName === 'VIDEO') doMedia(root);
+for (i = 0; i < m.length; i++) if (!skipped(m[i])) doMedia(m[i]);
+}
+function any() { return Object.keys(rows.text).length || Object.keys(rows.image).length || Object.keys(rows.video).length; }
+var watching = false;
+function watch() {
+if (watching || !document.documentElement) return;
+watching = true;
+new MutationObserver(function (ms) {
+for (var i = 0; i < ms.length; i++) {
+var m = ms[i], j;
+if (m.type === 'characterData') sweep(m.target);
+else if (m.type === 'attributes') { if (!skipped(m.target)) doMedia(m.target); }
+else for (j = 0; j < m.addedNodes.length; j++) sweep(m.addedNodes[j]);
+}
+}).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['src', 'data-src', 'data-still'] });
+}
+function apply() { if (document.body) sweep(document.body); }
+if (any()) { watch(); apply(); }
+if (B.ready && B._ && B._.sb) {
+B._.sb.from('site_content').select('kind, k, v').eq('page', page).then(function (r) {
+if (r.error || !r.data) return;
+var fresh = JSON.stringify(r.data), old = null;
+try { old = localStorage.getItem(KEY); } catch (e) {}
+try { if (r.data.length) localStorage.setItem(KEY, fresh); else localStorage.removeItem(KEY); } catch (e) {}
+if (fresh === old || (!r.data.length && !old)) return;
+rows = take(r.data);
+watch(); apply();
+}, function () {});
+try {
+var host = location.hostname, dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+if (host !== 'localhost' && host !== '127.0.0.1' && !dnt) {
+var day = new Date().toISOString().slice(0, 10), first = false, ref = '';
+try { first = localStorage.getItem('bookd.visit') !== day; if (first) localStorage.setItem('bookd.visit', day); } catch (e) {}
+try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+if (ref === host.replace(/^www\./, '')) ref = '';
+B._.sb.rpc('log_visit', { p_path: /^[a-z0-9-]{1,40}$/.test(page) ? page : 'other', p_ref: ref, p_new: first }).then(function () {}, function () {});
+}
+} catch (e) {}
+}
+})();
+(function () {
 if (typeof document === 'undefined') return;
 var PICK = 'button,.btn,.btn-main,.btn-quiet,.k6book';
 var SKIP = '[aria-pressed],[aria-current],[role="tab"],[role="switch"],[aria-checked],.navmenu,.qf-day,.k6trk';
@@ -946,7 +1104,7 @@ document.head.appendChild(st);
 })();
 (function () {
 if (typeof document === 'undefined') return;
-if (/(^|\/)(login|account|admin|inbox|enter|waitlist|requests|messages|cancel|build)(\.html)?\/?$/i.test(location.pathname)) return;
+if (/(^|\/)(login|account|admin|inbox|enter|waitlist|requests|messages|cancel|build|studio)(\.html)?\/?$/i.test(location.pathname)) return;
 var tone = window.BOOKD.tone;
 var PAPER = 'assets/cf699f6d9a6dbdaeda4a3bf15b059089.webp';
 var INK = 'assets/4ee977fd2a36a4622cc8b5daf4397af7.webp';

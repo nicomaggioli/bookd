@@ -2199,3 +2199,50 @@ return invoke('booking-payout', { request_id: requestId });
 }
 };
 })();
+(function () {
+var B = window.BOOKD;
+if (!B || !B.ready) return;
+var _ = B._, sb = _.sb;
+var MEDIA = 'site-media', MAX = 52428800;
+var EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+B.site = {
+maxBytes: MAX,
+rows: function () {
+return _.guard(sb.from('site_content').select('page, kind, k, v, updated_at').order('page').then(function (r) {
+return _.bad(r) || { ok: true, rows: r.data || [] };
+}));
+},
+save: function (page, changes) {
+var put = [], drop = [];
+(changes || []).forEach(function (c) {
+if (!c || !c.kind || !c.k) return;
+if (c.v == null || String(c.v).trim() === '') drop.push(c); else put.push({ page: page, kind: c.kind, k: c.k, v: String(c.v).trim() });
+});
+var steps = [];
+if (put.length) steps.push(function () { return sb.from('site_content').upsert(put, { onConflict: 'page,kind,k' }); });
+drop.forEach(function (c) { steps.push(function () { return sb.from('site_content').delete().eq('page', page).eq('kind', c.kind).eq('k', c.k); }); });
+var run = steps.reduce(function (p, step) {
+return p.then(function (bad) { return bad || step().then(function (r) { return _.bad(r); }); });
+}, Promise.resolve(null));
+return _.guard(run.then(function (bad) { return bad || { ok: true }; }));
+},
+upload: function (page, file) {
+var ext = file && EXT[file.type];
+if (!ext) return Promise.resolve({ ok: false, code: 'type' });
+if (file.size > MAX) return Promise.resolve({ ok: false, code: 'tooBig' });
+var name = String(page).replace(/[^a-z0-9-]/g, '').slice(0, 40) + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+return _.guard(sb.storage.from(MEDIA).upload(name, file, { contentType: file.type, cacheControl: '31536000', upsert: false }).then(function (r) {
+if (r.error) {
+var m = String(r.error.message || '') + ' ' + String(r.error.statusCode || r.error.status || '');
+return { ok: false, code: /413|too large|exceeded/i.test(m) ? 'tooBig' : /mime|type/i.test(m) ? 'type' : /401|403|row-level|Unauthorized/i.test(m) ? 'forbidden' : 'unknown' };
+}
+return { ok: true, url: sb.storage.from(MEDIA).getPublicUrl(name).data.publicUrl };
+}));
+},
+stats: function (days) {
+return _.guard(sb.rpc('site_stats', { p_days: days || 30 }).then(function (r) {
+return _.bad(r) || { ok: true, stats: r.data || {} };
+}));
+}
+};
+})();
