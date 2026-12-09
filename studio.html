@@ -72,8 +72,11 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .card-body{padding:2px 16px 20px}
 .sub{margin-top:18px}
 .sub h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--faint)}
-.sub-fields{display:flex;flex-direction:column;gap:8px}
-.sub-fields.two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.grp{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:10px;border-radius:var(--r);background:var(--wash)}
+.grp.plain{padding:0;background:none}
+.grp.two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.grp:not(.plain):not(.two-up) .f:first-child textarea,.f[data-what="Headline"] textarea{font-weight:600}
+.tag{font-size:12px;font-weight:600;color:var(--faint)}
 .f{display:flex;flex-direction:column;gap:5px;min-width:0}
 .f:not(.changed) .f-top{display:none}
 .f-l{display:none}
@@ -132,7 +135,7 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .side-foot{margin-top:6px;padding-top:0}
 .nums.five{grid-template-columns:repeat(2,minmax(0,1fr))}
 .two{grid-template-columns:1fr}
-.sub-fields.two-up{grid-template-columns:1fr}
+.grp.two-up{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important}}</style>
 </head>
@@ -180,7 +183,7 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 <iframe id="scan" name="bookd-studio" title="" aria-hidden="true" tabindex="-1"></iframe>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=0d0498b0"></script>
+<script src="bookd-api.js?v=56c00d5a"></script>
 <script src="bookd-manage.js?v=529b197c"></script>
 <script>(function () {
 'use strict';
@@ -282,24 +285,55 @@ return;
 }
 draw();
 }
+var SECNAMES = {
+index: { top: 'Top of the page', intown: 'Meet the roster', how: 'How it works', 'how:before': 'The group chat', artists: 'For DJs' },
+roster: { wrap: 'Top of the page', lineup: 'Under the roster' },
+artists: { jh: 'Top of the page', 'deal:before': 'What a DJ sees before saying yes', deal: 'What it costs', jq: 'Questions', apply: 'Application form' },
+about: { ab: 'About' }, contact: { ct: 'Contact' }, waitlist: { env: 'Waitlist' }
+};
 function draw() {
-var box = $('fields'), p = page, list = units[p] || [], groups = [], by = {};
+var box = $('fields'), p = page, list = units[p] || [];
 box.textContent = '';
 if (!list.length) { box.appendChild(el('p', { class: 'msg', text: nowidow('That page didn’t open, so there is nothing to show. Try again in a moment.') })); $('count').textContent = ''; return; }
-list.forEach(function (u) { var g = u.where || 'Top of the page'; if (!by[g]) { by[g] = { name: g, text: [], media: [] }; groups.push(by[g]); } by[g][u.kind === 'text' ? 'text' : 'media'].push(u); });
-var KINDS = [['Headline', 'Headlines', false], ['Text', 'Text', false], ['Button', 'Buttons and links', true], ['Link', 'Buttons and links', true], ['Label', 'Form labels', true]];
+var secs = [], bySec = {}, names = SECNAMES[p] || {}, groups = [];
+list.forEach(function (u) { var s = bySec[u.sec]; if (!s) { s = bySec[u.sec] = { id: u.secId || '', head: u.secHead || '', items: [] }; secs.push(s); } s.items.push(u); });
+function secName(s, i) { var id = s.id.split('|'); return names[id[0]] || names[id[1]] || id[2] || s.head || (i === 0 ? 'Top of the page' : 'Part ' + (i + 1)); }
+function runsOf(items) {
+var runs = [], last = null;
+items.forEach(function (u) { if (u.kind !== 'text') return; if (!last || last.blk !== u.blk) { last = { blk: u.blk, items: [] }; runs.push(last); } last.items.push(u); });
+return runs;
+}
+secs.forEach(function (s, i) {
+var runs = runsOf(s.items), media = s.items.filter(function (u) { return u.kind !== 'text'; }), first = groups.length, cur = null;
+if (secs.length === 1 && runs.filter(function (r) { return r.blk >= 0; }).length >= 3) {
+runs.forEach(function (r) {
+if (r.blk >= 0 || !cur) { cur = { name: r.blk >= 0 ? r.items[0].k.replace(/\.$/, '').slice(0, 48) : 'Top of the page', runs: [], media: [] }; groups.push(cur); }
+cur.runs.push({ blk: -1, items: r.items });
+});
+if (groups[first]) groups[first].media = media; else groups.push({ name: secName(s, i), runs: [], media: media });
+} else if (runs.length > 8) {
+var all = [].concat.apply([], runs.map(function (r) { return r.items; })), at = -1, j, id = s.id.split('|');
+for (j = 1; j < all.length; j++) if (all[j].what === 'Headline') { at = j; break; }
+if (at > 0) {
+groups.push({ name: names[id[0] + ':before'] || names[id[1] + ':before'] || secName(s, i) + ', before the headline', runs: [{ blk: -1, items: all.slice(0, at) }], media: media });
+groups.push({ name: secName(s, i), runs: [{ blk: -1, items: all.slice(at) }], media: [] });
+} else groups.push({ name: secName(s, i), runs: [{ blk: -1, items: all }], media: media });
+} else groups.push({ name: secName(s, i), runs: runs, media: media });
+});
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function small(u) { return u.what === 'Button' || u.what === 'Link' || u.what === 'Label'; }
 groups.forEach(function (g, gi) {
-var pics = g.media.filter(function (u) { return u.kind === 'image'; }).length, vids = g.media.length - pics, sum = [];
-if (g.text.length) sum.push(plural(g.text.length, 'line', 'lines'));
+var lines = 0, pics = g.media.filter(function (u) { return u.kind === 'image'; }).length, vids = g.media.length - pics, sum = [];
+g.runs.forEach(function (r) { lines += r.items.length; });
+if (lines) sum.push(plural(lines, 'line', 'lines'));
 if (pics) sum.push(plural(pics, 'picture', 'pictures'));
 if (vids) sum.push(plural(vids, 'video', 'videos'));
-var body = el('div', { class: 'card-body' }), blocks = {};
-KINDS.forEach(function (k) {
-g.text.filter(function (u) { return u.what === k[0]; }).forEach(function (u) {
-if (!blocks[k[1]]) { blocks[k[1]] = el('div', { class: 'sub-fields' + (k[2] ? ' two-up' : '') }); body.appendChild(el('div', { class: 'sub' }, [el('h3', { text: k[1] }), blocks[k[1]]])); }
-blocks[k[1]].appendChild(textField(p, u));
-});
+var body = el('div', { class: 'card-body' });
+g.runs.forEach(function (r) {
+var boxed = r.blk >= 0 && r.items.length > 1 && g.runs.length > 1;
+var grp = el('div', { class: 'grp' + (boxed ? '' : ' plain') + (r.items.length > 1 && r.items.every(small) ? ' two-up' : '') });
+r.items.forEach(function (u) { grp.appendChild(textField(p, u)); });
+body.appendChild(grp);
 });
 if (g.media.length) { var grid = el('div', { class: 'media' }); g.media.forEach(function (u) { grid.appendChild(mediaField(p, u)); }); body.appendChild(el('div', { class: 'sub' }, [el('h3', { text: 'Pictures and videos' }), grid])); }
 var card = el('details', { class: 'card' }, [el('summary', {}, [el('h2', { text: g.name }), el('span', { class: 'sum', text: sum.join(', ') }), el('span', { class: 'dot', hidden: '' })]), body]);
@@ -328,8 +362,9 @@ mark(); grow(t);
 t.addEventListener('blur', function () { if (!t.value.trim()) { t.value = u.k; grow(t); } });
 ch = el('span', { class: 'f-ch', text: 'Changed' });
 reset = el('button', { class: 'f-reset', type: 'button', text: 'Put the original back', onclick: function () { t.value = u.k; setDraft(p, 'text', u.k, ''); mark(); grow(t); t.focus(); } });
-wrap = el('div', { class: 'f', 'data-find': (u.k + ' ' + (current(p, 'text', u.k) || '')).toLowerCase() }, [
-el('div', { class: 'f-top' }, [el('span', { class: 'f-l', text: u.what }), ch, reset]), t]);
+var TAG = { Button: 'Button', Link: 'Link', Label: 'Form label' }[u.what];
+wrap = el('div', { class: 'f', 'data-what': u.what, 'data-find': (u.k + ' ' + (current(p, 'text', u.k) || '')).toLowerCase() }, [
+el('div', { class: 'f-top' }, [el('span', { class: 'f-l', text: u.what }), ch, reset]), TAG ? el('span', { class: 'tag', text: TAG }) : null, t]);
 mark();
 return wrap;
 }
@@ -398,7 +433,7 @@ Array.prototype.forEach.call(card.querySelectorAll('[data-find]'), function (f) 
 var t = f.querySelector('textarea'), hay = f.getAttribute('data-find') + ' ' + (t ? t.value.toLowerCase() : ''), hit = !q || hay.indexOf(q) >= 0;
 f.hidden = !hit; all++; if (hit) { shown++; any = true; }
 });
-Array.prototype.forEach.call(card.querySelectorAll('.sub'), function (s) { s.hidden = !s.querySelector('[data-find]:not([hidden])'); });
+Array.prototype.forEach.call(card.querySelectorAll('.sub, .grp'), function (s) { s.hidden = !s.querySelector('[data-find]:not([hidden])'); });
 card.hidden = !any;
 if (q && any) card.open = true;
 });

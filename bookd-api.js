@@ -783,6 +783,27 @@ function norm(s) { return String(s || '').replace(/ /g, ' ').replace(/\s+/g, ' 
 function wordy(s) { return s.length >= 2 && /[A-Za-z]/.test(s); }
 function fileOf(u) { return String(u || '').split(/[?#]/)[0].split('/').pop(); }
 function skipped(el) { return !el || !el.closest || !!el.closest(SKIP); }
+function wordGroup(el) {
+if (!el || el.nodeType !== 1) return null;
+var head = /^H[1-4]$/.test(el.tagName), c, out = [];
+for (c = el.firstChild; c; c = c.nextSibling) {
+if (c.nodeType === 3) { if (/\S/.test(c.data.replace(/ /g, ' '))) { if (!head) return null; out.push(c); } continue; }
+if (c.nodeType !== 1) return null;
+if (c.tagName === 'BR') { if (!head) return null; continue; }
+if (c.tagName !== 'SPAN' || c.childNodes.length !== 1 || c.firstChild.nodeType !== 3) return null;
+out.push(c.firstChild);
+}
+return out.length >= 2 ? out : null;
+}
+function groupText(nodes) { return norm(nodes.map(function (n) { return n.data.replace(/​/g, ''); }).join(' ')); }
+function groupOf(n) {
+var pe = n.parentElement, g;
+if (!pe) return null;
+g = wordGroup(pe);
+if (g && g.indexOf(n) >= 0) return { el: pe, nodes: g };
+if (pe.tagName === 'SPAN' && pe.parentElement) { g = wordGroup(pe.parentElement); if (g && g.indexOf(n) >= 0) return { el: pe.parentElement, nodes: g }; }
+return null;
+}
 function textNodes(root) {
 var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
 while ((n = w.nextNode())) if (n.parentElement && !skipped(n.parentElement)) out.push(n);
@@ -808,23 +829,45 @@ el = all[i];
 if (skipped(el)) continue;
 if (el.tagName === 'IMG') {
 k = fileOf(el.getAttribute('src'));
-if (/^[0-9a-f]{32}\.(jpg|png|webp)$/.test(k) && !seen['i' + k]) { seen['i' + k] = 1; out.push({ kind: 'image', k: k, src: el.currentSrc || el.src, alt: el.alt || '', where: label(el) }); }
+if (/^[0-9a-f]{32}\.(jpg|png|webp)$/.test(k) && !seen['i' + k]) { seen['i' + k] = 1; out.push({ kind: 'image', k: k, src: el.currentSrc || el.src, alt: el.alt || '', where: label(el), _el: el }); }
 continue;
 }
 if (el.tagName === 'VIDEO') {
 k = fileOf(el.getAttribute('data-src') || el.getAttribute('src'));
 if (/^[0-9a-f]{32}\.(mp4|webm)$/.test(k) && !seen['v' + k]) {
 seen['v' + k] = 1;
-out.push({ kind: 'video', k: k, src: new URL(el.getAttribute('data-src') || el.getAttribute('src'), location.href).href, where: label(el) });
+out.push({ kind: 'video', k: k, src: new URL(el.getAttribute('data-src') || el.getAttribute('src'), location.href).href, where: label(el), _el: el });
 }
 continue;
 }
+var grp = wordGroup(el);
+if (grp) {
+k = groupText(grp);
+if (wordy(k) && !seen['t' + k]) { seen['t' + k] = 1; out.push({ kind: 'text', k: k, what: kindOf(el), where: label(el), _el: el }); }
+continue;
+}
+if (el.tagName === 'SPAN' && wordGroup(el.parentElement)) continue;
 for (c = el.firstChild; c; c = c.nextSibling) {
 if (c.nodeType !== 3) continue;
 k = norm(c.data);
-if (wordy(k) && !seen['t' + k]) { seen['t' + k] = 1; out.push({ kind: 'text', k: k, what: kindOf(el), where: label(el) }); }
+if (wordy(k) && !seen['t' + k]) { seen['t' + k] = 1; out.push({ kind: 'text', k: k, what: kindOf(el), where: label(el), _el: el }); }
 }
 }
+var main = body.querySelector('main'), secs = [], blks = [];
+function count(box) { var n = 0, j; for (j = 0; j < out.length; j++) if (box.contains(out[j]._el)) n++; return n; }
+out.forEach(function (u) {
+var e = u._el, s = e.closest('section'), q;
+if (!s) { for (q = e; q.parentElement && q.parentElement !== main && q.parentElement !== body; q = q.parentElement); s = q; }
+if (secs.indexOf(s) < 0) secs.push(s);
+u.sec = secs.indexOf(s);
+var h = s.querySelector('h1, h2, h3');
+u.secHead = h && !skipped(h) ? norm(textNodes(h).map(function (n) { return n.data; }).join(' ')).slice(0, 60) : '';
+u.secId = (s.id || '') + '|' + String(s.className || '').split(' ')[0] + '|' + (s.getAttribute('aria-label') || '');
+var best = null;
+for (q = e.parentElement; q && q !== s && s.contains(q); q = q.parentElement) { var n = count(q); if (n > 6) break; if (n >= 2) best = q; }
+if (best) { if (blks.indexOf(best) < 0) blks.push(best); u.blk = blks.indexOf(best); } else u.blk = -1;
+});
+out.forEach(function (u) { delete u._el; });
 return out;
 }
 B.content = { page: page, pages: PAGES.slice(), norm: norm, scan: scan, studio: inStudio };
@@ -839,7 +882,27 @@ var r = { text: {}, image: {}, video: {}, still: {} };
 return r;
 }
 try { rows = take(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+var builtGroup = new WeakMap();
+function doGroup(el, nodes) {
+var b = builtGroup.get(el), now = groupText(nodes), to, words, i, at = 0;
+if (b && now !== b.k && now !== norm(rows.text[b.k] || b.k)) b = undefined;
+var k = b ? b.k : now;
+to = rows.text[k];
+if (to === undefined) {
+if (!b) return;
+to = b.k; builtGroup.delete(el);
+} else if (!b) { b = { k: k, counts: nodes.map(function (n) { return norm(n.data).split(' ').length; }) }; builtGroup.set(el, b); }
+if (now === norm(to)) return;
+words = norm(to).split(' ');
+for (i = 0; i < nodes.length; i++) {
+var take = i < nodes.length - 1 ? b.counts[i] : words.length, w = words.slice(at, at + take).join(' ') || '​';
+at += take;
+if (nodes[i].data !== w) nodes[i].data = w;
+}
+}
 function doText(n) {
+var grp = groupOf(n);
+if (grp) { doGroup(grp.el, grp.nodes); return; }
 var was = builtText.get(n), now = norm(n.data), to;
 if (was !== undefined && now !== norm(rows.text[was] || was) && now !== was) { was = undefined; builtText.delete(n); }
 var k = was !== undefined ? was : now;
