@@ -2244,6 +2244,16 @@ return _.guard(sb.from('site_content_log').select('id, at, by_name, page, kind, 
 return _.bad(r) || { ok: true, rows: r.data || [] };
 }));
 },
+messages: function () {
+return _.guard(sb.from('contact_messages').select('id, name, email, who, message, created_at').order('created_at', { ascending: false }).limit(300).then(function (r) {
+return _.bad(r) || { ok: true, rows: r.data || [] };
+}));
+},
+waitlist: function () {
+return _.guard(sb.from('waitlist').select('id, email, who, created_at').order('created_at', { ascending: false }).limit(5000).then(function (r) {
+return _.bad(r) || { ok: true, rows: r.data || [] };
+}));
+},
 stats: function (days) {
 return _.guard(sb.rpc('site_stats', { p_days: days || 30 }).then(function (r) {
 return _.bad(r) || { ok: true, stats: r.data || {} };

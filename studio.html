@@ -115,6 +115,16 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .day{margin:30px 0 4px;font-size:15px;font-weight:700;letter-spacing:-0.01em}
 .h{margin-top:8px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r)}
 .h-top{display:flex;align-items:center;gap:10px}
+.h-msg{margin-top:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.h.new{border-color:var(--ink)}
+.extra{margin-top:34px}
+.extra-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.extra-top h2{flex:1 1 auto;font-size:15px;font-weight:700;letter-spacing:-0.01em}
+.people{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r)}
+.people li{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;font-size:14px}
+.people li + li{border-top:1px solid var(--line)}
+.people b{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.people span{color:var(--faint);white-space:nowrap}
 .h-top p{flex:1 1 auto;font-size:13.5px;color:var(--soft)}
 .h-top b{color:var(--ink);font-weight:600}
 .h-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
@@ -170,6 +180,8 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 <div id="nav" hidden>
 <div class="side-h">Pages</div>
 <div class="side-nav" role="group" aria-label="Page" id="pages"></div>
+<div class="side-h">Inbox</div>
+<div class="side-nav"><button class="chip" type="button" id="tab-messages" aria-pressed="false">Messages</button></div>
 <div class="side-h">Numbers</div>
 <div class="side-nav"><button class="chip" type="button" id="tab-stats" aria-pressed="false">Analytics</button></div>
 <div class="side-h">Changes</div>
@@ -198,6 +210,10 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 <span class="count" id="count" role="status"></span>
 </div>
 <div id="fields"></div>
+<div id="extra"></div>
+</section>
+<section id="p-messages" hidden>
+<div id="messages"></div>
 </section>
 <section id="p-history" hidden>
 <div id="history"></div>
@@ -222,7 +238,7 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=fe26dc33"></script>
-<script src="bookd-manage.js?v=63fafce6"></script>
+<script src="bookd-manage.js?v=9f05c5fe"></script>
 <script>(function () {
 'use strict';
 var B = window.BOOKD, $ = function (id) { return document.getElementById(id); };
@@ -285,10 +301,10 @@ box.appendChild(el('button', { class: 'chip', type: 'button', 'aria-pressed': p[
 [document.createTextNode(p[1]), dirtyOn(p[0]) ? el('span', { class: 'dot', 'aria-hidden': 'true' }) : null, dirtyOn(p[0]) ? el('span', { class: 'vh', text: ' (changes not published)' }) : null]));
 });
 $('open').href = PAGES.filter(function (p) { return p[0] === page; })[0][2];
-$('h').textContent = showing === 'site' ? PAGES.filter(function (p) { return p[0] === page; })[0][1] : showing === 'history' ? 'History' : 'Analytics';
+$('h').textContent = showing === 'site' ? PAGES.filter(function (p) { return p[0] === page; })[0][1] : showing === 'history' ? 'History' : showing === 'messages' ? 'Messages' : 'Analytics';
 }
 function start() {
-chips(); ranges();
+chips(); ranges(); countNew();
 B.site.rows().then(function (r) {
 if (!r.ok) { $('fields').appendChild(el('p', { class: 'msg', text: fail(r.code) })); return; }
 r.rows.forEach(function (x) { saved[x.page] = saved[x.page] || shape(); if (saved[x.page][x.kind]) saved[x.page][x.kind][x.k] = x.v; });
@@ -348,6 +364,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 $('preview').addEventListener('click', function () { preview(page); });
 function grow(t) { t.style.height = 'auto'; t.style.height = Math.max(48, t.scrollHeight) + 'px'; }
 function show() {
+people();
 if (!loadedRows) return;
 var box = $('fields'), p = page;
 $('find').value = '';
@@ -584,12 +601,78 @@ var site = which === 'site';
 showing = which;
 $('tab-stats').setAttribute('aria-pressed', which === 'stats' ? 'true' : 'false');
 $('tab-history').setAttribute('aria-pressed', which === 'history' ? 'true' : 'false');
-$('p-site').hidden = !site; $('p-stats').hidden = which !== 'stats'; $('p-history').hidden = which !== 'history';
+$('tab-messages').setAttribute('aria-pressed', which === 'messages' ? 'true' : 'false');
+$('p-site').hidden = !site; $('p-stats').hidden = which !== 'stats'; $('p-history').hidden = which !== 'history'; $('p-messages').hidden = which !== 'messages';
 $('main').className = which === 'stats' ? 'view wide' : 'view';
 $('preview').hidden = !site;
 chips();
 if (which === 'stats') stats();
 if (which === 'history') history();
+if (which === 'messages') messages();
+}
+$('tab-messages').addEventListener('click', function () { if (showing !== 'messages') tab('messages'); });
+var WHO = { host: 'Booking a DJ', dj: 'A DJ', agent: 'An agent or manager', collab: 'Collaboration', other: 'Something else' };
+var SEEN = 'bookd.studio.messages';
+function newDot(n) {
+var b = $('tab-messages'); b.textContent = 'Messages';
+if (n) { b.appendChild(el('span', { class: 'dot', 'aria-hidden': 'true' })); b.appendChild(el('span', { class: 'vh', text: ' (' + n + ' new)' })); }
+}
+function lastSeen() { try { return localStorage.getItem(SEEN) || ''; } catch (e) { return ''; } }
+function messages() {
+var box = $('messages');
+box.textContent = ''; box.appendChild(el('p', { class: 'msg quiet', role: 'status', text: 'Loading' }));
+B.site.messages().then(function (r) {
+if (showing !== 'messages') return;
+box.textContent = '';
+if (!r.ok) { box.appendChild(el('p', { class: 'msg', text: nowidow(fail(r.code)) })); return; }
+if (!r.rows.length) { box.appendChild(el('p', { class: 'msg quiet', text: nowidow('No messages yet. Anything sent from the Contact page shows up here, as well as in your email.') })); return; }
+var seen = lastSeen(), lastDay = '';
+r.rows.forEach(function (x) {
+var d = dayName(x.created_at), fresh = !seen || x.created_at > seen;
+if (d !== lastDay) { lastDay = d; box.appendChild(el('h2', { class: 'day', text: d })); }
+var when = new Date(x.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+var top = el('p', {}, [el('b', { text: x.name }), document.createTextNode(' · ' + (WHO[x.who] || 'Something else') + ' · ' + when + (fresh ? ' · New' : ''))]);
+var reply = el('a', { class: 'btn sm', href: 'mailto:' + encodeURIComponent(x.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Your note to BOOKD'), text: 'Reply' });
+box.appendChild(el('div', { class: 'h' + (fresh ? ' new' : '') }, [el('div', { class: 'h-top' }, [top, reply]), el('p', { class: 'h-msg', text: x.message }), el('p', { class: 'm-note', text: x.email })]));
+});
+try { localStorage.setItem(SEEN, r.rows[0].created_at); } catch (e) {}
+newDot(0);
+});
+}
+function countNew() {
+B.site.messages().then(function (r) {
+if (!r.ok || showing === 'messages') return;
+var seen = lastSeen();
+newDot(seen ? r.rows.filter(function (x) { return x.created_at > seen; }).length : r.rows.length);
+});
+}
+function people() {
+var box = $('extra'), asked = page;
+box.textContent = '';
+if (page !== 'waitlist') return;
+B.site.waitlist().then(function (r) {
+if (page !== asked || showing !== 'site') return;
+box.textContent = '';
+var rows = r.ok ? r.rows : [], n = rows.length;
+var head = el('div', { class: 'extra-top' }, [el('h2', { text: r.ok ? (n === 1 ? '1 person on the waitlist' : n + ' people on the waitlist') : 'People on the waitlist' })]);
+var wrap = el('section', { class: 'extra' }, [head]);
+box.appendChild(wrap);
+if (!r.ok) { wrap.appendChild(el('p', { class: 'm-note', text: nowidow(fail(r.code)) })); return; }
+if (!n) { wrap.appendChild(el('p', { class: 'm-note', text: nowidow('Nobody has joined yet. Every email left on the Waitlist page shows up here.') })); return; }
+var copy = el('button', { class: 'btn sm', type: 'button', text: 'Copy the emails', onclick: function () {
+var text = rows.map(function (x) { return x.email; }).join(', ');
+(navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { copy.textContent = 'Copied'; }, function () { copy.textContent = 'Couldn’t copy'; }).then(function () { setTimeout(function () { copy.textContent = 'Copy the emails'; }, 2000); });
+} });
+var file = 'Email,Who,Joined\n' + rows.map(function (x) { return '"' + (/^[=+\-@]/.test(x.email) ? "'" : '') + String(x.email).replace(/"/g, '""') + '",' + (x.who === 'dj' ? 'DJ' : 'Host') + ',' + String(x.created_at).slice(0, 10); }).join('\n') + '\n';
+var down = el('a', { class: 'btn sm', href: URL.createObjectURL(new Blob([file], { type: 'text/csv' })), download: 'bookd-waitlist.csv', text: 'Download the list' });
+head.appendChild(copy); head.appendChild(down);
+var ul = el('ul', { class: 'people' });
+rows.forEach(function (x) {
+var a = new Date(x.created_at);
+ul.appendChild(el('li', {}, [el('b', { text: x.email }), el('span', { text: x.who === 'dj' ? 'DJ' : 'Host' }), el('span', { text: a.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) })]));
+});
+wrap.appendChild(ul);
+});
 }
 $('tab-stats').addEventListener('click', function () { if (showing !== 'stats') tab('stats'); });
 $('tab-history').addEventListener('click', function () { if (showing !== 'history') tab('history'); });
