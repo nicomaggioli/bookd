@@ -2239,6 +2239,11 @@ return { ok: false, code: /413|too large|exceeded/i.test(m) ? 'tooBig' : /mime|t
 return { ok: true, url: sb.storage.from(MEDIA).getPublicUrl(name).data.publicUrl };
 }));
 },
+history: function () {
+return _.guard(sb.from('site_content_log').select('id, at, by_name, page, kind, k, was, became').order('at', { ascending: false }).order('id', { ascending: false }).limit(300).then(function (r) {
+return _.bad(r) || { ok: true, rows: r.data || [] };
+}));
+},
 stats: function (days) {
 return _.guard(sb.rpc('site_stats', { p_days: days || 30 }).then(function (r) {
 return _.bad(r) || { ok: true, stats: r.data || {} };
