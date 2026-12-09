@@ -2245,7 +2245,20 @@ return _.bad(r) || { ok: true, rows: r.data || [] };
 }));
 },
 messages: function () {
-return _.guard(sb.from('contact_messages').select('id, name, email, who, message, created_at').order('created_at', { ascending: false }).limit(300).then(function (r) {
+return _.guard(sb.from('contact_messages').select('id, name, email, who, message, created_at, handled_at').order('created_at', { ascending: false }).limit(300).then(function (r) {
+return _.bad(r) || { ok: true, rows: r.data || [] };
+}));
+},
+handled: function (id, yes) {
+return _.guard(sb.rpc('set_message_handled', { p_id: id, p_handled: yes !== false }).then(function (r) { return _.bad(r) || { ok: true }; }));
+},
+applications: function () {
+return _.guard(sb.from('dj_applications').select('id, name, home_city, status, created_at').order('created_at', { ascending: false }).limit(300).then(function (r) {
+return _.bad(r) || { ok: true, rows: r.data || [] };
+}));
+},
+bookings: function () {
+return _.guard(sb.from('booking_requests').select('id, dj_name, host_name, party_date, place, guests, budget, fee, status, closed_by, deposit_paid_at, balance_paid_at, created_at, updated_at').order('updated_at', { ascending: false }).limit(300).then(function (r) {
 return _.bad(r) || { ok: true, rows: r.data || [] };
 }));
 },

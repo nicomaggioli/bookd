@@ -774,7 +774,7 @@ window.addEventListener('load', apply);
 (function () {
 var B = window.BOOKD;
 if (typeof document === 'undefined' || !B) return;
-var PAGES = ['index', 'roster', 'about', 'artists', 'contact', 'waitlist'];
+var PAGES = ['index', 'roster', 'about', 'artists', 'contact', 'waitlist', 'terms'];
 var page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
 var inStudio = false;
 var inPreview = false, previewRows = null;

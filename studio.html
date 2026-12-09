@@ -117,6 +117,23 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .h-top{display:flex;align-items:center;gap:10px}
 .h-msg{margin-top:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .h.new{border-color:var(--ink)}
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.tile{display:flex;flex-direction:column;gap:4px;min-width:0;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r);background:#ffffff;text-align:left;cursor:pointer}
+.tile:hover{border-color:#c9c9c9;background:var(--wash)}
+.tile span{font-size:13px;font-weight:600;color:var(--soft)}
+.tile b{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.02em}
+.tile.hot b{color:var(--red)}
+.tile em{font-style:normal;font-size:13.5px;color:var(--faint)}
+.note-row{display:flex;align-items:center;gap:10px;margin-top:22px;padding:12px 16px;border-radius:var(--r);background:var(--wash)}
+.note-row p{flex:1 1 auto;font-size:14px}
+.h.done{background:var(--wash);border-color:transparent}
+.h.done .h-msg{color:var(--soft)}
+.h-btns{display:flex;gap:6px}
+.older{margin-top:26px}
+.older > summary{font-size:14px;font-weight:600;color:var(--soft);cursor:pointer}
+.pill{flex:none;padding:3px 9px;border-radius:999px;background:var(--wash);font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
+.pill.go{background:var(--red);color:#ffffff}
+.pill.ok{background:var(--ink);color:#ffffff}
 .extra{margin-top:34px}
 .extra-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
 .extra-top h2{flex:1 1 auto;font-size:15px;font-weight:700;letter-spacing:-0.01em}
@@ -159,6 +176,7 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .fine{margin-top:16px;font-size:13.5px;color:var(--faint)}
 #scan{position:fixed;left:-20000px;top:0;width:1440px;height:900px;border:0;visibility:hidden}
 @media (max-width:820px){
+.home{grid-template-columns:1fr}
 .shell{grid-template-columns:1fr}
 .side{position:static;height:auto;padding:14px;border-right:0;border-bottom:1px solid var(--line)}
 .side-brand{padding-bottom:10px}
@@ -178,10 +196,11 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 <aside class="side">
 <div class="side-brand">BOOKD</div>
 <div id="nav" hidden>
+<div class="side-nav"><button class="chip" type="button" id="tab-home" aria-pressed="true">Overview</button></div>
 <div class="side-h">Pages</div>
 <div class="side-nav" role="group" aria-label="Page" id="pages"></div>
 <div class="side-h">Inbox</div>
-<div class="side-nav"><button class="chip" type="button" id="tab-messages" aria-pressed="false">Messages</button></div>
+<div class="side-nav"><button class="chip" type="button" id="tab-messages" aria-pressed="false">Messages</button><button class="chip" type="button" id="tab-bookings" aria-pressed="false">Bookings</button></div>
 <div class="side-h">Numbers</div>
 <div class="side-nav"><button class="chip" type="button" id="tab-stats" aria-pressed="false">Analytics</button></div>
 <div class="side-h">Changes</div>
@@ -204,7 +223,13 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 <h1 id="h" tabindex="-1">Your site</h1>
 <div id="gate"><p class="msg quiet" id="gate-msg" role="status">Loading</p></div>
 <div id="app" hidden>
-<section id="p-site">
+<section id="p-home">
+<div id="home"></div>
+</section>
+<section id="p-bookings" hidden>
+<div id="bookings"></div>
+</section>
+<section id="p-site" hidden>
 <div class="tools">
 <input class="search" type="search" id="find" placeholder="Find a line" aria-label="Find a line on this page">
 <span class="count" id="count" role="status"></span>
@@ -237,13 +262,13 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 </div>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=fe26dc33"></script>
-<script src="bookd-manage.js?v=9f05c5fe"></script>
+<script src="bookd-api.js?v=0492d853"></script>
+<script src="bookd-manage.js?v=a873f61d"></script>
 <script>(function () {
 'use strict';
 var B = window.BOOKD, $ = function (id) { return document.getElementById(id); };
 var GATE = '3c9476c5cc468daff8e2207fb3ae7306f4b00aa5a5c9d17fa0042f1238cd67b1';
-var PAGES = [['index', 'Home', 'index.html'], ['roster', 'The roster', 'roster.html'], ['about', 'About', 'about.html'], ['artists', 'For artists', 'artists.html'], ['contact', 'Contact', 'contact.html'], ['waitlist', 'Waitlist', 'waitlist.html']];
+var PAGES = [['index', 'Home', 'index.html'], ['roster', 'The roster', 'roster.html'], ['about', 'About', 'about.html'], ['artists', 'For artists', 'artists.html'], ['contact', 'Contact', 'contact.html'], ['waitlist', 'Waitlist', 'waitlist.html'], ['terms', 'Terms', 'terms.html']];
 var FAIL = { signedOut: 'You were logged out. Log in again, then publish.', forbidden: 'This account can’t change the site.', offline: 'You look offline. Nothing was saved.', type: 'That file type doesn’t work here. Use a JPG, PNG or WebP picture, or an MP4 or WebM video.', tooBig: 'That file is over 50 MB. Export a smaller one and try again.' };
 function fail(code) { return FAIL[code] || 'That didn’t go through. Nothing was lost, try again.'; }
 function el(tag, attrs, kids) {
@@ -272,7 +297,7 @@ $('out').addEventListener('click', function () { if (dirtyCount() && !confirmLea
 var saved = {};
 var draft = {};
 var units = {};
-var page = 'index', busy = false, loadedRows = false, showing = 'site';
+var page = 'index', busy = false, loadedRows = false, showing = 'home';
 function shape() { return { text: {}, image: {}, video: {}, still: {} }; }
 function dirtyCount() { var n = 0; Object.keys(draft).forEach(function (p) { ['text', 'image', 'video'].forEach(function (k) { n += Object.keys(draft[p][k]).length; }); }); return n; }
 function dirtyOn(p) { var d = draft[p]; return d ? Object.keys(d.text).length + Object.keys(d.image).length + Object.keys(d.video).length : 0; }
@@ -301,14 +326,14 @@ box.appendChild(el('button', { class: 'chip', type: 'button', 'aria-pressed': p[
 [document.createTextNode(p[1]), dirtyOn(p[0]) ? el('span', { class: 'dot', 'aria-hidden': 'true' }) : null, dirtyOn(p[0]) ? el('span', { class: 'vh', text: ' (changes not published)' }) : null]));
 });
 $('open').href = PAGES.filter(function (p) { return p[0] === page; })[0][2];
-$('h').textContent = showing === 'site' ? PAGES.filter(function (p) { return p[0] === page; })[0][1] : showing === 'history' ? 'History' : showing === 'messages' ? 'Messages' : 'Analytics';
+$('h').textContent = showing === 'site' ? PAGES.filter(function (p) { return p[0] === page; })[0][1] : { home: 'Your site', history: 'History', messages: 'Messages', bookings: 'Bookings', stats: 'Analytics' }[showing];
 }
 function start() {
-chips(); ranges(); countNew();
+chips(); ranges(); countNew(); tab('home');
 B.site.rows().then(function (r) {
 if (!r.ok) { $('fields').appendChild(el('p', { class: 'msg', text: fail(r.code) })); return; }
 r.rows.forEach(function (x) { saved[x.page] = saved[x.page] || shape(); if (saved[x.page][x.kind]) saved[x.page][x.kind][x.k] = x.v; });
-loadedRows = true; show();
+loadedRows = true; if (showing === 'site') show();
 });
 }
 var scanToken = 0;
@@ -380,7 +405,7 @@ var SECNAMES = {
 index: { top: 'Top of the page', intown: 'Meet the roster', how: 'How it works', 'how:before': 'The group chat', artists: 'For DJs' },
 roster: { wrap: 'Top of the page', lineup: 'Under the roster' },
 artists: { jh: 'Top of the page', 'deal:before': 'What a DJ sees before saying yes', deal: 'What it costs', jq: 'Questions', apply: 'Application form' },
-about: { ab: 'About' }, contact: { ct: 'Contact' }, waitlist: { env: 'Waitlist' }
+about: { ab: 'About' }, contact: { ct: 'Contact' }, waitlist: { env: 'Waitlist' }, terms: {}
 };
 function draw() {
 var box = $('fields'), p = page, list = units[p] || [];
@@ -388,7 +413,7 @@ box.textContent = '';
 if (!list.length) { box.appendChild(el('p', { class: 'msg', text: nowidow('That page didn’t open, so there is nothing to show. Try again in a moment.') })); $('count').textContent = ''; return; }
 var secs = [], bySec = {}, names = SECNAMES[p] || {}, groups = [];
 list.forEach(function (u) { var s = bySec[u.sec]; if (!s) { s = bySec[u.sec] = { id: u.secId || '', head: u.secHead || '', items: [] }; secs.push(s); } s.items.push(u); });
-function secName(s, i) { var id = s.id.split('|'); return names[id[0]] || names[id[1]] || id[2] || s.head || (i === 0 ? 'Top of the page' : 'Part ' + (i + 1)); }
+function secName(s, i) { var id = s.id.split('|'); return names[id[0]] || names[id[1]] || id[2] || s.head || (i === 0 ? 'Top of the page' : i === secs.length - 1 ? 'Bottom of the page' : 'Part ' + (i + 1)); }
 function runsOf(items) {
 var runs = [], last = null;
 items.forEach(function (u) { if (u.kind !== 'text') return; if (!last || last.blk !== u.blk) { last = { blk: u.blk, items: [] }; runs.push(last); } last.items.push(u); });
@@ -602,6 +627,9 @@ showing = which;
 $('tab-stats').setAttribute('aria-pressed', which === 'stats' ? 'true' : 'false');
 $('tab-history').setAttribute('aria-pressed', which === 'history' ? 'true' : 'false');
 $('tab-messages').setAttribute('aria-pressed', which === 'messages' ? 'true' : 'false');
+$('tab-home').setAttribute('aria-pressed', which === 'home' ? 'true' : 'false');
+$('tab-bookings').setAttribute('aria-pressed', which === 'bookings' ? 'true' : 'false');
+$('p-home').hidden = which !== 'home'; $('p-bookings').hidden = which !== 'bookings';
 $('p-site').hidden = !site; $('p-stats').hidden = which !== 'stats'; $('p-history').hidden = which !== 'history'; $('p-messages').hidden = which !== 'messages';
 $('main').className = which === 'stats' ? 'view wide' : 'view';
 $('preview').hidden = !site;
@@ -609,42 +637,121 @@ chips();
 if (which === 'stats') stats();
 if (which === 'history') history();
 if (which === 'messages') messages();
+if (which === 'home') home();
+if (which === 'bookings') bookings();
+window.scrollTo(0, 0);
+}
+$('tab-home').addEventListener('click', function () { if (showing !== 'home') tab('home'); });
+$('tab-bookings').addEventListener('click', function () { if (showing !== 'bookings') tab('bookings'); });
+function weekAgo() { return new Date(Date.now() - 7 * 864e5).toISOString(); }
+function home() {
+var box = $('home');
+box.textContent = ''; box.appendChild(el('p', { class: 'msg quiet', role: 'status', text: 'Loading' }));
+Promise.all([B.site.messages(), B.site.applications(), B.site.bookings(), B.site.waitlist(), B.site.stats(7)]).then(function (r) {
+if (showing !== 'home') return;
+box.textContent = '';
+var since = weekAgo(), grid = el('div', { class: 'home' });
+function rows(x) { return x && x.ok ? x.rows : null; }
+function tile(label, n, sub, hot, go) {
+grid.appendChild(el('button', { class: 'tile' + (hot && n ? ' hot' : ''), type: 'button', onclick: go }, [el('span', { text: label }), el('b', { text: n == null ? '?' : num(n) }), el('em', { text: n == null ? 'Couldn’t load this one.' : sub })]));
+}
+var m = rows(r[0]), a = rows(r[1]), b = rows(r[2]), w = rows(r[3]), s = r[4] && r[4].ok ? r[4].stats : null;
+var open = m && m.filter(function (x) { return !x.handled_at; }).length;
+tile('Messages to answer', open, m && (open ? 'From the Contact page.' : 'All caught up.'), true, function () { tab('messages'); });
+var wait = a && a.filter(function (x) { return x.status === 'pending'; }).length;
+tile('DJ applications waiting', wait, a && (wait ? 'Opens the Roster dashboard.' : 'None waiting.'), true, function () { location.href = 'admin.html#applications'; });
+var live = b && b.filter(function (x) { return x.status !== 'closed'; }).length, fresh = b && b.filter(function (x) { return x.created_at > since; }).length;
+tile('Open booking requests', live, b && (fresh + ' new this week.'), false, function () { tab('bookings'); });
+var joined = w && w.filter(function (x) { return x.created_at > since; }).length;
+tile('People on the waitlist', w && w.length, w && (joined + ' joined this week.'), false, function () { page = 'waitlist'; tab('site'); show(); });
+tile('Visitors this week', s && s.visitors, s && (num(s.views) + ' page views.'), false, function () { days = 7; ranges(); tab('stats'); });
+var n = dirtyCount();
+tile('Changes not published', n, n ? 'Publish them from the top bar.' : 'Everything is published.', true, function () { var p = Object.keys(draft).filter(dirtyOn)[0]; if (p) { page = p; tab('site'); show(); } else tab('history'); });
+box.appendChild(grid);
+});
+}
+function money(n) { return '$' + num(n); }
+function standing(x) {
+if (x.status === 'closed') return ['Closed' + (x.closed_by === 'host' ? ' by the host' : x.closed_by === 'dj' ? ' by the DJ' : x.closed_by === 'admin' ? ' by BOOKD' : ''), ''];
+if (x.status === 'paid') return ['Paid in full', 'ok'];
+if (x.status === 'booked') return ['Booked, deposit paid', 'ok'];
+if (x.status === 'accepted') return ['Agreed, not paid yet', 'go'];
+if (x.status === 'offer') return ['Price sent, waiting on the host', ''];
+return ['Asked, waiting on the DJ', ''];
+}
+function bookings() {
+var box = $('bookings');
+box.textContent = ''; box.appendChild(el('p', { class: 'msg quiet', role: 'status', text: 'Loading' }));
+B.site.bookings().then(function (r) {
+if (showing !== 'bookings') return;
+box.textContent = '';
+if (!r.ok) { box.appendChild(el('p', { class: 'msg', text: nowidow(fail(r.code)) })); return; }
+if (!r.rows.length) { box.appendChild(el('p', { class: 'msg quiet', text: nowidow('No booking requests yet. Every request a host sends a DJ shows up here, with where it stands.') })); return; }
+var count = { open: 0, agreed: 0, paid: 0, closed: 0 }, nums = el('div', { class: 'nums five', style: 'grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px' });
+r.rows.forEach(function (x) { count[x.status === 'closed' ? 'closed' : x.status === 'booked' || x.status === 'paid' ? 'paid' : x.status === 'accepted' ? 'agreed' : 'open']++; });
+[[count.open, 'Being talked over'], [count.agreed, 'Agreed'], [count.paid, 'Booked or paid'], [count.closed, 'Closed']].forEach(function (n) { nums.appendChild(el('div', { class: 'num' }, [el('b', { text: num(n[0]) }), el('span', { text: n[1] })])); });
+box.appendChild(nums);
+box.appendChild(el('p', { class: 'fine', text: nowidow('This list is to read only. The chat stays between the host and the DJ.') }));
+r.rows.forEach(function (x) {
+var st = standing(x), d = String(x.party_date).split('-'), night = new Date(+d[0], +d[1] - 1, +d[2]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+var bits = [night, x.place];
+if (x.guests) bits.push(num(x.guests) + ' guests');
+if (x.fee) bits.push('Price ' + money(x.fee)); else if (x.budget) bits.push('Budget ' + money(x.budget));
+var top = el('p', {}, [el('b', { text: (x.host_name || 'A host') + ' asked ' + (x.dj_name || 'a DJ') })]);
+box.appendChild(el('div', { class: 'h' + (x.status === 'closed' ? ' done' : '') }, [el('div', { class: 'h-top' }, [top, el('span', { class: 'pill' + (st[1] ? ' ' + st[1] : ''), text: st[0] })]),
+el('p', { class: 'h-msg', text: bits.join(' · ') }), el('p', { class: 'm-note', text: 'Last change ' + dayName(x.updated_at).replace(/^T/, 't').replace(/^Y/, 'y') + '.' })]));
+});
+});
 }
 $('tab-messages').addEventListener('click', function () { if (showing !== 'messages') tab('messages'); });
 var WHO = { host: 'Booking a DJ', dj: 'A DJ', agent: 'An agent or manager', collab: 'Collaboration', other: 'Something else' };
-var SEEN = 'bookd.studio.messages';
 function newDot(n) {
 var b = $('tab-messages'); b.textContent = 'Messages';
-if (n) { b.appendChild(el('span', { class: 'dot', 'aria-hidden': 'true' })); b.appendChild(el('span', { class: 'vh', text: ' (' + n + ' new)' })); }
+if (n) { b.appendChild(el('span', { class: 'dot', 'aria-hidden': 'true' })); b.appendChild(el('span', { class: 'vh', text: ' (' + n + ' to answer)' })); }
 }
-function lastSeen() { try { return localStorage.getItem(SEEN) || ''; } catch (e) { return ''; } }
 function messages() {
 var box = $('messages');
 box.textContent = ''; box.appendChild(el('p', { class: 'msg quiet', role: 'status', text: 'Loading' }));
-B.site.messages().then(function (r) {
+Promise.all([B.site.messages(), B.site.applications()]).then(function (both) {
 if (showing !== 'messages') return;
+var r = both[0], apps = both[1].ok ? both[1].rows.filter(function (x) { return x.status === 'pending'; }) : [];
 box.textContent = '';
+if (apps.length) {
+var who = apps.slice(0, 3).map(function (x) { return x.name; }).join(', ') + (apps.length > 3 ? ' and ' + (apps.length - 3) + ' more' : '');
+box.appendChild(el('div', { class: 'note-row' }, [el('p', {}, [el('b', { text: apps.length === 1 ? '1 DJ application is waiting' : apps.length + ' DJ applications are waiting' }), document.createTextNode(': ' + who + '.')]),
+el('a', { class: 'btn sm', href: 'admin.html#applications', text: 'Open applications' })]));
+}
 if (!r.ok) { box.appendChild(el('p', { class: 'msg', text: nowidow(fail(r.code)) })); return; }
 if (!r.rows.length) { box.appendChild(el('p', { class: 'msg quiet', text: nowidow('No messages yet. Anything sent from the Contact page shows up here, as well as in your email.') })); return; }
-var seen = lastSeen(), lastDay = '';
-r.rows.forEach(function (x) {
-var d = dayName(x.created_at), fresh = !seen || x.created_at > seen;
-if (d !== lastDay) { lastDay = d; box.appendChild(el('h2', { class: 'day', text: d })); }
-var when = new Date(x.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-var top = el('p', {}, [el('b', { text: x.name }), document.createTextNode(' · ' + (WHO[x.who] || 'Something else') + ' · ' + when + (fresh ? ' · New' : ''))]);
+var open = r.rows.filter(function (x) { return !x.handled_at; }), done = r.rows.filter(function (x) { return !!x.handled_at; });
+newDot(open.length);
+function card(x) {
+var when = dayName(x.created_at) + ', ' + new Date(x.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+var top = el('p', {}, [el('b', { text: x.name }), document.createTextNode(' · ' + (WHO[x.who] || 'Something else') + ' · ' + when)]);
 var reply = el('a', { class: 'btn sm', href: 'mailto:' + encodeURIComponent(x.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Your note to BOOKD'), text: 'Reply' });
-box.appendChild(el('div', { class: 'h' + (fresh ? ' new' : '') }, [el('div', { class: 'h-top' }, [top, reply]), el('p', { class: 'h-msg', text: x.message }), el('p', { class: 'm-note', text: x.email })]));
+var mark = el('button', { class: 'btn sm' + (x.handled_at ? '' : ' ink'), type: 'button', text: x.handled_at ? 'Not handled' : 'Mark as handled' });
+mark.addEventListener('click', function () {
+if (mark.getAttribute('aria-busy')) return;
+mark.setAttribute('aria-busy', 'true');
+B.site.handled(x.id, !x.handled_at).then(function (res) {
+if (!res.ok) { mark.removeAttribute('aria-busy'); mark.textContent = 'Didn’t save, try again'; return; }
+messages();
 });
-try { localStorage.setItem(SEEN, r.rows[0].created_at); } catch (e) {}
-newDot(0);
+});
+return el('div', { class: 'h' + (x.handled_at ? ' done' : '') }, [el('div', { class: 'h-top' }, [top, el('div', { class: 'h-btns' }, [mark, reply])]), el('p', { class: 'h-msg', text: x.message }), el('p', { class: 'm-note', text: x.email })]);
+}
+box.appendChild(el('h2', { class: 'day', text: open.length ? (open.length === 1 ? '1 to answer' : open.length + ' to answer') : 'Nothing to answer' }));
+if (!open.length) box.appendChild(el('p', { class: 'm-note', text: 'Every message has been handled.' }));
+open.forEach(function (x) { box.appendChild(card(x)); });
+if (done.length) {
+var older = el('details', { class: 'older' }, [el('summary', { text: 'Handled (' + done.length + ')' })]);
+done.forEach(function (x) { older.appendChild(card(x)); });
+box.appendChild(older);
+}
 });
 }
 function countNew() {
-B.site.messages().then(function (r) {
-if (!r.ok || showing === 'messages') return;
-var seen = lastSeen();
-newDot(seen ? r.rows.filter(function (x) { return x.created_at > seen; }).length : r.rows.length);
-});
+B.site.messages().then(function (r) { if (r.ok) newDot(r.rows.filter(function (x) { return !x.handled_at; }).length); });
 }
 function people() {
 var box = $('extra'), asked = page;
