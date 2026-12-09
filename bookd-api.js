@@ -892,6 +892,7 @@ B._.sb.rpc('log_visit', { p_path: /^[a-z0-9-]{1,40}$/.test(page) ? page : 'other
 if (inStudio || PAGES.indexOf(page) < 0) return;
 var KEY = 'bookd.content.' + page;
 var rows = { text: {}, image: {}, video: {}, still: {} };
+var putText = new WeakMap();
 var builtText = new WeakMap();
 var builtAttr = new WeakMap();
 function take(list) {
@@ -904,7 +905,7 @@ else try { rows = take(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (
 var builtGroup = new WeakMap();
 function doGroup(el, nodes) {
 var b = builtGroup.get(el), now = groupText(nodes), to, words, i, at = 0;
-if (b && now !== b.k && now !== norm(rows.text[b.k] || b.k)) b = undefined;
+if (b && now !== b.k && now !== b.put && now !== norm(rows.text[b.k] || b.k)) b = undefined;
 var k = b ? b.k : now;
 to = rows.text[k];
 if (to === undefined) {
@@ -913,24 +914,35 @@ to = b.k; builtGroup.delete(el);
 } else if (!b) { b = { k: k, counts: nodes.map(function (n) { return norm(n.data).split(' ').length; }) }; builtGroup.set(el, b); }
 if (now === norm(to)) return;
 words = norm(to).split(' ');
+if (b) b.put = norm(to);
 for (i = 0; i < nodes.length; i++) {
 var take = i < nodes.length - 1 ? b.counts[i] : words.length, w = words.slice(at, at + take).join(' ') || '​';
 at += take;
 if (nodes[i].data !== w) nodes[i].data = w;
 }
 }
+function lines(s) { return String(s || '').split('\n').map(norm).join('\n').trim(); }
+function showLines(n, on) {
+var pe = n.parentElement;
+if (!pe) return;
+if (on) { if (!pe.hasAttribute('data-lines')) { pe.setAttribute('data-lines', ''); pe.style.whiteSpace = 'pre-line'; } }
+else if (pe.hasAttribute('data-lines')) { pe.removeAttribute('data-lines'); pe.style.whiteSpace = ''; }
+}
 function doText(n) {
 var grp = groupOf(n);
 if (grp) { doGroup(grp.el, grp.nodes); return; }
 var was = builtText.get(n), now = norm(n.data), to;
-if (was !== undefined && now !== norm(rows.text[was] || was) && now !== was) { was = undefined; builtText.delete(n); }
+if (was !== undefined && now !== norm(rows.text[was] || was) && now !== was && now !== putText.get(n)) { was = undefined; builtText.delete(n); }
 var k = was !== undefined ? was : now;
 if (!wordy(k)) return;
 to = rows.text[k];
 if (to !== undefined) {
-if (now !== norm(to)) { builtText.set(n, k); n.data = (/^\s/.test(n.data) ? ' ' : '') + to + (/\s$/.test(n.data) ? ' ' : ''); }
+var multi = to.indexOf('\n') >= 0;
+if (multi ? lines(n.data) !== lines(to) : now !== norm(to)) { builtText.set(n, k); putText.set(n, norm(to)); n.data = (/^\s/.test(n.data) ? ' ' : '') + (multi ? lines(to) : to) + (/\s$/.test(n.data) ? ' ' : ''); }
 else builtText.set(n, k);
+showLines(n, multi);
 } else if (was !== undefined) {
+showLines(n, false);
 n.data = (/^\s/.test(n.data) ? ' ' : '') + was + (/\s$/.test(n.data) ? ' ' : '');
 builtText.delete(n);
 }
@@ -1689,6 +1701,7 @@ while (i >= 0 && !/\s/.test(text.charAt(i))) i--;
 if (i < 0 || text.charAt(i) === NB) return null;
 var start = i;
 while (start > 0 && /\s/.test(text.charAt(start - 1)) && text.charAt(start - 1) !== NB) start--;
+if (text.slice(start, i + 1).indexOf('\n') >= 0 && el.hasAttribute && el.hasAttribute('data-lines')) return null;
 var prev = text.slice(0, start), j = prev.length - 1;
 while (j >= 0 && !/\s/.test(prev.charAt(j))) j--;
 if (prev.length - j + text.length - i - 1 > MAX_PAIR) return null;

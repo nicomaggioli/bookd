@@ -90,7 +90,6 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .f-show{position:absolute;top:-11px;right:8px;height:22px;padding:0 9px;border:1px solid var(--line);border-radius:11px;background:#ffffff;font-size:12px;font-weight:600;color:var(--soft);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .1s}
 .f:hover .f-show,.f:focus-within .f-show{opacity:1;pointer-events:auto}
 .f-show:hover{color:var(--ink);border-color:#c9c9c9}
-.f-warn{font-size:13px;color:var(--red-deep)}
 .f textarea{display:block;width:100%;min-height:40px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:#ffffff;line-height:1.5;resize:none;overflow:hidden;transition:border-color .12s}
 .f textarea:hover{border-color:#c9c9c9}
 .f textarea:focus{outline:none;border-color:var(--ink)}
@@ -147,7 +146,7 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 .h-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .h-side{min-width:0;padding:10px 12px;border-radius:var(--r);background:var(--wash)}
 .h-side span{display:block;margin-bottom:3px;font-size:12px;font-weight:600;color:var(--faint)}
-.h-side p{font-size:14px;overflow-wrap:anywhere}
+.h-side p{font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
 .h-side img,.h-side video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#111111}
 .ranges{display:inline-flex;margin:22px 0 0;padding:3px;border-radius:var(--r);background:var(--wash)}
 .ranges .chip{width:auto;height:32px;padding:0 12px;border-radius:6px;font-size:13.5px;font-weight:600;white-space:nowrap}
@@ -262,7 +261,7 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 </div>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=0492d853"></script>
+<script src="bookd-api.js?v=7aedc84a"></script>
 <script src="bookd-manage.js?v=a873f61d"></script>
 <script>(function () {
 'use strict';
@@ -463,17 +462,17 @@ marks();
 filter();
 }
 function textField(p, u) {
-var id = 'f' + Math.random().toString(36).slice(2), wrap, t, ch, reset, warn, tight = u.what !== 'Text';
+var id = 'f' + Math.random().toString(36).slice(2), wrap, t, ch, reset, tight = u.what !== 'Text';
 function mark() {
 var v = current(p, 'text', u.k), changed = !!v && v !== u.k;
 wrap.className = 'f' + (changed ? ' changed' : '');
 ch.hidden = !changed; reset.hidden = !changed;
-warn.hidden = !(changed && v.length > u.k.length + (tight ? Math.max(4, u.k.length * 0.2) : Math.max(15, u.k.length * 0.3)));
 }
 t = el('textarea', { id: id, 'aria-label': u.what + ': ' + u.k.slice(0, 80), rows: '1', spellcheck: 'true', maxlength: '2000', 'data-k': u.k });
 t.value = current(p, 'text', u.k) || u.k;
 t.addEventListener('input', function () {
-var v = t.value.replace(/\s+/g, ' ').trim();
+var v = tight ? t.value.replace(/\s+/g, ' ').trim()
+: t.value.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 setDraft(p, 'text', u.k, v === u.k ? '' : v);
 mark(); grow(t);
 });
@@ -481,10 +480,9 @@ t.addEventListener('blur', function () { if (!t.value.trim()) { t.value = u.k; g
 ch = el('span', { class: 'f-ch', text: 'Changed' });
 reset = el('button', { class: 'f-reset', type: 'button', text: 'Put the original back', onclick: function () { t.value = u.k; setDraft(p, 'text', u.k, ''); mark(); grow(t); t.focus(); } });
 var TAG = { Button: 'Button', Link: 'Link', Label: 'Form label' }[u.what];
-warn = el('p', { class: 'f-warn', role: 'status', text: nowidow('Longer than the original. Preview the page to check that it fits.') });
 var showBtn = el('button', { class: 'f-show', type: 'button', text: 'Show on page', onclick: function () { preview(p, { kind: 'text', k: u.k }); } });
 wrap = el('div', { class: 'f', 'data-what': u.what, 'data-find': (u.k + ' ' + (current(p, 'text', u.k) || '')).toLowerCase() }, [
-el('div', { class: 'f-top' }, [el('span', { class: 'f-l', text: u.what }), ch, reset]), TAG ? el('span', { class: 'tag', text: TAG }) : null, el('div', { class: 'f-box' }, [t, showBtn]), warn]);
+el('div', { class: 'f-top' }, [el('span', { class: 'f-l', text: u.what }), ch, reset]), TAG ? el('span', { class: 'tag', text: TAG }) : null, el('div', { class: 'f-box' }, [t, showBtn])]);
 mark();
 return wrap;
 }
