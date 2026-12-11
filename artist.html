@@ -569,7 +569,9 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{nsInsta}}" hint-placeholder-val="{{ true }}"><a class="btn-main" href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener noreferrer">Message BOOKD on Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a></sc-if>
 <sc-if value="{{nsInbox}}" hint-placeholder-val="{{ false }}"><a class="btn-main" href="{{inboxHref}}">Open your inbox</a></sc-if>
 <sc-if value="{{nsLogin}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn-main" onClick="{{askLogin}}">Log in or sign up</button></sc-if>
+<sc-if value="{{nsBackOn}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="btn-quiet" onClick="{{nsBack}}">{{nsBackText}}</button>
+</sc-if>
 </div>
 </div>
 </sc-if>
@@ -842,7 +844,7 @@ return out;
 }
 function k6AskCard(kind, dj, role) {
 var first = dj.first, back = 'Back to the form';
-if (kind === 'done') return { head: 'Request\u00a0sent.', text: first + ' has it now. The answer lands in your\u00a0inbox.', act: 'inbox', back: 'Ask about another night' };
+if (kind === 'done') return { head: 'Request\u00a0sent.', text: first + ' has it now. The answer lands in your\u00a0inbox.', act: 'inbox', back: '' };
 if (kind === 'signedOut') return { head: 'One step\u00a0left.', text: 'Log in or make an account to send this. What you typed stays\u00a0here.', act: 'login', back: back };
 if (kind === 'twice') return { head: 'Already\u00a0asked.', text: first + ' has your request for that night. It is in your\u00a0inbox.', act: 'inbox', back: back };
 if (kind === 'notHost') return { head: 'Nothing was\u00a0sent.', text: 'You are signed in as ' + (role === 'admin' ? 'BOOKD' : 'a DJ') + '. Requests go from a regular\u00a0account.', act: '', back: back };
@@ -1483,7 +1485,7 @@ describe: { date: errs.date ? 'err-party_date' : '', where: errs.where ? 'err-pl
 send: function (e) { self.sendReq(e); },
 sendKey: function (e) { if (e && e.key === 'Enter' && !e.isComposing && e.target && e.target.tagName === 'INPUT') self.sendReq(e); },
 notSent: !s.sent, sent: s.sent, nsRef: this.nsRef, nsBack: this.nsBack, askLogin: this.askLogin,
-nsHead: ask.head, nsText: ask.text, nsInsta: ask.act === 'insta', nsInbox: ask.act === 'inbox', inboxHref: 'inbox.html' + (s.ask === 'done' && s.askId ? '#' + s.askId : ''), nsLogin: ask.act === 'login', nsBackText: ask.back,
+nsHead: ask.head, nsText: ask.text, nsInsta: ask.act === 'insta', nsInbox: ask.act === 'inbox', inboxHref: 'inbox.html' + (s.ask === 'done' && s.askId ? '#' + s.askId : ''), nsLogin: ask.act === 'login', nsBackText: ask.back, nsBackOn: !!ask.back,
 sendText: s.askBusy ? 'One sec' : 'Ask about ' + dj.first, askBusy: s.askBusy ? 'true' : 'false',
 askErr: !!s.askFail, askErrText: k6AskFail(s.askFail),
 soonOn: canAsk ? false : (liveSite ? !!this.ready : true),
