@@ -121,6 +121,19 @@ return { ok: true };
 remove: function (o) {
 return _.guard(session().then(function (u) {
 if (!u) return signedOut();
+return Promise.all([
+sb.from('booking_requests').select('id, status, party_date, payout_status').in('status', ['booked', 'paid']),
+sb.from('booking_payments').select('id').eq('status', 'processing').limit(1)
+]).then(function (rs) {
+var b0 = _.bad(rs[0]), b1 = _.bad(rs[1]);
+if (b0) return b0;
+if (b1) return b1;
+var today = _.today();
+var open = (rs[0].data || []).some(function (q) { return q.status === 'booked' || q.payout_status !== 'paid' || String(q.party_date || '') >= today; });
+if (open || (rs[1].data || []).length) return { ok: false, code: 'hasBookings' };
+return null;
+}).then(function (stop) {
+if (stop) return stop;
 return sb.rpc('delete_my_account', {
 p_reason: _.clip(o && o.reason, 40) || null,
 p_note: _.clip(o && o.note, 1000) || null
@@ -129,10 +142,12 @@ if (r && r.error) {
 if (r.error.code === 'BK403' || /admin account/i.test(String(r.error.message || ''))) {
 return { ok: false, code: 'admin' };
 }
+if (r.error.code === 'BK402') return { ok: false, code: 'hasBookings' };
 return _.bad(r);
 }
 _.forget();
 return sb.auth.signOut({ scope: 'local' }).then(function () { return { ok: true }; }, function () { return { ok: true }; });
+});
 });
 }));
 },
@@ -186,7 +201,9 @@ return '';
 }
 function myId() { return _.session().then(function (u) { return u ? u.id : null; }); }
 function feesOf(text) {
-var n = String(text == null ? '' : text).split(/\s+to\s+|\s*[-\u2013\u2014]\s*/i).map(B.requests.whole).filter(function (v) { return v != null; });
+var bits = String(text == null ? '' : text).split(/\s+to\s+|\s*[-\u2013\u2014]\s*/i);
+if (bits.length > 1 && /\dk\b|\d\s+k\b/i.test(bits[1]) && !/k\b/i.test(bits[0]) && /\d/.test(bits[0])) bits[0] += 'k';
+var n = bits.map(B.requests.whole).filter(function (v) { return v != null; });
 var lo = n.length ? n[0] : null;
 var hi = n.length > 1 ? n[1] : lo;
 return lo != null && lo > hi ? { fee_low: hi, fee_high: lo } : { fee_low: lo, fee_high: hi };
@@ -429,6 +446,7 @@ return { ok: true, id: id, slug: slug, updated: updated };
 removeArtist: function (id, o) {
 if (!(o && o.withRequests)) return _.guard(removeDraft(id));
 return _.guard(sb.rpc('remove_artist_with_requests', { p_id: id }).then(function (r) {
+if (r && r.error && r.error.code === 'BK402') return { ok: false, code: 'hasMoney' };
 var b = _.bad(r);
 if (b) return b;
 if (r.data !== true) return { ok: false, code: 'kept' };
@@ -1327,9 +1345,15 @@ s.pay.detailsSubmitted = !!st.detailsSubmitted;
 s.pay.payoutsEnabled = !!st.payoutsEnabled;
 if (W.location && /[?&]stripe=return\b/.test(W.location.search || '')) {
 toast(st.payoutsEnabled ? 'Stripe payouts are ready.' : 'Stripe setup saved. Finish any remaining steps when ready.');
+try {
+var q = new URLSearchParams(W.location.search); q.delete('stripe');
+var left = q.toString();
+W.history.replaceState(W.history.state, '', W.location.pathname + (left ? '?' + left : '') + W.location.hash);
+} catch (e) {}
 }
 draw();
 });
+if (W.addEventListener) W.addEventListener('pageshow', function (e) { if (e && e.persisted && !gone && s.pay.busy) { s.pay.busy = false; draw(); } });
 B.payments.myPayouts().then(function (py) {
 if (gone || !py || !py.ok) return;
 s.pay.paidCents = py.paidCents || 0;
@@ -2079,8 +2103,12 @@ function daysUntil(iso) {
 var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
 if (!m) return 0;
 var target = Date.UTC(+m[1], +m[2] - 1, +m[3]);
-var now = new Date();
-var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+var now = new Date(), y = now.getUTCFullYear(), mo = now.getUTCMonth() + 1, d = now.getUTCDate();
+try {
+var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+parts.forEach(function (x) { if (x.type === 'year') y = +x.value; if (x.type === 'month') mo = +x.value; if (x.type === 'day') d = +x.value; });
+} catch (e) {}
+var today = Date.UTC(y, mo - 1, d);
 return Math.floor((target - today) / 86400000);
 }
 function cancelPreview(req) {
@@ -2093,12 +2121,16 @@ if (days >= 14) {
 return { refundRatio: 1, label: '14+ days before the party: 100% of your deposit is refunded.' };
 }
 if (days >= 7) {
-return { refundRatio: 0.5, label: '7 to 13 days before the party: 50% of your deposit is refunded and 50% goes to the DJ.' };
+return { refundRatio: 0.5, label: '7 to 13 days before the party: 50% of your deposit is refunded and 50% goes to the DJ.' + (req.status === 'paid' ? ' The balance you paid comes back.' : '') };
 }
-return { refundRatio: 0, label: 'Less than 7 days before the party: your deposit is non-refundable and goes to the DJ.' };
+return { refundRatio: 0, label: 'Less than 7 days before the party: your deposit is non-refundable and goes to the DJ.' + (req.status === 'paid' ? ' The other half you paid comes back.' : '') };
 }
 B.payments = {
 calcMoney: calcMoney,
+daysUntil: daysUntil,
+PAY_IN_FULL_DAYS: 5,
+BANK_MIN_DAYS: 7,
+BALANCE_DUE_DAYS: 7,
 fmtCents: fmtCents,
 cancelPreview: cancelPreview,
 connectStatus: function () { return invoke('stripe-connect-onboard', { action: 'status' }); },
@@ -2126,7 +2158,8 @@ return _.guard(session().then(function (u) {
 if (!u) return { ok: false, code: 'signedOut' };
 return Promise.all([
 sb.from('booking_contracts').select('id, terms_version, terms_text, terms_sha256, dj_fee_cents, platform_fee_cents, deposit_cents, balance_cents, dj_signed_name, dj_signed_at, host_signed_name, host_signed_at').eq('request_id', requestId).maybeSingle(),
-sb.from('booking_payments').select('id, kind, payment_method, amount_cents, status, refunded_cents, paid_at, created_at').eq('request_id', requestId).order('created_at', { ascending: true })
+sb.from('booking_payments').select('id, kind, payment_method, amount_cents, status, refunded_cents, paid_at, created_at').eq('request_id', requestId).order('created_at', { ascending: true }),
+sb.from('booking_requests').select('problem_flagged_at').eq('id', requestId).maybeSingle()
 ]).then(function (res) {
 var b0 = _.bad(res[0]), b1 = _.bad(res[1]);
 if (b0) return b0;
@@ -2134,7 +2167,8 @@ if (b1) return b1;
 return {
 ok: true,
 contract: res[0].data || null,
-payments: res[1].data || []
+payments: res[1].data || [],
+problemFlagged: !!(res[2] && !res[2].error && res[2].data && res[2].data.problem_flagged_at)
 };
 });
 }));
@@ -2153,6 +2187,20 @@ kind: kind,
 payment_method: paymentMethod === 'card' ? 'card' : 'ach'
 });
 },
+flagProblem: function (requestId, note) {
+var text = String(note || '').trim();
+if (!UUID.test(String(requestId || '')) || text.length < 3) return Promise.resolve({ ok: false, code: 'invalid', error: 'Say what went wrong.' });
+return _.guard(session().then(function (u) {
+if (!u) return { ok: false, code: 'signedOut', error: 'Sign in first.' };
+return sb.rpc('flag_booking_problem', { p_request: requestId, p_note: text.slice(0, 1000) }).then(function (r) {
+if (r && r.error) {
+return { ok: false, code: r.error.code === 'BK410' ? 'closed' : 'unknown',
+error: r.error.code === 'BK410' ? 'A problem can be reported from the night of the party until the DJ is paid.' : "That didn't send. Try again." };
+}
+return { ok: true };
+});
+}));
+},
 cancelBooking: function (requestId, reason, forceMajeure) {
 if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid booking.' });
 return invoke('booking-cancel', {
@@ -2166,16 +2214,23 @@ return _.guard(session().then(function (u) {
 if (!u) return { ok: false, code: 'signedOut' };
 return Promise.all([
 sb.from('booking_requests')
-.select('id, dj_id, dj_slug, dj_name, host_name, party_date, place, guests, fee, status, closed_by, deposit_cents, balance_cents, platform_fee_cents, deposit_paid_at, balance_paid_at, payout_status, payout_paid_at, cancel_reason, refund_cents, created_at, updated_at')
+.select('*')
 .order('updated_at', { ascending: false })
 .limit(200),
 sb.from('dj_private').select('dj_id, stripe_account_id, stripe_payouts_enabled, stripe_details_submitted'),
-sb.from('booking_contracts').select('request_id, terms_text, dj_signed_name, dj_signed_at, host_signed_name, host_signed_at')
+sb.from('booking_contracts').select('request_id, terms_text, dj_signed_name, dj_signed_at, host_signed_name, host_signed_at'),
+sb.from('booking_payments').select('request_id, kind, amount_cents, status')
 ]).then(function (res) {
-var b0 = _.bad(res[0]), b1 = _.bad(res[1]), b2 = _.bad(res[2]);
+var b0 = _.bad(res[0]), b1 = _.bad(res[1]), b2 = _.bad(res[2]), b3 = _.bad(res[3]);
 if (b0) return b0;
 if (b1) return b1;
 if (b2) return b2;
+if (b3) return b3;
+var paidMap = {};
+(res[3].data || []).forEach(function (p) {
+if (!/^(succeeded|partially_refunded|disputed)$/.test(p.status)) return;
+(paidMap[p.request_id] = paidMap[p.request_id] || {})[p.kind] = p.amount_cents;
+});
 var privMap = {};
 (res[1].data || []).forEach(function (p) { privMap[p.dj_id] = p; });
 var conMap = {};
@@ -2186,6 +2241,10 @@ var cn = conMap[r.id] || null;
 return Object.assign({}, r, {
 djStripeConnected: !!pv.stripe_account_id,
 djPayoutsReady: !!pv.stripe_payouts_enabled,
+depositPaidCents: (paidMap[r.id] || {}).deposit || null,
+fullPaidCents: (paidMap[r.id] || {}).full || null,
+problemFlagged: !!r.problem_flagged_at,
+balancePaidCents: (paidMap[r.id] || {}).balance || null,
 contract: cn
 });
 });

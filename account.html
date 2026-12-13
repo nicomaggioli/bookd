@@ -15,8 +15,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=7aedc84a" as="script">
-<link rel="preload" href="bookd-manage.js?v=a873f61d" as="script">
+<link rel="preload" href="bookd-api.js?v=a9eb3b8b" as="script">
+<link rel="preload" href="bookd-manage.js?v=d8c30486" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -459,6 +459,7 @@ function acFail(code, part) {
 var out = code === 'signedOut' || code === 'expired';
 if (part === 'delete') {
 if (code === 'admin') return "This is the BOOKD admin account, so it can't be deleted\u00a0here.";
+if (code === 'hasBookings') return "You have a booking with a payment on it that is not settled yet. Cancel it in your inbox, wait until the DJ has been paid, or write to\u00a0hello@bookdplatform.com.";
 if (code === 'offline') return "We couldn't reach BOOKD. Your account is still here. Check your connection and try\u00a0again.";
 if (out) return "You've been logged out. Log in again and try\u00a0again.";
 return "That didn't go through. Your account is still here. Try\u00a0again.";
@@ -817,8 +818,8 @@ if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=7aedc84a"></script>
-<script src="bookd-manage.js?v=a873f61d"></script>
+<script src="bookd-api.js?v=a9eb3b8b"></script>
+<script src="bookd-manage.js?v=d8c30486"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

@@ -15,8 +15,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=7aedc84a" as="script">
-<link rel="preload" href="bookd-manage.js?v=a873f61d" as="script">
+<link rel="preload" href="bookd-api.js?v=a9eb3b8b" as="script">
+<link rel="preload" href="bookd-manage.js?v=d8c30486" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -444,7 +444,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{hasBookNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{bookNote}}</p></sc-if>
 <sc-if value="{{bookFailed}}" hint-placeholder-val="{{ false }}"><div class="e6-fail" role="alert"><p>Bookings could not load. Check your connection and try&nbsp;again.</p><button class="btn paper" type="button" onClick="{{bookRetry}}">Try again</button></div></sc-if>
 <sc-if value="{{hasBookings}}" hint-placeholder-val="{{ false }}">
-<p class="e6-appnote">Payouts transfer automatically to the DJ's Stripe account as soon as the final balance is paid. Use Release payout only if a transfer needs a manual&nbsp;retry.</p>
+<p class="e6-appnote">The DJ is paid automatically 48 hours after the party, unless the host reports a problem. Release payout pays right away: use it to settle a reported problem or to retry a&nbsp;transfer.</p>
 <ul class="e6-apps" role="list">
 <sc-for list="{{bookings}}" as="b" hint-placeholder-count="2">
 <li class="e6-app">
@@ -512,7 +512,7 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{hasBookNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{bookNote}}</p></sc-if>
 <sc-if value="{{bookFailed}}" hint-placeholder-val="{{ false }}"><div class="e6-fail" role="alert"><p>Bookings could not load. Check your connection and try&nbsp;again.</p><button class="btn paper" type="button" onClick="{{bookRetry}}">Try again</button></div></sc-if>
 <sc-if value="{{hasBookings}}" hint-placeholder-val="{{ false }}">
-<p class="e6-appnote">Payouts transfer automatically to the DJ's Stripe account as soon as the final balance is paid. Use Release payout only if a transfer needs a manual&nbsp;retry.</p>
+<p class="e6-appnote">The DJ is paid automatically 48 hours after the party, unless the host reports a problem. Release payout pays right away: use it to settle a reported problem or to retry a&nbsp;transfer.</p>
 <ul class="e6-apps" role="list">
 <sc-for list="{{bookings}}" as="b" hint-placeholder-count="2">
 <li class="e6-app">
@@ -1295,6 +1295,7 @@ if (code === 'tooBig') return 'A picture is too big to upload, so nothing was sa
 if (code === 'photo') return "A picture wouldn't upload, so nothing was saved. Choose it again and try once more.";
 if (code === 'kept') return 'Their profile is live or claimed now, so it stays. Nothing was changed.';
 if (code === 'hasRequests') return 'Hosts have requests with them, so their profile stays as a draft. Nothing was removed.';
+if (code === 'hasMoney') return 'They have bookings with a signed agreement or a payment. Those records have to stay, so their profile stays as a draft. Nothing was removed.';
 if (code === 'board') return 'This is the design board, so nothing is saved here. The real page saves.';
 return "That didn't go through, so nothing was saved. Check your connection and try again.";
 }
@@ -1736,9 +1737,11 @@ releaseBookingPayout(b) {
 var self = this, P = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.payments : null;
 if (!P || this.state.bookBusy[b.id]) return;
 var amt = b.fee ? '$' + String(Math.round(b.fee)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : 'the DJ rate';
+var forfeit = b.status === 'closed';
 this.ask({
-title: 'Release ' + amt + ' payout?',
-text: 'This transfers 100% of ' + b.dj_name + "'s rate via Stripe Connect right away.",
+title: forfeit ? 'Release the kept deposit?' : 'Release ' + amt + ' payout?',
+text: forfeit ? 'The host canceled late. This transfers the part of the deposit that ' + b.dj_name + ' keeps, via Stripe Connect, right away.'
+: (b.problemFlagged ? 'The host reported a problem with this booking. ' : '') + 'This transfers 100% of ' + b.dj_name + "'s rate via Stripe Connect right away, without waiting 48 hours after the party.",
 yes: 'Release payout', no: 'Not yet',
 onYes: function () {
 var busy = Object.assign({}, self.state.bookBusy), err = Object.assign({}, self.state.bookErr);
@@ -2093,14 +2096,14 @@ var stWord = { sent: 'Sent', offer: 'Offer', accepted: 'Accepted', booked: 'Date
 var pillCls = 'e6-pill ' + (b.status === 'paid' || b.status === 'booked' ? 'e6-pill-live' : 'e6-pill-draft');
 var canPayout = b.payout_status !== 'paid' && (b.status === 'paid' || (b.status === 'closed' && b.closed_by === 'host' && b.payout_status === 'pending'));
 var canRefund = (b.status === 'booked' || b.status === 'paid') && b.payout_status !== 'paid';
-var payNote = b.payout_status === 'paid' ? 'Paid out via Stripe' : (!b.djPayoutsReady ? (b.djStripeConnected ? 'DJ Stripe setup incomplete' : 'DJ not connected to Stripe') : (canPayout ? 'Ready to release' : 'Waiting on final balance'));
+var payNote = b.payout_status === 'paid' ? 'Paid out via Stripe' : (!b.djPayoutsReady ? (b.djStripeConnected ? 'DJ Stripe setup incomplete' : 'DJ not connected to Stripe') : (b.problemFlagged && b.status === 'paid' ? 'On hold: the host reported a problem' : (canPayout ? (b.status === 'paid' ? 'Sends 48 hours after the party' : 'Ready to release') : 'Waiting on final balance')));
 return {
 title: b.dj_name + ' × ' + b.host_name,
 meta: [b.party_date, b.place].filter(Boolean).join(' · '),
 statusWord: stWord, pillCls: pillCls,
 feeText: b.fee ? '$' + String(Math.round(b.fee)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : 'No price yet',
-depositText: b.deposit_paid_at ? 'Paid (' + fmt(b.deposit_cents) + ')' : (b.deposit_cents ? 'Unpaid (' + fmt(b.deposit_cents) + ')' : 'Not due'),
-balanceText: b.balance_paid_at ? 'Paid (' + fmt(b.balance_cents) + ')' : (b.balance_cents ? 'Due after party (' + fmt(b.balance_cents) + ')' : 'Not due'),
+depositText: b.fullPaidCents ? 'Paid in full (' + fmt(b.fullPaidCents) + ')' : b.deposit_paid_at ? 'Paid (' + fmt(b.depositPaidCents || b.deposit_cents) + ')' : (b.deposit_cents ? 'Unpaid (' + fmt(b.deposit_cents) + ')' : 'Not due'),
+balanceText: b.fullPaidCents ? 'Not due' : b.balance_paid_at ? 'Paid (' + fmt(b.balancePaidCents || b.balance_cents) + ')' : (b.balance_cents ? 'Due 7 days before (' + fmt(b.balance_cents) + ')' : 'Not due'),
 payoutText: payNote,
 canPayout: canPayout,
 releaseLabel: busy === 'pay' ? 'Sending...' : 'Release payout',
@@ -2261,8 +2264,8 @@ offA: clean && !isLive ? 'true' : 'false', offB: clean && isLive ? 'true' : 'fal
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=7aedc84a"></script>
-<script src="bookd-manage.js?v=a873f61d"></script>
+<script src="bookd-api.js?v=a9eb3b8b"></script>
+<script src="bookd-manage.js?v=d8c30486"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

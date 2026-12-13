@@ -1413,6 +1413,7 @@ var m = /(-\s*[$€£]?\s*|[$€£]\s*-\s*)?(\d[\d.,]*)\s*(k\b)?/i.exec(raw);
 if (!m || m[1]) return null;
 var num = m[2].replace(/[.,]+$/, '');
 var hasK = !!m[3];
+if (!hasK && /^\s*(?:-|\u2013|\u2014|to)\s*[$\u20ac\u00a3]?\s*\d[\d.,]*\s*k\b/i.test(raw.slice(m.index + m[0].length))) hasK = true;
 var t;
 if (hasK) {
 if ((num.match(/[.,]/g) || []).length > 1) return null;

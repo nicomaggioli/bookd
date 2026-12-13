@@ -261,8 +261,8 @@ h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;outlin
 </div>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=7aedc84a"></script>
-<script src="bookd-manage.js?v=a873f61d"></script>
+<script src="bookd-api.js?v=a9eb3b8b"></script>
+<script src="bookd-manage.js?v=d8c30486"></script>
 <script>(function () {
 'use strict';
 var B = window.BOOKD, $ = function (id) { return document.getElementById(id); };
@@ -410,6 +410,29 @@ function draw() {
 var box = $('fields'), p = page, list = units[p] || [];
 box.textContent = '';
 if (!list.length) { box.appendChild(el('p', { class: 'msg', text: nowidow('That page didn’t open, so there is nothing to show. Try again in a moment.') })); $('count').textContent = ''; return; }
+var have = { text: {}, image: {}, video: {} }, lost = [];
+list.forEach(function (u) { if (have[u.kind]) have[u.kind][u.k] = 1; });
+['text', 'image', 'video'].forEach(function (kind) {
+var sv = (saved[p] && saved[p][kind]) || {}, dr = (draft[p] && draft[p][kind]) || {}, k;
+for (k in sv) if (sv[k] && !have[kind][k] && dr[k] !== '') lost.push({ kind: kind, k: k, v: sv[k] });
+});
+if (lost.length) {
+var lostBox = el('div', { class: 'sub' }, [
+el('h3', { text: lost.length === 1 ? '1 change of yours stopped showing' : lost.length + ' changes of yours stopped showing' }),
+el('p', { class: 'tag', text: nowidow('The page’s own wording for these was changed after you edited them, so your version no longer shows. Find the line below and change it again, then remove the old one here.') })
+]);
+lost.forEach(function (x) {
+var short = function (t) { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > 140 ? t.slice(0, 140) + '…' : t; };
+var what = x.kind === 'text' ? 'It was “' + short(x.k) + '” and you made it “' + short(x.v) + '”'
+: (x.kind === 'image' ? 'A picture you replaced is no longer on this page.' : 'A video you replaced is no longer on this page.');
+lostBox.appendChild(el('div', { class: 'note-row' }, [el('p', { text: what }), el('button', { class: 'btn sm', type: 'button', text: 'Remove', onclick: function () {
+setDraft(p, x.kind, x.k, '');
+if (x.kind === 'video') { draft[p] = draft[p] || shape(); draft[p].still[x.k] = ''; bar(); }
+draw();
+} })]));
+});
+box.appendChild(lostBox);
+}
 var secs = [], bySec = {}, names = SECNAMES[p] || {}, groups = [];
 list.forEach(function (u) { var s = bySec[u.sec]; if (!s) { s = bySec[u.sec] = { id: u.secId || '', head: u.secHead || '', items: [] }; secs.push(s); } s.items.push(u); });
 function secName(s, i) { var id = s.id.split('|'); return names[id[0]] || names[id[1]] || id[2] || s.head || (i === 0 ? 'Top of the page' : i === secs.length - 1 ? 'Bottom of the page' : 'Part ' + (i + 1)); }

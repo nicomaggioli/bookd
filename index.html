@@ -34,7 +34,7 @@
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=7aedc84a" as="script">
+<link rel="preload" href="bookd-api.js?v=a9eb3b8b" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <script>(function () {
@@ -767,7 +767,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <div class="hc-calm">
 <div class="hc-in">
 <h2 id="hc-h" class="hc-h">Or you could just do&nbsp;this.</h2>
-<ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Date, room, budget and the vibe. It goes to the DJ and their&nbsp;team.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">A price, set length and rider, right in the&nbsp;chat.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Accept, sign and pay 50% to lock the date, all in the chat. The rest is due 5 days before the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up and the soundtrack to your night is locked&nbsp;in.</span></li></ol>
+<ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Date, room, budget and the vibe. It goes to the DJ and their&nbsp;team.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">A price, set length and rider, right in the&nbsp;chat.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Accept, sign and pay 50% to lock the date, all in the chat. The rest is due 7 days before the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up and the soundtrack to your night is locked&nbsp;in.</span></li></ol>
 <div class="hc-end">
 <div class="hc-acts"><a class="go btn btn-lg" href="#find">Find my DJ</a><a class="hc-q btn btn-lg" href="roster.html">See the roster</a></div>
 <div class="hc-last" aria-hidden="true"><img class="hc-av" loading="lazy" src="assets/14758040895c5040c3e276ee03fdee88.jpg" alt="" decoding="async"><span class="hc-bt"><span class="hc-n">Maya</span>ok it's bookd.</span></div>
@@ -1091,7 +1091,7 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 var hc = this;
-this.chatsEl = null; this.chatsRaf = 0;
+this.chatsEl = null; this.chatsRaf = 0; this.layRaf = 0; this.chatsRO = null;
 this.chatsTick = function () {
 hc.chatsRaf = 0;
 var el = hc.chatsEl; if (!el || !el.firstElementChild) return;
@@ -1113,11 +1113,39 @@ el.classList.toggle('hc-done', !pinned || p >= 0.9);
 el.hcLi.forEach(function (li, i) { var on = !pinned || p >= 0.56 + i * 0.09; if (on !== li.hasAttribute('data-on')) { if (on) li.setAttribute('data-on', ''); else li.removeAttribute('data-on'); } });
 };
 this.chatsScroll = function () { if (!hc.chatsRaf) hc.chatsRaf = requestAnimationFrame(hc.chatsTick); };
+this.chatsLay = function () {
+hc.layRaf = 0;
+var el = hc.chatsEl; if (!el || !el.hcB) return;
+var mess = el.querySelector('.hc-mess'), head = el.querySelector('.hc-head'); if (!mess) return;
+var H = mess.offsetHeight; if (!H) return;
+var phone = !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches);
+var col = el.hcB.slice(0, 6).filter(function (b) { return b.offsetHeight > 0; }); if (!col.length) return;
+var hs = col.map(function (b) { return parseFloat(getComputedStyle(b).height) || b.offsetHeight; }), sum = 0, one = hs[0];
+hs.forEach(function (h) { sum += h; if (h < one) one = h; });
+var n = col.length, step = phone ? 68 : 0.095 * H, top = phone ? 92 : 0.26 * H, end = H - 16;
+var floor = head ? head.offsetTop + head.offsetHeight + 12 : 0;
+var gap = Math.max(phone ? 8 : 6, step - one);
+if (top + sum + gap * (n - 1) > end) top = Math.max(Math.min(top, floor), end - sum - gap * (n - 1));
+if (n > 1 && top + sum + gap * (n - 1) > end) gap = (end - top - sum) / (n - 1);
+col.forEach(function (b, i) {
+var v = phone ? top.toFixed(1) + 'px' : (top / H * 100).toFixed(3), k = (phone ? 'q' : 't') + v;
+if (b.hcY !== k) { b.hcY = k; b.style.setProperty(phone ? '--qy' : '--ty', v); }
+top += hs[i] + gap;
+});
+};
+this.chatsLayQ = function () { if (!hc.layRaf) hc.layRaf = requestAnimationFrame(hc.chatsLay); };
 this.chatsRef = function (el) {
 if (el === hc.chatsEl) return;
-if (hc.chatsEl) { window.removeEventListener('scroll', hc.chatsScroll); window.removeEventListener('resize', hc.chatsScroll); cancelAnimationFrame(hc.chatsRaf); hc.chatsRaf = 0; clearTimeout(hc.liveT); }
+if (hc.chatsEl) { window.removeEventListener('scroll', hc.chatsScroll); window.removeEventListener('resize', hc.chatsScroll); window.removeEventListener('resize', hc.chatsLayQ); cancelAnimationFrame(hc.chatsRaf); hc.chatsRaf = 0; cancelAnimationFrame(hc.layRaf); hc.layRaf = 0; if (hc.chatsRO) { hc.chatsRO.disconnect(); hc.chatsRO = null; } clearTimeout(hc.liveT); }
 hc.chatsEl = el;
-if (el) { window.addEventListener('scroll', hc.chatsScroll, { passive: true }); window.addEventListener('resize', hc.chatsScroll); hc.chatsTick(); }
+if (el) {
+window.addEventListener('scroll', hc.chatsScroll, { passive: true }); window.addEventListener('resize', hc.chatsScroll); window.addEventListener('resize', hc.chatsLayQ); hc.chatsTick();
+if (el.hcB) {
+hc.chatsLay();
+if (window.ResizeObserver) {  hc.chatsRO = new ResizeObserver(function () { hc.chatsLay(); }); el.hcB.slice(0, 6).forEach(function (b) { hc.chatsRO.observe(b); }); var stage = el.querySelector('.hc-mess'); if (stage) hc.chatsRO.observe(stage); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(hc.chatsLayQ);
+}
+}
 };
 this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 this.state = {
@@ -1377,7 +1405,7 @@ this.clearTimers();
 clearTimeout(this.hashT); clearTimeout(this.focusT); clearTimeout(this.apT);
 window.removeEventListener('scroll', this.onScrollUI); cancelAnimationFrame(this.uiRaf); clearTimeout(this.warmT); clearTimeout(this.liveT); clearTimeout(this.turnT); if (this.tvIO) this.tvIO.disconnect(); if (this.tvRO) this.tvRO.disconnect(); window.removeEventListener('resize', this.tvFit); if (this.offIO) { this.offIO.disconnect(); this.offIO = null; }
 window.removeEventListener('scroll', this.onReveal); window.removeEventListener('resize', this.onReveal); cancelAnimationFrame(this.revealRaf);
-window.removeEventListener('scroll', this.chatsScroll); window.removeEventListener('resize', this.chatsScroll); cancelAnimationFrame(this.chatsRaf); this.chatsRaf = 0;
+window.removeEventListener('scroll', this.chatsScroll); window.removeEventListener('resize', this.chatsScroll); cancelAnimationFrame(this.chatsRaf); this.chatsRaf = 0; window.removeEventListener('resize', this.chatsLayQ); cancelAnimationFrame(this.layRaf); this.layRaf = 0; if (this.chatsRO) { this.chatsRO.disconnect(); this.chatsRO = null; }
 window.removeEventListener('resize', this.onResize); this.menuListen(false); nav6Behind(false);
 }
 later(fn, ms) { var id = setTimeout(fn, ms); this.timers.push(id); return id; }
@@ -1552,7 +1580,7 @@ apKey: function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=7aedc84a"></script>
+<script src="bookd-api.js?v=a9eb3b8b"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

@@ -15,8 +15,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=7aedc84a" as="script">
-<link rel="preload" href="bookd-manage.js?v=a873f61d" as="script">
+<link rel="preload" href="bookd-api.js?v=a9eb3b8b" as="script">
+<link rel="preload" href="bookd-manage.js?v=d8c30486" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible,html .btn:focus-visible{outline:0 !important}
@@ -194,9 +194,6 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .box .field{align-self:stretch}
 .col-info .ferr{padding:0;color:#fffde9}
 .col-info button[aria-busy="true"]{opacity:.55;pointer-events:none}
-.rq-fine a{color:#ffffff;position:relative}
-.rq-fine a:focus-visible{outline:0;color:#d31110}
-.rq-fine a::after{content:"";position:absolute;left:-5px;right:-5px;top:-14px;bottom:-14px}
 .rq-plain{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:100%;max-width:1440px;margin:0 auto;box-sizing:border-box;padding:clamp(40px,calc(8 * var(--vw)),96px) var(--gut)}
 .rq-plain h1{margin:0;font-size:clamp(40px,calc(6 * var(--vw)),84px);line-height:.9;font-weight:700;letter-spacing:-0.065em}
 .rq-plain p{margin:0;max-width:30em;font-size:18px;line-height:1.4;color:#a2a5a4}
@@ -209,14 +206,12 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:1200px){
 .app{height:calc(100 * var(--svh));min-height:640px}
 .chathead,.composer{position:relative}
-.inbox{grid-template-rows:minmax(0,auto) auto minmax(0,1fr);row-gap:0;min-height:0}
+.inbox{grid-template-rows:minmax(0,auto) minmax(0,1fr);row-gap:0;min-height:0}
 .col-list,.col-chat{min-height:0}
 .col-list{grid-column:1;grid-row:1 / -1}
 .col-chat{grid-column:2;grid-row:1 / -1}
 .col-info{grid-column:3;grid-row:1}
 .rq-none{grid-column:2 / 4;grid-row:1 / -1}
-.rq-fine{grid-column:3;grid-row:2;margin-top:-12px;padding:0 clamp(16px,calc(1.6 * var(--vw)),22px)}
-.rq-none ~ .rq-fine{display:none}
 .log{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .col-info{min-height:0;overflow-y:auto;padding-bottom:28px;scroll-padding-bottom:28px}
 .col-info.cut{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
@@ -226,16 +221,15 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 @media (hover: hover) and (pointer: fine){
 .thread:not(.on):hover{background:rgba(255,253,233,.12)}
 .chip[aria-pressed="false"]:hover{background:#ffffff;color:#000000}
-.metaline a:hover,.rq-fine a:hover{color:#d31110}
+.metaline a:hover{color:#d31110}
 }
 @media (max-width:1199px){
-.inbox{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr auto}
+.inbox{grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr}
 .col-list{grid-column:1;grid-row:1 / 3}
 .col-info{grid-column:2;grid-row:1;background:#1c1c1e;border-radius:var(--r-card);padding:20px clamp(16px,calc(3 * var(--vw)),36px) 22px}
 .col-chat{grid-column:2;grid-row:2}
 .rq-none{grid-column:2;grid-row:1}
 .rq-btns .btn-lg{padding:0 20px}
-.rq-fine{grid-column:1 / -1;grid-row:3;padding:6px clamp(16px,calc(1.6 * var(--vw)),22px) 10px}
 }
 @media (min-width:900px) and (max-width:1199px){
 .col-info{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px 32px;align-items:start}
@@ -251,8 +245,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:1199px){.log *{scroll-margin:120px 0 140px}}
 @media (max-width:760px){
 .inbox{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;padding:0 16px 16px;gap:8px}
-.col-list,.rq-none,.col-info,.col-chat,.rq-fine{grid-column:1;grid-row:auto}
-.rq-fine{padding-inline:4px}
+.col-list,.rq-none,.col-info,.col-chat{grid-column:1;grid-row:auto}
 .rq-none h2{font-size:32px}
 .app{height:auto;min-height:calc(100 * var(--svh))}
 .col-info,.col-list,.col-chat{scroll-margin-top:76px}
@@ -282,11 +275,6 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .in-next{margin:clamp(36px,calc(4 * var(--vw)),56px) 0 0;padding:0;list-style:none;max-width:560px}
 .in-next li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);align-items:baseline;gap:4px 24px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.4);font-size:17px;line-height:1.4}
 .in-next b{font-weight:700;color:#000000;font-size:19px}
-.in-fine{margin:clamp(28px,calc(3 * var(--vw)),40px) 0 0;font-size:13px;line-height:1.4;color:#ffffff}
-.in-fine a{position:relative;color:#ffffff;font-weight:700}
-.in-fine a::after{content:"";position:absolute;left:-5px;right:-5px;top:-14px;bottom:-14px}
-.in-fine a:focus-visible{outline:0;color:#000000}
-@media (hover: hover) and (pointer: fine){.in-fine a:hover{color:#000000}}
 @media (max-width:760px){.in-h{font-size:clamp(84px,calc(27 * var(--vw)),200px)}}
 @media (max-width:480px){.in-acts,.in-acts .btn{width:100%}.in-next li{grid-template-columns:minmax(0,1fr)}}</style>
 <style>@media (max-width:760px){
@@ -392,7 +380,6 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <li><b>{{n.k}}</b><span>{{n.v}}</span></li>
 </sc-for>
 </ol>
-<p class="in-fine">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
 </div>
 </section>
 </main>
@@ -505,16 +492,16 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <sc-if value="{{boxSubOn}}" hint-placeholder-val="{{ false }}"><span class="small">{{boxSub}}</span></sc-if>
 <sc-if value="{{payMethodPickerOn}}" hint-placeholder-val="{{ false }}">
 <div class="rq-pm" role="group" aria-label="Payment method">
-<button type="button" aria-pressed="{{pmAchOn}}" onClick="{{pickAch}}"><span>Bank transfer</span><small>7% fee · Recommended</small></button>
-<button type="button" aria-pressed="{{pmCardOn}}" onClick="{{pickCard}}"><span>Credit / debit card</span><small>10% fee · Instant</small></button>
+<button type="button" aria-pressed="{{pmAchOn}}" onClick="{{pickAch}}"><span>Bank transfer</span><small>7% fee · Up to 7 days before</small></button>
+<button type="button" aria-pressed="{{pmCardOn}}" onClick="{{pickCard}}"><span>Credit / debit card</span><small>10% fee · Any time</small></button>
 </div>
 </sc-if>
 <sc-if value="{{paySummaryOn}}" hint-placeholder-val="{{ false }}">
 <dl class="rq-pay-rows">
 <div><dt>DJ rate</dt><dd>{{payFeeText}}</dd></div>
 <div><dt>{{payFeeLabel}}</dt><dd>{{payPlatformText}}</dd></div>
-<div><dt>50% deposit</dt><dd>{{payDepositText}}</dd></div>
-<div><dt>50% balance (5 days before)</dt><dd>{{payBalanceText}}</dd></div>
+<div><dt>{{payRowALabel}}</dt><dd>{{payDepositText}}</dd></div>
+<sc-if value="{{payRowBOn}}" hint-placeholder-val="{{ true }}"><div><dt>50% balance (7 days before)</dt><dd>{{payBalanceText}}</dd></div></sc-if>
 </dl>
 </sc-if>
 <sc-if value="{{signFormOn}}" hint-placeholder-val="{{ false }}">
@@ -545,6 +532,16 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <sc-if value="{{djPayoutLinkOn}}" hint-placeholder-val="{{ false }}"><a class="btn btn-cream rq-quiet" href="dashboard.html">Payout settings</a></sc-if>
 </div>
 </sc-if>
+<sc-if value="{{problemFormOn}}" hint-placeholder-val="{{ false }}">
+<form class="rq-stack" onSubmit="{{sendProblem}}" noValidate="">
+<label class="field"><span class="field-l">What went wrong?</span><input type="text" value="{{problemNote}}" onInput="{{setProblemNote}}" maxlength="1000" autocomplete="off" placeholder="Only BOOKD reads this"></label>
+<div class="rq-btns">
+<button class="btn btn-red" type="submit" aria-busy="{{payBusy}}">{{problemSendLabel}}</button>
+<button class="btn btn-cream rq-quiet" type="button" onClick="{{closeProblem}}">Never mind</button>
+</div>
+</form>
+</sc-if>
+<sc-if value="{{problemBtnOn}}" hint-placeholder-val="{{ false }}"><button class="btn btn-cream rq-quiet" type="button" onClick="{{openProblem}}">Report a problem</button></sc-if>
 <sc-if value="{{payErrOn}}" hint-placeholder-val="{{ false }}"><span class="ferr" role="alert">{{payErr}}</span></sc-if>
 <sc-if value="{{canCallOff}}" hint-placeholder-val="{{ false }}"><button class="btn btn-cream rq-quiet" type="button" onClick="{{askDecline}}" ref="{{callOffRef}}">{{callOffLabel}}</button></sc-if>
 </div>
@@ -604,7 +601,6 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 </div>
 </main>
 </sc-if>
-<p class="small rq-fine" style="text-wrap: wrap;">© 2026 BOOKD. <span style="white-space: nowrap;"><a href="contact.html">Contact</a> · <a href="terms.html#terms">Terms</a> · <a href="terms.html#privacy">Privacy</a></span></p>
 <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
 <div class="rq-modal-wrap" role="dialog" aria-modal="true" aria-labelledby="rq-ag-h">
 <div class="rq-modal">
@@ -811,8 +807,8 @@ reqs: [], active: '', filter: 'open',
 lines: [], linesFor: '', linesPhase: '', liveFor: '',
 draft: '', saying: false, sayFail: '', pending: null,
 offering: false, offerAmt: '', offerErr: false, accepting: false, declining: false, busy: false, actFail: '', said: '',
-contract: null, contractFor: '', payments: [], signName: '', signAgree: false, payMethod: 'ach', payBusy: false, payErr: '',
-cancelingPaid: false, modalOpen: false, payBanner: ''
+contract: null, contractFor: '', payments: [], problemFlagged: false, problemOpen: false, problemNote: '', signName: '', signAgree: false, payMethod: 'ach', payBusy: false, payErr: '',
+cancelingPaid: false, modalOpen: false, payBanner: '', payBannerFor: '', payFailFor: ''
 };
 this.alive = false;
 this.els = {};
@@ -862,9 +858,18 @@ this.alive = true;
 if (typeof window !== 'undefined') {
 var qs = new URLSearchParams(window.location.search || '');
 var paid = qs.get('paid'), pm = qs.get('pm');
-if (paid === 'deposit') this.setState({ payBanner: pm === 'ach' ? 'Bank transfer started. Your date will lock as soon as it clears (2-4 business days).' : 'Deposit received. Locking your date now...' });
-else if (paid === 'balance') this.setState({ payBanner: pm === 'ach' ? 'Final bank transfer started. Clears in 2-4 business days.' : 'Remaining balance received. Updating your booking...' });
-else if (qs.get('checkout') === 'canceled') this.setState({ payBanner: 'Checkout was canceled. Nothing was charged.' });
+var bannerFor = String(window.location.hash || '').replace(/^#/, '');
+if (paid === 'deposit') this.setState({ payBannerFor: bannerFor, payBanner: pm === 'ach' ? 'Bank transfer started. Your date will lock as soon as it clears (2-4 business days).' : 'Deposit received. Locking your date now...' });
+else if (paid === 'full') this.setState({ payBannerFor: bannerFor, payBanner: 'Payment received. Locking your date now...' });
+else if (paid === 'balance') this.setState({ payBannerFor: bannerFor, payBanner: pm === 'ach' ? 'Final bank transfer started. Clears in 2-4 business days.' : 'Remaining balance received. Updating your booking...' });
+else if (qs.get('checkout') === 'canceled') this.setState({ payBannerFor: bannerFor, payBanner: 'Checkout was canceled. Nothing was charged.' });
+if (paid || qs.get('checkout')) {
+qs.delete('paid'); qs.delete('pm'); qs.delete('checkout');
+var rest = qs.toString();
+try { window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash); } catch (e) {}
+}
+this.onShow = function (e) { if (e && e.persisted && self.alive) self.setState({ payBusy: false }); };
+window.addEventListener('pageshow', this.onShow);
 }
 this.load(true);
 this.timer = setInterval(function () { self.poll(); }, RQ_TICK_MS);
@@ -875,7 +880,7 @@ componentWillUnmount() {
 this.alive = false;
 if (this.timer) clearInterval(this.timer);
 if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onSeen);
-if (typeof window !== 'undefined') { window.removeEventListener('resize', this.infoCut); window.removeEventListener('hashchange', this.onHash); }
+if (typeof window !== 'undefined') { window.removeEventListener('resize', this.infoCut); window.removeEventListener('hashchange', this.onHash); if (this.onShow) window.removeEventListener('pageshow', this.onShow); }
 if (this.infoEl) this.infoEl.removeEventListener('scroll', this.infoCut);
 if (this.logEl) this.logEl.removeEventListener('scroll', this.onLogScroll);
 this.infoEl = null;
@@ -1011,12 +1016,15 @@ loadPayDetails(id) {
 var self = this, pApi = rqPayApi();
 if (!pApi || !id) return;
 pApi.details(id).then(function (r) {
-if (!self.alive || self.state.active !== id || !r || !r.ok) return;
+if (!self.alive || self.state.active !== id) return;
+if (!r || !r.ok) { if (self.state.contractFor !== id) self.setState({ payFailFor: id }); return; }
 var meName = (self.state.me && self.state.me.name) || '';
 self.setState({
+payFailFor: '',
 contract: r.contract || null,
 contractFor: id,
 payments: r.payments || [],
+problemFlagged: !!r.problemFlagged,
 signName: self.state.signName || meName
 });
 });
@@ -1053,7 +1061,8 @@ this.wantChat = true;
 this.touched = Date.now();
 var patch = { active: id, draft: rqDraftGet(id), lines: [], linesFor: id, linesPhase: 'loading',
 offering: false, offerErr: false, accepting: false, declining: false, actFail: '', sayFail: '', said: '',
-cancelingPaid: false, payErr: '', modalOpen: false, contract: null, contractFor: '' };
+cancelingPaid: false, payErr: '', modalOpen: false, contract: null, contractFor: '',
+signAgree: false, problemOpen: false, problemNote: '' };
 if (filter) patch.filter = filter;
 this.setState(patch);
 rqAddress(id);
@@ -1070,7 +1079,8 @@ if (open && rqGroup(open.status) === key) return;
 var first = st.reqs.filter(function (q) { return rqGroup(q.status) === key; })[0];
 if (first) return this.pickThread(first.id);
 this.setState({ active: '', draft: '', lines: [], linesFor: '', linesPhase: '',
-offering: false, offerErr: false, accepting: false, declining: false, actFail: '', sayFail: '', said: '' });
+offering: false, offerErr: false, accepting: false, declining: false, actFail: '', sayFail: '', said: '',
+signAgree: false, problemOpen: false, problemNote: '' });
 rqAddress('');
 }
 act(action, fee) {
@@ -1226,7 +1236,7 @@ cardSub = priced ? 'Your fee for the night. You keep 100% of\u00a0it.' : (req.bu
 } else {
 cardTitle = isAgreedState || (closed && agreed) ? 'Your night with ' + other : (priced ? other + "'s price" : 'Your request to ' + other);
 cardTag = closed ? 'Closed' : (status === 'paid' ? 'Paid in full' : (status === 'booked' ? 'Booked · Date locked' : (status === 'accepted' ? 'Accepted' : (gone ? 'This night has passed' : (myMove ? 'Waiting on you' : 'Waiting on ' + other)))));
-cardSub = priced ? other + "'s price for the night. 7% BOOKD fee comes on\u00a0top." : (req.budget != null ? 'Your budget for the\u00a0night.' : 'You left the budget open. ' + other + ' names a\u00a0price.');
+cardSub = priced ? other + "'s price for the night. BOOKD's fee comes on top: 7% by bank transfer, 10% by\u00a0card." : (req.budget != null ? 'Your budget for the\u00a0night.' : 'You left the budget open. ' + other + ' names a\u00a0price.');
 }
 if (closed || gone) cardSub = priced ? (isDj ? 'Your fee for the\u00a0night.' : other + "'s price for the\u00a0night.") : (req.budget != null ? (isDj ? 'Their budget for the\u00a0night.' : 'Your budget for the\u00a0night.') : 'No budget was\u00a0given.');
 var idle = !st.offering && !st.declining && !st.accepting && !st.cancelingPaid;
@@ -1236,29 +1246,49 @@ var canOffer = idle && isDj && !gone && (status === 'sent' || status === 'offer'
 var showActions = idle && !closed && !isAgreedState;
 var showBox = idle && (closed || isAgreedState);
 var pApi = rqPayApi();
-var payMethod = st.payMethod === 'card' ? 'card' : 'ach';
+var daysTo = pApi && pApi.daysUntil ? pApi.daysUntil(req.date) : 99;
+var payInFull = status === 'accepted' && daysTo < ((pApi && pApi.PAY_IN_FULL_DAYS) || 5);
+var cardOnly = payInFull || ((status === 'accepted' || status === 'booked') && daysTo < ((pApi && pApi.BANK_MIN_DAYS) || 7));
+var payMethod = cardOnly || st.payMethod === 'card' ? 'card' : 'ach';
+var freshDeposit = !!req.depositPaidAt && Date.now() - Date.parse(req.depositPaidAt) < 864e5;
 var payRatePct = payMethod === 'card' ? '10%' : '7%';
 var money = fee ? (pApi ? pApi.calcMoney(fee, payMethod) : { djFeeCents: fee * 100, platformFeeCents: Math.round(fee * (payMethod === 'card' ? 10 : 7)), depositCents: Math.floor((fee * (payMethod === 'card' ? 110 : 107)) / 2), balanceCents: fee * (payMethod === 'card' ? 110 : 107) - Math.floor((fee * (payMethod === 'card' ? 110 : 107)) / 2) }) : null;
 var depCents = money ? money.depositCents : (req.depositCents || 0);
 var balCents = money ? money.balanceCents : (req.balanceCents || 0);
 var pfCents = money ? money.platformFeeCents : (req.platformFeeCents || 0);
-var contract = st.contractFor === req.id ? st.contract : null;
-var reqPays = st.contractFor === req.id ? (st.payments || []) : [];
-var depProcessing = reqPays.some(function (x) { return x.kind === 'deposit' && x.status === 'processing'; });
+var detailsOk = st.contractFor === req.id;
+var detailsFailed = !detailsOk && st.payFailFor === req.id;
+var contract = detailsOk ? st.contract : null;
+var reqPays = detailsOk ? (st.payments || []) : [];
+var paidRow = function (kind) { return reqPays.filter(function (x) { return x.kind === kind && /^(succeeded|processing|partially_refunded|disputed)$/.test(x.status); })[0] || null; };
+var fullPaid = paidRow('full');
+var depPaid = paidRow('deposit') || fullPaid, balPaid = fullPaid ? { amount_cents: 0 } : paidRow('balance');
+var oneRow = payInFull || !!fullPaid;
+if (payInFull && money) { depCents = money.totalCents; balCents = 0; }
+var depShow = depPaid ? depPaid.amount_cents : depCents;
+var balShow = balPaid ? balPaid.amount_cents : balCents;
+var pfShow = money && (depPaid || balPaid) ? Math.max(0, depShow + balShow - money.djFeeCents) : pfCents;
+var depProcessing = reqPays.some(function (x) { return (x.kind === 'deposit' || x.kind === 'full') && x.status === 'processing'; });
 var balProcessing = reqPays.some(function (x) { return x.kind === 'balance' && x.status === 'processing'; });
 var hostSigned = !!(contract && contract.host_signed_at);
 var djSigned = !!(contract && contract.dj_signed_at);
 var mySigned = isDj ? djSigned : hostSigned;
 var paySummaryOn = !closed && isAgreedState && !!money;
-var signFormOn = !closed && !past && !depProcessing && ((status === 'accepted' && !mySigned) || (status === 'booked' && isDj && !djSigned));
-var payDepositBtnOn = !closed && !past && !isDj && status === 'accepted' && hostSigned && !depProcessing;
-var payBalanceBtnOn = !closed && !isDj && status === 'booked' && !balProcessing;
-var payMethodPickerOn = !isDj && (signFormOn || payDepositBtnOn || payBalanceBtnOn);
+var signFormOn = detailsOk && !closed && !past && !depProcessing && ((status === 'accepted' && !mySigned) || (status === 'booked' && isDj && !djSigned));
+var payDepositBtnOn = detailsOk && !closed && !past && !isDj && status === 'accepted' && hostSigned && djSigned && !depProcessing;
+var waitDj = detailsOk && !isDj && status === 'accepted' && hostSigned && !djSigned;
+var hostFirst = detailsOk && !isDj && status === 'accepted' && !hostSigned && !djSigned;
+var payBalanceBtnOn = detailsOk && !closed && !isDj && status === 'booked' && !balProcessing;
+var payMethodPickerOn = !isDj && !cardOnly && (signFormOn || payDepositBtnOn || payBalanceBtnOn);
+var problemFlagged = detailsOk && !!st.problemFlagged;
+var reviewOpen = detailsOk && status === 'paid' && req.payoutStatus !== 'paid' && daysTo <= 0;
+var problemFormOn = reviewOpen && !isDj && !problemFlagged && !!st.problemOpen;
+var problemBtnOn = reviewOpen && !isDj && !problemFlagged && !st.problemOpen;
 var viewContractOnlyOn = !closed && !signFormOn && !payDepositBtnOn && !payBalanceBtnOn && (isBookedOrPaid || !!contract || depProcessing || balProcessing);
 var djPayoutLinkOn = isDj && isBookedOrPaid;
 var cancelPrev = pApi ? pApi.cancelPreview(req) : { label: 'Refund follows BOOKD cancellation terms.' };
 var fallbackAgreement = 'BOOKD BOOKING AGREEMENT\n\nArtist: ' + (req.djName || '') + '\nHost: ' + (req.hostName || '') + '\nDate: ' + rqNight(req.date) + '\nLocation: ' + req.place
-+ '\nAgreed DJ Rate: ' + rqMoney(fee) + ' (100% paid to DJ)\nBOOKD Fee: 7% with Bank Transfer (Recommended) or 10% with Card\n50% Deposit to lock date: ' + rqCents(depCents) + '\n50% Balance due 5 days before party: ' + rqCents(balCents)
++ '\nAgreed DJ Rate: ' + rqMoney(fee) + ' (100% paid to DJ)\nBOOKD Fee: 7% with Bank Transfer (Recommended) or 10% with Card\n50% Deposit to lock date: ' + rqCents(depCents) + '\n50% Balance due 7 days before party: ' + rqCents(balCents)
 + '\n\nCancellation Policy:\n- Host cancels 14+ days before event: 100% deposit refund.\n- Host cancels 7-13 days before event: 50% deposit refund.\n- Host cancels <7 days before event: deposit non-refundable.\n- DJ cancels: 100% full refund including BOOKD fee.';
 var agreementPreview = (contract && contract.terms_text) ? contract.terms_text
 + (contract.host_signed_at ? '\n\nSigned by Host: ' + contract.host_signed_name + ' (' + rqDay(contract.host_signed_at) + ')' : '')
@@ -1267,7 +1297,7 @@ var agreementPreview = (contract && contract.terms_text) ? contract.terms_text
 var boxLine = closed
 ? (req.cancelReason ? outcome + ' ' + req.cancelReason : outcome)
 : (status === 'paid'
-? (isDj ? (req.payoutStatus === 'paid' ? 'Paid out automatically via Stripe.' : 'Paid in full. Finish Stripe payout setup on your dashboard to receive your transfer.') : 'Paid in full. Have a great night.')
+? (isDj ? (req.payoutStatus === 'paid' ? 'Paid out via Stripe.' : 'Paid in\u00a0full.') : (daysTo < 0 ? 'Paid in\u00a0full.' : 'Paid in full. Have a great\u00a0night.'))
 : (balProcessing
 ? 'Final bank transfer processing (clears in 2-4 business days).'
 : (depProcessing
@@ -1276,15 +1306,30 @@ var boxLine = closed
 ? (isDj ? 'Date locked · 50% deposit paid.' : 'Date locked · 50% deposit paid.')
 : (past ? 'That night has\u00a0passed.' : "You're agreed at " + rqMoney(fee) + '.')))));
 var boxSub = (depProcessing || balProcessing)
-? 'We will update this booking and email both sides as soon as the bank transfer clears.'
+? 'We will update this booking and email both sides as soon as the bank transfer clears. It can be canceled once it\u00a0has.'
 : (status === 'accepted'
-? (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay the 50% deposit to lock the date.' : 'Sign the agreement below so everything is locked once ' + other + ' pays the deposit.')
-: (hostSigned ? 'Agreement signed. Pay the 50% deposit to lock the date (bank transfer saves 3%).' : 'Sign the agreement and pay the 50% deposit to lock the date.'))
+? (waitDj ? 'Agreement signed. Waiting for ' + other + ' to sign. You can pay as soon as they\u00a0have.'
+: hostFirst ? 'Sign the agreement. You can pay ' + (payInFull ? 'in full, by card,' : 'the 50% deposit') + ' once ' + other + ' has signed\u00a0too.'
+: payInFull
+? (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay in full to lock the\u00a0date.' : 'Sign the agreement below. ' + other + ' can pay once you\u00a0have.')
+: 'The party is fewer than 5 days away, so it is paid in full, by\u00a0card.')
+: (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay the 50% deposit to lock the date.' : 'Sign the agreement below. ' + other + ' can pay the deposit once you\u00a0have.')
+: (cardOnly ? (hostSigned ? 'Agreement signed. Pay the 50% deposit by card to lock the\u00a0date.' : 'Sign the agreement and pay the 50% deposit to lock the date. The party is under 7 days away, so it is paid by\u00a0card.')
+: (hostSigned ? 'Agreement signed. Pay the 50% deposit to lock the date (bank transfer saves 3%).' : 'Sign the agreement and pay the 50% deposit to lock the date.'))))
 : (status === 'booked'
-? (isDj ? 'Remaining 50% balance is due 5 days before the party.' : 'Pay the remaining 50% balance 5 days before the party (bank transfer saves 3%).')
-: ''));
-var canCancelPaid = !closed && status === 'booked';
-var canCallOff = showBox && !closed && ((!past && status === 'accepted') || canCancelPaid);
+? (isDj ? 'Remaining 50% balance is due 7 days before the party.'
+: (daysTo <= 1 && freshDeposit ? 'The remaining 50% balance is due now, by card. Pay it within 24 hours of your deposit clearing, and no later than noon Eastern on the day of the party, or the booking is canceled and the deposit is not\u00a0refunded.'
+: daysTo < 7 ? 'The remaining 50% balance is due now, by card. If it is unpaid at 6 PM Eastern the day before the party, the booking is canceled and the deposit is not\u00a0refunded.'
+: daysTo === 7 ? 'The remaining 50% balance is due today. Today is the last day for bank transfer at the 7% fee. After that it is by card, at\u00a010%.'
+: 'The remaining 50% balance is due 7 days before the party. Pay it by then by bank transfer to keep the 7% fee. After that it is by card, at\u00a010%.'))
+: (status === 'paid' && req.payoutStatus !== 'paid'
+? (problemFlagged
+? (isDj ? 'The host reported a problem. BOOKD is looking into it and your payout is on\u00a0hold.' : 'You reported a problem. BOOKD is looking into it and will be in\u00a0touch.')
+: (isDj ? 'Your rate is sent to your Stripe account 48 hours after the\u00a0party.' : (reviewOpen ? 'The DJ is paid 48 hours after the party. If something went wrong, tell us before\u00a0then.' : '')))
+: '')));
+var cancelDayOk = isDj ? daysTo >= 0 : daysTo > 0;
+var canCancelPaid = !closed && cancelDayOk && (status === 'booked' || (status === 'paid' && req.payoutStatus !== 'paid'));
+var canCallOff = showBox && !closed && detailsOk && !depProcessing && !balProcessing && ((!past && status === 'accepted') || canCancelPaid);
 var declineAsk = status === 'accepted' ? 'Call this night off? It closes for both of\u00a0you.'
 : (isDj ? 'Decline this request? It closes for both of\u00a0you.' : (status === 'offer' ? 'Pass on this price? The request closes for both of\u00a0you.' : 'Take this request back? It closes for both of\u00a0you.'));
 var next = !showActions ? '' : (gone ? 'This night has passed, so it can only be\u00a0closed.'
@@ -1344,16 +1389,35 @@ showBox: showBox, canCallOff: canCallOff, callOffRef: this.callOffRef,
 callOffLabel: canCancelPaid ? 'Cancel booking' : 'Call it off',
 boxLine: boxLine,
 boxSubOn: !!boxSub, boxSub: boxSub,
-payBannerOn: !!st.payBanner, payBannerText: st.payBanner,
+payBannerOn: !!st.payBanner && (!st.payBannerFor || st.payBannerFor === req.id), payBannerText: st.payBanner,
 payMethodPickerOn: payMethodPickerOn, pmAchOn: payMethod === 'ach' ? 'true' : 'false', pmCardOn: payMethod === 'card' ? 'true' : 'false',
 pickAch: function () { self.setState({ payMethod: 'ach', payErr: '' }); },
 pickCard: function () { self.setState({ payMethod: 'card', payErr: '' }); },
-paySummaryOn: paySummaryOn, payFeeText: rqMoney(fee), payFeeLabel: 'BOOKD fee (' + payRatePct + ')', payPlatformText: rqCents(pfCents),
-payDepositText: rqCents(depCents), payBalanceText: rqCents(balCents),
+paySummaryOn: paySummaryOn, payFeeText: rqMoney(fee), payFeeLabel: depPaid || balPaid ? 'BOOKD fee' : 'BOOKD fee (' + payRatePct + ')', payPlatformText: rqCents(pfShow),
+payDepositText: rqCents(depShow), payBalanceText: rqCents(balShow),
+payRowALabel: fullPaid ? 'Paid in full' : (payInFull ? 'Due now, in full' : '50% deposit'), payRowBOn: !oneRow,
+problemFormOn: problemFormOn, problemBtnOn: problemBtnOn, problemNote: st.problemNote || '',
+problemSendLabel: st.payBusy ? 'One sec' : 'Send to BOOKD',
+setProblemNote: function (e) { self.setState({ problemNote: e.target.value, payErr: '' }); },
+openProblem: function () { self.setState({ problemOpen: true, payErr: '' }); },
+closeProblem: function () { self.setState({ problemOpen: false, problemNote: '', payErr: '' }); },
+sendProblem: function (e) {
+if (e && e.preventDefault) e.preventDefault();
+if (!pApi || !pApi.flagProblem || self.state.payBusy) return;
+var note = String(self.state.problemNote || '').trim();
+if (note.length < 3) { self.setState({ payErr: 'Say what went wrong.' }); return; }
+self.setState({ payBusy: true, payErr: '' });
+pApi.flagProblem(req.id, note).then(function (r) {
+if (!self.alive) return;
+if (!r || !r.ok) { self.setState({ payBusy: false, payErr: (r && r.error) || "That didn't send. Try again." }); return; }
+self.setState({ payBusy: false, problemOpen: false, problemNote: '', problemFlagged: true });
+self.loadThread(req.id);
+});
+},
 signFormOn: signFormOn, signName: st.signName, signAgree: !!st.signAgree,
 setSignName: function (e) { self.setState({ signName: e.target.value, payErr: '' }); },
 toggleSignAgree: function (e) { self.setState({ signAgree: !!(e && e.target && e.target.checked), payErr: '' }); },
-signBtnLabel: st.payBusy ? 'One sec' : (isDj ? 'Sign agreement' : 'Sign & pay ' + rqCents(depCents) + ' deposit'),
+signBtnLabel: st.payBusy ? 'One sec' : (isDj || hostFirst ? 'Sign agreement' : 'Sign & pay ' + rqCents(depCents) + (payInFull ? '' : ' deposit')),
 submitSign: function (e) {
 if (e && e.preventDefault) e.preventDefault();
 if (!pApi || self.state.payBusy) return;
@@ -1364,24 +1428,29 @@ self.setState({ payBusy: true, payErr: '' });
 pApi.signContract(req.id, nm).then(function (r) {
 if (!self.alive) return;
 if (!r || !r.ok) { self.setState({ payBusy: false, payErr: (r && r.error) || 'Could not save signature.' }); return; }
-self.setState({ contract: r.contract, contractFor: req.id });
+self.setState({ contract: r.contract, contractFor: req.id, signAgree: false });
 if (isDj) {
-self.setState({ payBusy: false, payBanner: 'Agreement signed.' });
+self.setState({ payBusy: false, payBanner: 'Agreement signed.', payBannerFor: req.id });
 self.loadThread(req.id);
 return;
 }
-return pApi.startCheckout(req.id, 'deposit', self.state.payMethod).then(function (ch) {
+if (!(r.contract && r.contract.dj_signed_at)) {
+self.setState({ payBusy: false, payBanner: 'Agreement signed. You can pay as soon as ' + other + ' has signed\u00a0too.', payBannerFor: req.id });
+self.loadThread(req.id);
+return;
+}
+return pApi.startCheckout(req.id, 'deposit', payMethod).then(function (ch) {
 if (!self.alive) return;
 if (!ch || !ch.ok || !ch.url) { self.setState({ payBusy: false, payErr: (ch && ch.error) || 'Could not start Stripe Checkout.' }); return; }
 window.location.href = ch.url;
 });
 });
 },
-payDepositBtnOn: payDepositBtnOn, payDepositLabel: st.payBusy ? 'One sec' : 'Pay ' + rqCents(depCents) + ' deposit',
+payDepositBtnOn: payDepositBtnOn, payDepositLabel: st.payBusy ? 'One sec' : 'Pay ' + rqCents(depCents) + (payInFull ? '' : ' deposit'),
 payDeposit: function () {
 if (!pApi || self.state.payBusy) return;
 self.setState({ payBusy: true, payErr: '' });
-pApi.startCheckout(req.id, 'deposit', self.state.payMethod).then(function (ch) {
+pApi.startCheckout(req.id, 'deposit', payMethod).then(function (ch) {
 if (!self.alive) return;
 if (!ch || !ch.ok || !ch.url) { self.setState({ payBusy: false, payErr: (ch && ch.error) || 'Could not start Stripe Checkout.' }); return; }
 window.location.href = ch.url;
@@ -1391,14 +1460,15 @@ payBalanceBtnOn: payBalanceBtnOn, payBalanceLabel: st.payBusy ? 'One sec' : 'Pay
 payBalance: function () {
 if (!pApi || self.state.payBusy) return;
 self.setState({ payBusy: true, payErr: '' });
-pApi.startCheckout(req.id, 'balance', self.state.payMethod).then(function (ch) {
+pApi.startCheckout(req.id, 'balance', payMethod).then(function (ch) {
 if (!self.alive) return;
 if (!ch || !ch.ok || !ch.url) { self.setState({ payBusy: false, payErr: (ch && ch.error) || 'Could not start Stripe Checkout.' }); return; }
 window.location.href = ch.url;
 });
 },
 viewContractOnlyOn: viewContractOnlyOn, djPayoutLinkOn: djPayoutLinkOn,
-payBusy: st.payBusy ? 'true' : 'false', payErrOn: !!st.payErr, payErr: st.payErr,
+payBusy: st.payBusy ? 'true' : 'false', payErrOn: !!st.payErr || detailsFailed,
+payErr: st.payErr || (detailsFailed ? "We couldn't load the agreement for this booking. Check your connection. It tries again on its\u00a0own." : ''),
 cancelingPaid: !!st.cancelingPaid, cancelPolicyText: cancelPrev.label,
 cancelPaidYes: st.payBusy ? 'One sec' : 'Yes, cancel booking',
 abortCancelPaid: function () { self.setState({ cancelingPaid: false, payErr: '' }); },
@@ -1408,7 +1478,7 @@ self.setState({ payBusy: true, payErr: '' });
 pApi.cancelBooking(req.id, '').then(function (r) {
 if (!self.alive) return;
 if (!r || !r.ok) { self.setState({ payBusy: false, cancelingPaid: false, payErr: (r && r.error) || 'Could not cancel booking.' }); return; }
-self.setState({ payBusy: false, cancelingPaid: false, payBanner: r.note || 'Booking canceled.' });
+self.setState({ payBusy: false, cancelingPaid: false, payBanner: r.note || 'Booking canceled.', payBannerFor: req.id });
 self.load(false);
 });
 },
@@ -1436,8 +1506,8 @@ factRows: factRows
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=7aedc84a"></script>
-<script src="bookd-manage.js?v=a873f61d"></script>
+<script src="bookd-api.js?v=a9eb3b8b"></script>
+<script src="bookd-manage.js?v=d8c30486"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>
