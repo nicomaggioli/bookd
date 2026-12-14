@@ -16,7 +16,7 @@
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=46eaeadb" as="script">
-<link rel="preload" href="bookd-manage.js?v=d8c30486" as="script">
+<link rel="preload" href="bookd-manage.js?v=794238b2" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -311,7 +311,11 @@ html .navmenu:not([aria-expanded="true"]):focus-visible::before{box-shadow:0 7px
 .rq-modal{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#fffde9;color:#000000;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
 .rq-modal h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.04em}
 .rq-modal pre{margin:0;white-space:pre-wrap;font:400 13px/1.5 'Inter',Helvetica,Arial,sans-serif;color:#111;background:rgba(0,0,0,.04);padding:14px;border-radius:12px}
-.rq-modal-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}</style>
+.rq-modal-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.rq-modal-sign{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.rq-modal-sign .rq-agree{color:#000000}
+.rq-modal-sign .rq-agree a{color:#000000;font-weight:700}
+.rq-modal-err{margin:0;color:#d31110;font-size:15px;font-weight:700}</style>
 <style>html body *,html body *:hover,html body *:focus{text-decoration-line:none !important}
 html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:not([class]){font-weight:700}</style>
 </helmet>
@@ -506,14 +510,9 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 </dl>
 </sc-if>
 <sc-if value="{{signFormOn}}" hint-placeholder-val="{{ false }}">
-<form class="rq-stack" onSubmit="{{submitSign}}" noValidate="">
-<label class="field"><span class="field-l">Type your full legal name</span><input type="text" value="{{signName}}" onInput="{{setSignName}}" maxlength="120" autocomplete="name" placeholder="Full legal name"></label>
-<label class="rq-agree"><input type="checkbox" checked="{{signAgree}}" onChange="{{toggleSignAgree}}"><span>I agree to the BOOKD Booking Agreement and <a href="terms.html#terms" target="_blank" rel="noopener noreferrer" style="color: #fffde9;">Terms</a>.</span></label>
 <div class="rq-btns">
-<button class="btn btn-red" type="submit" aria-busy="{{payBusy}}">{{signBtnLabel}}</button>
-<button class="btn btn-cream rq-quiet" type="button" onClick="{{openAgreement}}">View agreement</button>
+<button class="btn btn-red" type="button" onClick="{{openSign}}" aria-busy="{{payBusy}}">Sign agreement</button>
 </div>
-</form>
 </sc-if>
 <sc-if value="{{payDepositBtnOn}}" hint-placeholder-val="{{ false }}">
 <div class="rq-btns">
@@ -607,10 +606,23 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <div class="rq-modal">
 <h3 id="rq-ag-h">BOOKD Booking Agreement</h3>
 <pre>{{agreementPreview}}</pre>
+<sc-if value="{{modalSignOn}}" hint-placeholder-val="{{ false }}">
+<form class="rq-modal-sign" onSubmit="{{submitSign}}" noValidate="">
+<label class="field"><span class="field-l">Type your full legal name</span><input type="text" value="{{signName}}" onInput="{{setSignName}}" maxlength="120" autocomplete="name" placeholder="Full legal name"></label>
+<label class="rq-agree"><input type="checkbox" checked="{{signAgree}}" onChange="{{toggleSignAgree}}"><span>I agree to the BOOKD Booking Agreement above and the <a href="terms.html#terms" target="_blank" rel="noopener noreferrer">Terms</a>.</span></label>
+<sc-if value="{{modalErrOn}}" hint-placeholder-val="{{ false }}"><p class="rq-modal-err" role="alert">{{payErr}}</p></sc-if>
+<div class="rq-modal-foot">
+<button type="button" class="btn btn-cream" onClick="{{closeAgreement}}" style="background: #000000; color: #ffffff;">Not now</button>
+<button class="btn btn-red" type="submit" aria-busy="{{payBusy}}">{{signBtnLabel}}</button>
+</div>
+</form>
+</sc-if>
+<sc-if value="{{modalViewOn}}" hint-placeholder-val="{{ true }}">
 <div class="rq-modal-foot">
 <button type="button" class="btn btn-cream" onClick="{{printAgreement}}" style="background: #000000; color: #ffffff;">Print / Save PDF</button>
 <button type="button" class="btn btn-red" onClick="{{closeAgreement}}">Close</button>
 </div>
+</sc-if>
 </div>
 </div>
 </sc-if>
@@ -809,7 +821,7 @@ lines: [], linesFor: '', linesPhase: '', liveFor: '',
 draft: '', saying: false, sayFail: '', pending: null,
 offering: false, offerAmt: '', offerErr: false, accepting: false, declining: false, busy: false, actFail: '', said: '',
 contract: null, contractFor: '', payments: [], problemFlagged: false, problemOpen: false, problemNote: '', signName: '', signAgree: false, payMethod: 'ach', payBusy: false, payErr: '',
-cancelingPaid: false, modalOpen: false, payBanner: '', payBannerFor: '', payFailFor: ''
+cancelingPaid: false, modalOpen: false, modalSign: false, agreeText: '', agreeSha: '', agreeFor: '', agreeFailed: false, payBanner: '', payBannerFor: '', payFailFor: ''
 };
 this.alive = false;
 this.els = {};
@@ -1036,6 +1048,17 @@ var mid = window.innerHeight / 2, els = [this.chatEl, this.infoEl], i, top;
 for (i = 0; i < els.length; i++) if (els[i] && (top = els[i].getBoundingClientRect().top) < mid) return { el: els[i], top: top };
 return null;
 }
+loadAgreement(id, again) {
+var self = this, api = typeof window !== 'undefined' && window.BOOKD && window.BOOKD.payments ? window.BOOKD.payments : null;
+if (!api || !api.previewContract) return;
+if (!again && this.state.agreeFor === id && this.state.agreeText) return;
+this.setState({ agreeFor: id, agreeText: '', agreeSha: '', agreeFailed: false });
+api.previewContract(id).then(function (r) {
+if (!self.alive || self.state.agreeFor !== id) return;
+if (r && r.ok && r.text) self.setState({ agreeText: r.text, agreeSha: r.terms_sha256 || '' });
+else self.setState({ agreeFailed: true });
+}, function () { if (self.alive && self.state.agreeFor === id) self.setState({ agreeFailed: true }); });
+}
 poll(force) {
 var st = this.state, now = Date.now();
 if (!this.alive || st.phase !== 'ready' || st.busy || st.saying || this.listBusy || (typeof document !== 'undefined' && document.hidden)) return;
@@ -1062,7 +1085,7 @@ this.wantChat = true;
 this.touched = Date.now();
 var patch = { active: id, draft: rqDraftGet(id), lines: [], linesFor: id, linesPhase: 'loading',
 offering: false, offerErr: false, accepting: false, declining: false, actFail: '', sayFail: '', said: '',
-cancelingPaid: false, payErr: '', modalOpen: false, contract: null, contractFor: '',
+cancelingPaid: false, payErr: '', modalOpen: false, modalSign: false, agreeText: '', agreeSha: '', agreeFor: '', agreeFailed: false, contract: null, contractFor: '',
 signAgree: false, problemOpen: false, problemNote: '' };
 if (filter) patch.filter = filter;
 this.setState(patch);
@@ -1288,9 +1311,8 @@ var problemBtnOn = reviewOpen && !isDj && !problemFlagged && !st.problemOpen;
 var viewContractOnlyOn = !closed && !signFormOn && !payDepositBtnOn && !payBalanceBtnOn && (isBookedOrPaid || !!contract || depProcessing || balProcessing);
 var djPayoutLinkOn = isDj && isBookedOrPaid;
 var cancelPrev = pApi ? pApi.cancelPreview(req) : { label: 'Refund follows BOOKD cancellation terms.' };
-var fallbackAgreement = 'BOOKD BOOKING AGREEMENT\n\nArtist: ' + (req.djName || '') + '\nHost: ' + (req.hostName || '') + '\nDate: ' + rqNight(req.date) + '\nLocation: ' + req.place
-+ '\nAgreed DJ Rate: ' + rqMoney(fee) + ' (100% paid to DJ)\nBOOKD Fee: 7% with Bank Transfer (Recommended) or 10% with Card\n50% Deposit to lock date: ' + rqCents(depCents) + '\n50% Balance due 7 days before party: ' + rqCents(balCents)
-+ '\n\nCancellation Policy:\n- Host cancels 14+ days before event: 100% deposit refund.\n- Host cancels 7-13 days before event: 50% deposit refund.\n- Host cancels <7 days before event: deposit non-refundable.\n- DJ cancels: 100% full refund including BOOKD fee.';
+var fallbackAgreement = st.agreeFor === req.id && st.agreeText ? st.agreeText
+: (st.agreeFor === req.id && st.agreeFailed ? 'The agreement could not be loaded. Close this and try again.' : 'Loading the agreement...');
 var agreementPreview = (contract && contract.terms_text) ? contract.terms_text
 + (contract.host_signed_at ? '\n\nSigned by Host: ' + contract.host_signed_name + ' (' + rqDay(contract.host_signed_at) + ')' : '')
 + (contract.dj_signed_at ? '\nSigned by DJ: ' + contract.dj_signed_name + ' (' + rqDay(contract.dj_signed_at) + ')' : '')
@@ -1312,9 +1334,9 @@ var boxSub = (depProcessing || balProcessing)
 ? (waitDj ? 'Agreement signed. Waiting for ' + other + ' to sign. You can pay as soon as they\u00a0have.'
 : hostFirst ? 'Sign the agreement. You can pay ' + (payInFull ? 'in full, by card,' : 'the 50% deposit') + ' once ' + other + ' has signed\u00a0too.'
 : payInFull
-? (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay in full to lock the\u00a0date.' : 'Sign the agreement below. ' + other + ' can pay once you\u00a0have.')
+? (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay in full to lock the\u00a0date.' : 'Read the agreement and sign it. ' + other + ' can pay once you\u00a0have.')
 : 'The party is fewer than 5 days away, so it is paid in full, by\u00a0card.')
-: (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay the 50% deposit to lock the date.' : 'Sign the agreement below. ' + other + ' can pay the deposit once you\u00a0have.')
+: (isDj ? (djSigned ? 'Waiting for ' + other + ' to sign and pay the 50% deposit to lock the date.' : 'Read the agreement and sign it. ' + other + ' can pay the deposit once you\u00a0have.')
 : (cardOnly ? (hostSigned ? 'Agreement signed. Pay the 50% deposit by card to lock the\u00a0date.' : 'Sign the agreement and pay the 50% deposit to lock the date. The party is under 7 days away, so it is paid by\u00a0card.')
 : (hostSigned ? 'Agreement signed. Pay the 50% deposit to lock the date (bank transfer saves 3%).' : 'Sign the agreement and pay the 50% deposit to lock the date.'))))
 : (status === 'booked'
@@ -1426,10 +1448,14 @@ var nm = String(self.state.signName || '').trim();
 if (nm.length < 2) { self.setState({ payErr: 'Type your full legal name to sign.' }); return; }
 if (!self.state.signAgree) { self.setState({ payErr: 'Check the box to agree to the Booking Agreement.' }); return; }
 self.setState({ payBusy: true, payErr: '' });
-pApi.signContract(req.id, nm).then(function (r) {
+pApi.signContract(req.id, nm, self.state.agreeFor === req.id ? self.state.agreeSha : '').then(function (r) {
 if (!self.alive) return;
-if (!r || !r.ok) { self.setState({ payBusy: false, payErr: (r && r.error) || 'Could not save signature.' }); return; }
-self.setState({ contract: r.contract, contractFor: req.id, signAgree: false });
+if (!r || !r.ok) {
+self.setState({ payBusy: false, payErr: (r && r.error) || 'Could not save signature.' });
+if (r && r.code === 'changed') self.loadAgreement(req.id, true);
+return;
+}
+self.setState({ contract: r.contract, contractFor: req.id, signAgree: false, modalOpen: false, modalSign: false });
 if (isDj) {
 self.setState({ payBusy: false, payBanner: 'Agreement signed.', payBannerFor: req.id });
 self.loadThread(req.id);
@@ -1484,8 +1510,12 @@ self.load(false);
 });
 },
 modalOpen: !!st.modalOpen, agreementPreview: agreementPreview,
-openAgreement: function () { self.setState({ modalOpen: true }); },
-closeAgreement: function () { self.setState({ modalOpen: false }); },
+openAgreement: function () { self.setState({ modalOpen: true, modalSign: false }); if (!contract) self.loadAgreement(req.id); },
+openSign: function () { self.setState({ modalOpen: true, modalSign: true, payErr: '', signAgree: false }); self.loadAgreement(req.id); },
+closeAgreement: function () { self.setState({ modalOpen: false, modalSign: false, payErr: '' }); },
+modalSignOn: !!st.modalSign && signFormOn && st.agreeFor === req.id && !!st.agreeText,
+modalViewOn: !(st.modalSign && signFormOn && st.agreeFor === req.id && st.agreeText),
+modalErrOn: !!st.modalSign && !!st.payErr,
 printAgreement: function () { if (typeof window !== 'undefined' && window.print) window.print(); },
 actFail: !!st.actFail, actFailText: rqFail(st.actFail),
 said: st.said, nextOn: !!next, nextLine: next,
@@ -1508,7 +1538,7 @@ factRows: factRows
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=46eaeadb"></script>
-<script src="bookd-manage.js?v=d8c30486"></script>
+<script src="bookd-manage.js?v=794238b2"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

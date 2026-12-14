@@ -2173,9 +2173,15 @@ problemFlagged: !!(res[2] && !res[2].error && res[2].data && res[2].data.problem
 });
 }));
 },
-signContract: function (requestId, legalName) {
+previewContract: function (requestId) {
 if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid booking.' });
-return invoke('booking-sign', { request_id: requestId, legal_name: String(legalName || '').trim(), agree: true });
+return invoke('booking-sign', { request_id: requestId, preview: true });
+},
+signContract: function (requestId, legalName, shownSha) {
+if (!UUID.test(String(requestId || ''))) return Promise.resolve({ ok: false, code: 'invalid', error: 'Invalid booking.' });
+var body = { request_id: requestId, legal_name: String(legalName || '').trim(), agree: true };
+if (shownSha) body.terms_sha256 = String(shownSha);
+return invoke('booking-sign', body);
 },
 startCheckout: function (requestId, kind, paymentMethod) {
 if (!UUID.test(String(requestId || '')) || (kind !== 'deposit' && kind !== 'balance')) {
