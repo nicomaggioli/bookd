@@ -33,8 +33,9 @@
 <noscript><style>html,body{margin:0;background:#d31110}.bookd-plain{min-height:100vh;background:#d31110}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=a9eb3b8b" as="script">
+<link rel="preload" href="bookd-api.js?v=46eaeadb" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
+<link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
 <style>html button:focus-visible{outline:0 !important}
 ::selection{background:#d31110;color:#ffffff}
@@ -214,8 +215,9 @@ else self.setState({ busy: false, fail: (r && r.code) || 'unknown' });
 }
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
+<script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'waitlist',content:g('site_content?select=kind,k,v&page=eq.waitlist')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=a9eb3b8b"></script>
+<script src="bookd-api.js?v=46eaeadb"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

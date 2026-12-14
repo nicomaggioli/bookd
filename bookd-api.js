@@ -657,8 +657,15 @@ a.dates = datesOf(d);
 a.asks = d.open_to_requests === true;
 return a;
 }
+function rosterRows() {
+var ask = function () { return sb.from('djs').select(PUBLIC).eq('status', 'live').order('name'); };
+var e = typeof window !== 'undefined' ? window.BOOKD_EARLY : null, pre = e && e.djs;
+if (!pre || typeof pre.then !== 'function') return Promise.resolve(ask());
+e.djs = null;
+return pre.then(function (rows) { return Array.isArray(rows) ? { data: rows, error: null, status: 200 } : ask(); }, ask);
+}
 function dbList() {
-return within(sb.from('djs').select(PUBLIC).eq('status', 'live').order('name').then(function (r) {
+return within(rosterRows().then(function (r) {
 var b = B._.bad(r);
 if (b) return b;
 var list = [];
@@ -1044,8 +1051,15 @@ return true;
 }
 B.content.locate = locate;
 if (inPreview) { watch(); apply(); return; }
+function contentRows() {
+var ask = function () { return B._.sb.from('site_content').select('kind, k, v').eq('page', page); };
+var e = window.BOOKD_EARLY, pre = e && e.page === page ? e.content : null;
+if (!pre || typeof pre.then !== 'function') return Promise.resolve(ask());
+e.content = null;
+return pre.then(function (rows) { return Array.isArray(rows) ? { data: rows, error: null } : ask(); }, ask);
+}
 if (B.ready && B._ && B._.sb) {
-B._.sb.from('site_content').select('kind, k, v').eq('page', page).then(function (r) {
+contentRows().then(function (r) {
 if (r.error || !r.data) return;
 var fresh = JSON.stringify(r.data), old = null;
 try { old = localStorage.getItem(KEY); } catch (e) {}
