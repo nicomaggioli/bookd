@@ -1031,14 +1031,12 @@ if (!pApi || !id) return;
 pApi.details(id).then(function (r) {
 if (!self.alive || self.state.active !== id) return;
 if (!r || !r.ok) { if (self.state.contractFor !== id) self.setState({ payFailFor: id }); return; }
-var meName = (self.state.me && self.state.me.name) || '';
 self.setState({
 payFailFor: '',
 contract: r.contract || null,
 contractFor: id,
 payments: r.payments || [],
-problemFlagged: !!r.problemFlagged,
-signName: self.state.signName || meName
+problemFlagged: !!r.problemFlagged
 });
 });
 }
