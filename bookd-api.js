@@ -1073,7 +1073,7 @@ watch(); apply();
 (function () {
 if (typeof document === 'undefined') return;
 var PICK = 'button,.btn,.btn-main,.btn-quiet,.k6book';
-var SKIP = '[aria-pressed],[aria-current],[role="tab"],[role="switch"],[aria-checked],.navmenu,.qf-day,.k6trk';
+var SKIP = '[aria-pressed],[aria-current],[role="tab"],[role="switch"],[aria-checked],.navmenu,.qf-day,.k6trk,.tile';
 var PROPS = ['background', 'color', 'opacity', 'box-shadow', 'outline'];
 var BLACK = '#000000', RED = '#d31110', CREAM = '#fffde9', WHITE = '#ffffff', DEEP = '#a50d0c';
 var FILL = { black: BLACK, red: RED, deep: DEEP, light: CREAM };
