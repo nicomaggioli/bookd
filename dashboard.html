@@ -16,7 +16,7 @@
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=46eaeadb" as="script">
-<link rel="preload" href="bookd-manage.js?v=794238b2" as="script">
+<link rel="preload" href="bookd-manage.js?v=af20eb8b" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -739,7 +739,7 @@ html .footrow a:hover{color:#d31110}
 </sc-if>
 
 <sc-if value="{{ed.on}}" hint-placeholder-val="{{ false }}">
-<section class="k6req k6sec rip-top" aria-labelledby="pe-pv-h">
+<section id="payouts" class="k6req k6sec rip-top" aria-labelledby="pe-pv-h">
 <div class="wrap">
 <div class="pe-pv">
 <div class="pe-pills pe-inl"><button type="button" class="pe-pill" onClick="{{ed.open.fee}}">Edit fee and agent</button><button type="button" class="pe-pill" onClick="{{ed.payAction}}" aria-busy="{{ed.payBusy}}">{{ed.payBtnLabel}}</button></div>
@@ -1759,7 +1759,7 @@ dockPlayAria: on ? 'Close the SoundCloud player' : (next ? 'Play ' + next.title 
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
 <script src="bookd-api.js?v=46eaeadb"></script>
-<script src="bookd-manage.js?v=794238b2"></script>
+<script src="bookd-manage.js?v=af20eb8b"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

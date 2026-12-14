@@ -1335,6 +1335,14 @@ if (!m.artist) { s.phase = 'none'; return draw(); }
 s.saved = m.artist;
 s.form = formOf(m.artist);
 s.phase = 'ready';
+if (W.location && W.location.hash === '#payouts') {
+var tries = 0;
+(function go() {
+var el = W.document.getElementById('payouts');
+if (el) { try { el.scrollIntoView({ block: 'start' }); } catch (e) { el.scrollIntoView(); } return; }
+if (++tries < 40 && !gone) setTimeout(go, 100);
+})();
+}
 if (count) count.then(function (q) { if (!gone && q && q.ok && q.waiting !== s.reqN) { s.reqN = q.waiting; draw(); } });
 if (B.payments) {
 B.payments.connectStatus().then(function (st) {
