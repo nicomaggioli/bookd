@@ -440,39 +440,6 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <div class="e6-listhead">
 <div class="e6-tabs" role="group" aria-label="Show"><sc-for list="{{tabs}}" as="v" hint-placeholder-count="2"><button class="e6-tab" type="button" aria-pressed="{{v.on}}" onClick="{{v.pick}}"><span>{{v.label}}</span><span class="e6-tabn">{{v.count}}</span></button></sc-for></div>
-<sc-if value="{{isBookingsTab}}" hint-placeholder-val="{{ false }}">
-<h2 class="vh">Bookings</h2>
-<sc-if value="{{hasBookNote}}" hint-placeholder-val="{{ false }}"><p class="e6-wait" role="status">{{bookNote}}</p></sc-if>
-<sc-if value="{{bookFailed}}" hint-placeholder-val="{{ false }}"><div class="e6-fail" role="alert"><p>Bookings could not load. Check your connection and try&nbsp;again.</p><button class="btn paper" type="button" onClick="{{bookRetry}}">Try again</button></div></sc-if>
-<sc-if value="{{hasBookings}}" hint-placeholder-val="{{ false }}">
-<p class="e6-appnote">The DJ is paid automatically 48 hours after the party, unless the host reports a problem. Release payout pays right away: use it to settle a reported problem or to retry a&nbsp;transfer.</p>
-<ul class="e6-apps" role="list">
-<sc-for list="{{bookings}}" as="b" hint-placeholder-count="2">
-<li class="e6-app">
-<div class="e6-apphead">
-<h3 class="e6-appname">{{b.title}}</h3>
-<p class="e6-appmeta">{{b.meta}}</p>
-</div>
-<div class="e6-appdo">
-<div class="e6-appacts">
-<span class="{{b.pillCls}}">{{b.statusWord}}</span>
-<sc-if value="{{b.canPayout}}" hint-placeholder-val="{{ false }}"><button class="btn go" type="button" onClick="{{b.release}}" aria-busy="{{b.busyPay}}">{{b.releaseLabel}}</button></sc-if>
-<sc-if value="{{b.canRefund}}" hint-placeholder-val="{{ false }}"><button class="btn paper" type="button" onClick="{{b.refund}}" aria-busy="{{b.busyRef}}">{{b.refundLabel}}</button></sc-if>
-<sc-if value="{{b.hasContract}}" hint-placeholder-val="{{ false }}"><button class="btn paper" type="button" onClick="{{b.viewAgreement}}">Agreement</button></sc-if>
-</div>
-<sc-if value="{{b.hasErr}}" hint-placeholder-val="{{ false }}"><p class="e6-apperr" role="alert">{{b.err}}</p></sc-if>
-</div>
-<dl class="e6-appfacts">
-<div><dt>Agreed rate</dt><dd>{{b.feeText}}</dd></div>
-<div><dt>Deposit (50%)</dt><dd>{{b.depositText}}</dd></div>
-<div><dt>Balance (50%)</dt><dd>{{b.balanceText}}</dd></div>
-<div><dt>DJ Stripe payout</dt><dd>{{b.payoutText}}</dd></div>
-</dl>
-</li>
-</sc-for>
-</ul>
-</sc-if>
-</sc-if>
 <sc-if value="{{isRosterTab}}" hint-placeholder-val="{{ true }}"><a class="btn btn-lg go e6-addbtn" href="#add" onClick="{{addNew}}">Add a DJ</a></sc-if>
 </div>
 <sc-if value="{{isAppsTab}}" hint-placeholder-val="{{ false }}">
