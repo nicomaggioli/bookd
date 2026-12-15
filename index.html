@@ -34,7 +34,7 @@
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=ff650e75" as="script">
+<link rel="preload" href="bookd-api.js?v=36e4aca6" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -206,19 +206,14 @@ html[data-bookd-wait] .first-paint:has(.first-paint-end){display:block}
 #artists ::selection,.tcard ::selection,.tvs ::selection{background:#000000;color:#ffffff}
 .ap-form ::selection{background:#d31110;color:#ffffff}
 #artists .art-photo{position:absolute;inset:0;overflow:hidden;container-type:size;background:linear-gradient(#d31110 0,rgba(211,17,16,0) 110px),radial-gradient(ellipse 80% 60% at 50% 36%,#df1d18 0,#d31110 52%,#b90e0d 100%)}
-#artists .art-fig{position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;max-width:none;transform:translateY(13%);pointer-events:none;-webkit-user-select:none;user-select:none}
-#artists::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:3;height:26px;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),#000000)}
-#artists .arttext{position:relative;z-index:4;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:24px;min-width:0;max-width:1180px;min-height:calc(100 * var(--svh));margin:0 auto;padding:clamp(112px,calc(14 * var(--svh)),160px) clamp(16px,calc(4 * var(--vw)),48px) clamp(72px,calc(9 * var(--vw)),130px);text-align:center}
-#artists:has(.ap-form) .arttext{padding-bottom:calc(35.6 * var(--vw) + 56px)}
-@media (min-width:761px){
-#artists .arttext{min-height:max(calc(100 * var(--svh)), calc(35.05 * var(--vw) + 476px))}
-}
-@media (max-width:760px){
-#artists .art-fig{left:50%;width:calc((100cqh - 556px) / .7 * 2);transform:translate(-52.85%,13%)}
-#artists:not(:has(.ap-form)) .arttext{min-height:max(calc(100 * var(--svh)),780px)}
-#artists:has(.ap-form) .art-fig{width:220vw}
-#artists:has(.ap-form) .arttext{padding-bottom:calc(78vw + 40px)}
-}
+#artists .arttext{position:relative;z-index:4;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;min-width:0;max-width:1180px;min-height:calc(100 * var(--svh));margin:0 auto;padding:clamp(112px,calc(14 * var(--svh)),160px) clamp(16px,calc(4 * var(--vw)),48px) clamp(72px,calc(8 * var(--vw)),120px);text-align:center}
+.riplink{position:relative;display:block;width:min(860px,calc(100% - 24px));aspect-ratio:1600/300;container-type:inline-size;--p:calc(.07 + .93 * var(--ripp,1));--cut:calc((1 - var(--p)) * 97.25%);color:#000000;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rs-strip{position:absolute;inset:0;background:url(assets/b98b36965d2fb1c18b01459bd7dfc47b.webp) 0 0/100% 100% no-repeat;clip-path:inset(0 0 0 var(--cut))}
+.rs-word{position:absolute;top:23.3%;bottom:21.3%;left:5.5%;right:2.75%;display:flex;align-items:center;justify-content:center;font-size:8.4cqw;font-weight:700;line-height:1;letter-spacing:-0.045em;text-transform:uppercase;white-space:nowrap;mix-blend-mode:multiply;clip-path:inset(0 0 0 max(0px,calc((1 - var(--p)) * 97.25% / .9175 - 5.99%)));transition:color .2s}
+.rs-curl{position:absolute;top:0;left:calc(var(--cut) - 5.31%);width:17.5%;aspect-ratio:280/440;background:url(assets/d40498968dbc2eefd69392c0d53e7335.webp) 0 0/100% 100% no-repeat;pointer-events:none;transform:scaleX(calc(.5 + .5 * var(--p)));transform-origin:30.36% 50%}
+.riplink:hover .rs-word,.riplink:focus-visible .rs-word{color:#d31110}
+.riplink:focus-visible{outline:0}
+@media (max-width:760px){.riplink{width:calc(100% - 8px)}}
 .art-eye{margin:0 0 16px;font-size:13px;font-weight:700;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:#fffde9}
 .h2{margin:0;font-size:clamp(40px,calc(5.4 * var(--vw)),80px);line-height:.9;font-weight:700;letter-spacing:-0.065em;text-wrap:balance}
 #artists h2{color:#fffde9}
@@ -691,7 +686,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <div class="navend">
 <a class="nl navlogin" href="{{loginHref}}">{{loginText}}</a>
 <button class="navmenu" type="button" aria-expanded="{{menuExpanded}}" aria-controls="mnav" ref="{{menuBtnRef}}" onClick="{{toggleMenu}}">{{menuLabel}}</button>
-<a class="go btn navbook" href="#find" onClick="{{bookNow}}">Book a DJ</a>
+<a class="go btn navbook" href="roster.html">Book a DJ</a>
 </div>
 </div>
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
@@ -702,7 +697,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <a class="nl" href="artists.html" onClick="{{closeMenu}}" style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.14);">For artists</a>
 <a class="nl" href="about.html" onClick="{{closeMenu}}" style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.14);">About</a>
 <a class="nl" href="{{loginHref}}" onClick="{{closeMenu}}" style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.14);">{{loginText}}</a>
-<a class="btn go mbook" href="#find" onClick="{{bookNow}}">Book a DJ</a>
+<a class="btn go mbook" href="roster.html">Book a DJ</a>
 </nav>
 </sc-if>
 </header>
@@ -724,38 +719,6 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 
 </section>
 
-<section id="intown" class="stage" style="position: relative; overflow: hidden; background: #000000; color: #ffffff; padding: clamp(64px, calc(8 * var(--vw)), 110px) 0 clamp(150px, calc(16 * var(--vw)), 240px);">
-<div class="stage-fx" aria-hidden="true"><div class="dfloor dretro"><video class="retrovid" ref="{{driveRef}}" data-src="assets/5d1987e2eba7b9b9dc0ecff456920227.mp4" data-src-phone="assets/b199f1b477a3159b4c3fff521c1ad020.mp4" data-still="assets/8cf3f5ab7d06692a110d0bdd6b5d5f95.jpg" data-still-phone="assets/e27799222018a9d82452b704d3e004c3.jpg" muted="" loop="" playsinline="" preload="none" tabindex="-1"></video></div></div>
-<div class="stage-in" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, calc(4 * var(--vw)), 48px); display: flex; flex-direction: column; gap: 30px;">
-
-<sc-if value="{{locOn}}" hint-placeholder-val="{{ false }}">
-<div class="locbar" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #000000; color: #ffffff; padding: 14px 16px;">
-<span id="locline" tabindex="-1" style="font-size: 15px; font-weight: 700; flex: 1 1 260px; outline: none;">{{locText}}<sc-if value="{{locRoster}}" hint-placeholder-val="{{ false }}"> <a class="btn btn-sm ghost" href="roster.html" style="color: #fffde9; white-space: nowrap; margin-left: 8px; vertical-align: middle;">See the whole roster</a></sc-if></span>
-</div>
-</sc-if>
-
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;">
-<h2 class="intown-h">Meet the roster.</h2>
-</div>
-
-<div class="tgrid">
-<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
-<article class="tcard">
-<div class="{{c.figCls}}" style="opacity: {{c.imgOp}};"><img loading="lazy" decoding="async" sc-camel-src="{{c.fig}}" alt="{{c.alt}}" width="952" height="1176" style="object-position: {{c.pos}};"></div>
-<h3 class="yb-cap"><a class="djlink" href="{{c.proHref}}">{{c.name}}</a></h3>
-<p class="yb-meta">{{c.sound}}<br>{{c.home}}</p>
-</article>
-</sc-for>
-<a class="tcard tc-you" data-bg="light" href="#apply" onClick="{{joinCard}}" aria-label="Are you a DJ? Join the roster">
-<span class="lineup" aria-hidden="true"><sc-for list="{{lineup}}" as="ln" hint-placeholder-count="3"><span>{{ln.name}}</span></sc-for><span class="lineup-you">You?</span></span>
-<span class="djgo btn">Join the roster</span>
-</a>
-</div>
-<div class="lineup-more" style="display: flex; justify-content: center; margin-top: 36px;"><a class="btn btn-lg go" href="roster.html">See the whole roster</a></div>
-
-</div>
-</section>
-
 <section id="how" class="hc" ref="{{chatsRef}}" aria-labelledby="hc-h">
 <div class="hc-pin">
 <div class="hc-chaos" role="img" aria-label="A group chat of five friends trying to find a DJ for Saturday. The cousin with speakers wants cash and a ride, stops answering, then cancels. It ends with somebody muting the chat.">
@@ -770,7 +733,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <h2 id="hc-h" class="hc-h">Or you could just do&nbsp;this.</h2>
 <ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Date, room, budget and the vibe. It goes to the DJ and their&nbsp;team.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">A price, set length and rider, right in the&nbsp;chat.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Accept, sign and pay 50% to lock the date, all in the chat. The rest is due 7 days before the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up and the soundtrack to your night is locked&nbsp;in.</span></li></ol>
 <div class="hc-end">
-<div class="hc-acts"><a class="go btn btn-lg" href="#find">Find my DJ</a><a class="hc-q btn btn-lg" href="roster.html">See the roster</a></div>
+<div class="hc-acts"><a class="hc-q btn btn-lg" href="roster.html">See the roster</a></div>
 <div class="hc-last" aria-hidden="true"><img class="hc-av" loading="lazy" src="assets/14758040895c5040c3e276ee03fdee88.jpg" alt="" decoding="async"><span class="hc-bt"><span class="hc-n">Maya</span>ok it's bookd.</span></div>
 </div>
 </div>
@@ -781,48 +744,15 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <div class="rip" style="--rip: #d31110; --rip-x: -260px;" aria-hidden="true"></div>
 <section id="artists" style="position: relative; background: #d31110; color: #ffffff;">
 <div class="art-photo">
-<img class="art-fig" src="assets/9106f9d8d2cc0d6c9e44bdefae1d6041.webp" alt="" width="1774" height="887" loading="lazy" decoding="async">
 </div>
 <div class="arttext">
-<div><p class="art-eye">For&nbsp;DJs</p><h2 class="h2">Put your name on the&nbsp;roster.</h2></div>
-<div class="artcopy">
-<p>Hosts send the date, the room and the budget before you say yes. You get booked in cities you're already touring, not just at home. Joining is free and you keep 100% of your&nbsp;rate.</p>
-</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px;">
-<sc-if value="{{applyCtaOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="ink btn btn-lg" onClick="{{openApply}}" aria-expanded="{{applyOpenAria}}" aria-controls="apply" style="border: 0; cursor: pointer;">Join the roster</button></sc-if>
-<a class="btn btn-lg ghost onred" href="artists.html">For artists</a>
-</div>
-<div id="apply" style="margin-top: -24px; min-width: 0;">
-<sc-if value="{{applyFormOn}}" hint-placeholder-val="{{ false }}">
-<div role="group" aria-label="Artist application" onKeyDown="{{apKey}}" class="ap-form">
-<div class="ap-cell"><label class="field"><span class="field-l">Artist or crew name</span><input type="text" name="name" value="{{ap.name}}" onInput="{{apSet.name}}" ref="{{apRef.name}}" autocomplete="nickname" aria-required="true" aria-invalid="{{apInv.name}}" aria-describedby="{{apDesc.name}}" placeholder="What goes on the flyer"></label>
-<sc-if value="{{apBad.name}}" hint-placeholder-val="{{ false }}"><span id="err-name" class="ferr" role="alert">Add your artist or crew&nbsp;name.</span></sc-if></div>
-<div class="ap-cell"><label class="field"><span class="field-l">Email</span><input type="email" name="email" value="{{ap.email}}" onInput="{{apSet.email}}" ref="{{apRef.email}}" autocomplete="email" aria-required="true" aria-invalid="{{apInv.email}}" aria-describedby="{{apDesc.email}}" placeholder="you@example.com"></label>
-<sc-if value="{{apBad.email}}" hint-placeholder-val="{{ false }}"><span id="err-email" class="ferr" role="alert">Add an email we can reach you&nbsp;at.</span></sc-if></div>
-<div class="ap-cell ap-wide"><label class="field"><span class="field-l">Links to 2 or 3 sets</span><textarea rows="3" name="set_links" value="{{ap.links}}" onInput="{{apSet.links}}" ref="{{apRef.links}}" aria-required="true" aria-invalid="{{apInv.links}}" aria-describedby="{{apDesc.links}}" placeholder="SoundCloud, Mixcloud or YouTube. One per line. No demo CDs,&nbsp;please."></textarea></label>
-<sc-if value="{{apBad.links}}" hint-placeholder-val="{{ false }}"><span id="err-set_links" class="ferr" role="alert">Add a link to at least one&nbsp;set.</span></sc-if></div>
-<div class="ap-cell"><label class="field"><span class="field-l">Home city</span><input type="text" name="home_city" value="{{ap.city}}" onInput="{{apSet.city}}" autocomplete="address-level2" placeholder="Miami, FL"></label></div>
-<div class="ap-cell"><label class="field"><span class="field-l">Where you're playing next</span><input type="text" name="upcoming" value="{{ap.next}}" onInput="{{apSet.next}}" placeholder="New York, next weekend"></label></div>
-<div class="ap-cell ap-wide"><label class="field"><span class="field-l">Fee range</span><input type="text" name="fee_range" value="{{ap.fee}}" onInput="{{apSet.fee}}" placeholder="Like $5,000 to $7,000"></label></div>
-<sc-if value="{{apFailOn}}" hint-placeholder-val="{{ false }}"><span class="ferr ap-wide" role="alert">{{apFailText}}</span></sc-if>
-<button type="button" class="go btn btn-lg btn-main ap-wide" aria-busy="{{apBusy}}" onClick="{{sendApply}}">{{apLabel}}</button>
-<sc-if value="{{apSoonNote}}" hint-placeholder-val="{{ false }}"><p class="soon-line ap-wide">Applications open soon. Nothing gets sent&nbsp;yet.</p></sc-if>
-</div>
-</sc-if>
-<sc-if value="{{apNsOn}}" hint-placeholder-val="{{ false }}">
-<div class="ap-form ns" role="status">
-<h3 class="ns-h" tabindex="-1" ref="{{apNsRef}}">Nothing was&nbsp;sent.</h3>
-<p class="ns-p">Applications aren't open yet, so this didn't go anywhere. For now, message BOOKD on&nbsp;Instagram.</p>
-<div class="ns-acts">
-<a class="btn-main" href="https://www.instagram.com/bookd___/" target="_blank" rel="noopener noreferrer">Message BOOKD on Instagram<span class="vh">&nbsp;(opens in a new tab)</span></a>
-<button type="button" class="btn-quiet" onClick="{{apNsBack}}">Back to the form</button>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{applied}}" hint-placeholder-val="{{ false }}"><p role="status" tabindex="-1" ref="{{apDoneRef}}" style="margin: 24px 0 0; font-size: 20px; font-weight: 700; outline: none; text-wrap: balance; max-width: 24em;">Got it. The BOOKD team listens to every set and replies within 5&nbsp;days.</p></sc-if>
-</div>
+<a class="riplink" href="artists.html"><span class="rs-strip" aria-hidden="true"></span><span class="rs-word">Join the roster</span><span class="rs-curl" aria-hidden="true"></span></a>
 </div>
 </section>
+<script>(function () { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+var on = false, root = document.documentElement; function f() { on = false; var el = document.querySelector('.riplink'); if (!el) return; var r = el.getBoundingClientRect(), vh = window.innerHeight || 800, c = r.top + r.height / 2; var p = (vh * .95 - c) / (vh * .45); p = p < 0 ? 0 : p > 1 ? 1 : p; root.style.setProperty('--ripp', p.toFixed(4)); }
+function q() { if (!on) { on = true; requestAnimationFrame(f); } } addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); addEventListener('load', q); f(); })();</script>
+<div class="rip" style="--rip: #000000; --rip-x: -700px;" aria-hidden="true"></div>
 </main>
 
 <footer class="redfoot" style="background: #000000; padding: 0;">
@@ -1445,14 +1375,9 @@ else self.setState({ apBusy: false, apFail: (r && r.code) || 'unknown' });
 });
 }
 findNow() {
-var wq = (this.state.where || '').trim(), hit = wq ? H4_FIND(wq, this.djs) : this.state.place;
-if (!H4_LOCALS(hit, this.djs).length) hit = '';
-var here = H4_CITY(hit) ? H4_CITY(hit).name : H4_SHORT(hit, this.djs);
-var q = { qWhere: wq ? this.state.where : here, qSound: this.state.sound, qWhen: this.state.when };
-if (!wq && here) q.where = here;
-this.setState(Object.assign(hit || !wq ? { place: hit, loc: 'searched' } : { place: '', loc: 'nomatch' }, q));
-var t = document.getElementById('intown'); if (t) t.scrollIntoView({ behavior: this.reduce ? 'auto' : 'smooth', block: 'start' });
-this.later(function () { var el = document.getElementById('locline'); if (el) el.focus({ preventScroll: true }); }, 60);
+try { sessionStorage.setItem('bookd.roster.fromhome', JSON.stringify({ where: (this.state.where || '').trim(), when: (this.state.when || '').trim(), sound: this.state.sound || '' })); } catch (e) {}
+var link = document.querySelector('a.nl[href*="oster"]');
+window.location.href = link ? link.href : 'roster';
 }
 calShow() {
 if (this.state.calOpen) return;
@@ -1582,7 +1507,7 @@ apKey: function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 
 <script src="bookd-config.js?v=67731ce7"></script>
 <script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'index',content:g('site_content?select=kind,k,v&page=eq.index'),djs:g('djs?select=name,slug,first_name,sound,genres,home_city,bio,cover_path,cover_alt,cover_pos,find_label,find_url,links,rider_lines,rider_note,rider_link,plays_on,room_needs,table_needs,arrival,hospitality,soundcloud_url,mixcloud_url,youtube_url,look_bg,look_image,look_record,look_sign,status,open_to_requests,dj_tracks(position,title,url),tour_dates(city,starts_on,ends_on)&status=eq.live&order=name.asc')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=ff650e75"></script>
+<script src="bookd-api.js?v=36e4aca6"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

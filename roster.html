@@ -34,7 +34,7 @@
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=ff650e75" as="script">
+<link rel="preload" href="bookd-api.js?v=36e4aca6" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -254,8 +254,12 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .rt,.rt-photo img,.rt-name a,.rt-big{transition:none}
 }
 @media print{body::after{display:none}}
+.rt:not(.rt-you)::before{display:none}
+@media (hover:hover) and (pointer:fine){.rt:not(.rt-you):hover .rt-name a{color:#d31110}}
+@media (hover:hover) and (pointer:fine){.rt-yc:hover .rt-name{color:#d31110}}
+.r6-wall .rt-yc:focus-visible{outline:3px solid #fffde9;outline-offset:6px;border-radius:6px}
 .foot6{position:relative;isolation:isolate}
-.foot6::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(211,17,16,0) 0,rgba(211,17,16,.008) 10%,rgba(211,17,16,.03) 20%,rgba(211,17,16,.07) 31%,rgba(211,17,16,.115) 42%,rgba(211,17,16,.14) 52%,rgba(211,17,16,.12) 63%,rgba(211,17,16,.075) 75%,rgba(211,17,16,.03) 87%,rgba(211,17,16,0) 100%)}</style>
+.foot6{background-image:linear-gradient(180deg,rgba(211,17,16,0) 0,rgba(211,17,16,.008) 10%,rgba(211,17,16,.03) 20%,rgba(211,17,16,.07) 31%,rgba(211,17,16,.115) 42%,rgba(211,17,16,.14) 52%,rgba(211,17,16,.12) 63%,rgba(211,17,16,.075) 75%,rgba(211,17,16,.03) 87%,rgba(211,17,16,0) 100%)}</style>
 <style>.btn-sm{min-height:44px}
 html .paper{background:#fffde9;color:#000000;box-shadow:none}
 html .field,html .qf-f{background:var(--field,#f2f2f0) !important;box-shadow:none !important}
@@ -381,13 +385,16 @@ html .footrow a:hover{color:#d31110}
 <sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}"><p class="rt-note">{{d.note}}</p></sc-if>
 </article>
 </sc-for>
-<a class="rt rt-you" data-bg="light" href="artists.html"><span class="rt-and">and</span><span class="rt-big">You?</span><span class="btn ink rt-youbtn">Join the roster</span></a>
+<a class="rt rt-yc {{you.cls}}" href="artists.html" aria-label="Are you a DJ? Join the roster">
+<span class="rt-shot"><span class="dflash rt-photo"><img sc-camel-src="{{you.img}}" alt="" loading="lazy" decoding="async" style="filter: {{you.grade}}; object-position: 50% 100%;"></span></span>
+<h3 class="rt-name">You?</h3>
+<p class="rt-meta">Join the roster</p>
+</a>
 </div>
 <div class="rg-empty" style="display: {{emptyDisplay}};">
 <p class="rg-emptyp">{{emptyLine}}</p>
 <button class="btn paper" type="button" onClick="{{clearAll}}">Show the whole roster</button>
 </div>
-<p class="rg-fine">Doors whenever you say. No travel fee for anyone already in town. Strictly no "can you play something we&nbsp;know".</p>
 </div>
 </section>
 
@@ -609,6 +616,9 @@ var R6_SOUNDS = ['Afro / Amapiano', 'House / Tech house', 'Techno / EBM', 'Disco
 function r6Kept() {
 try {
 if (window.self !== window.top) return null;
+var fh = JSON.parse(sessionStorage.getItem('bookd.roster.fromhome') || 'null');
+if (fh) { sessionStorage.removeItem('bookd.roster.fromhome');
+if (typeof fh.where === 'string' && typeof fh.when === 'string') return { where: fh.where.slice(0, 80), when: fh.when.slice(0, 40), sound: R6_SOUNDS.indexOf(fh.sound) >= 0 ? fh.sound : '', city: -1, miss: false, lastIso: '' }; }
 var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
 var kind = nav && nav.type ? nav.type : (performance.navigation ? ['navigate', 'reload', 'back_forward'][performance.navigation.type] : 'navigate');
 if (kind !== 'reload' && kind !== 'back_forward') { sessionStorage.removeItem(R6_KEEP); return null; }
@@ -632,8 +642,13 @@ if (!d.img || typeof BOOKD === 'undefined' || !BOOKD.tear) return '';
 var k = d.img + '|' + (d.pos || '');
 if (k in R6_MADE) return R6_MADE[k];
 R6_MADE[k] = 'wait';
-BOOKD.tear(d.img, { seed: d.slug || d.name, pos: d.pos, pieces: 1 }).then(function (u) { R6_MADE[k] = u || ''; if (R6_REDO) R6_REDO(); });
+BOOKD.tear(d.img, { seed: d.slug || d.name, pos: d.pos, pieces: 1, holes: !!d.holes }).then(function (u) { R6_MADE[k] = u || ''; if (R6_REDO) R6_REDO(); });
 return 'wait';
+}
+function r6You() {
+var t = r6Tear({ img: 'assets/efd5d281ba1f0a47785dc6c11318b0bc.webp', pos: '50% 50%', slug: 'you', holes: true }), wait = t === 'wait';
+if (wait || t === 'none') t = '';
+return { img: t || 'assets/efd5d281ba1f0a47785dc6c11318b0bc.webp', cls: t ? 'rt-torn' : '', grade: wait ? 'opacity(0)' : 'none' };
 }
 var R6_GRADE = 'grayscale(1) contrast(1.3) brightness(.95)';
 var R6_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1026,7 +1041,7 @@ noSubmit: function (e) { if (e && e.preventDefault) e.preventDefault(); self.ans
 findKey: function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.preventDefault(); self.answer(); } },
 showLineup: function () { self.answer(); },
 cityChips: B.chips, hasChips: B.chips.length > 0,
-countLine: B.countLine, gridHead: B.gridHead, tiles: B.tiles,
+countLine: B.countLine, gridHead: B.gridHead, tiles: B.tiles, you: r6You(),
 showClear: B.filtered && B.n > 0, gridDisplay: B.n || !B.total ? 'grid' : 'none',
 emptyDisplay: B.n || !B.total ? 'none' : 'flex', emptyLine: B.emptyLine,
 clearAll: function () { self.setState({ where: '', when: '', lastIso: '', sound: '', city: -1, miss: false }); self.focusBill(); },
@@ -1038,7 +1053,7 @@ return Object.assign(V, r6CalVals(this, V.setWhen));
 <script src="bookd-config.js?v=67731ce7"></script>
 <script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'roster',content:g('site_content?select=kind,k,v&page=eq.roster'),djs:g('djs?select=name,slug,first_name,sound,genres,home_city,bio,cover_path,cover_alt,cover_pos,find_label,find_url,links,rider_lines,rider_note,rider_link,plays_on,room_needs,table_needs,arrival,hospitality,soundcloud_url,mixcloud_url,youtube_url,look_bg,look_image,look_record,look_sign,status,open_to_requests,dj_tracks(position,title,url),tour_dates(city,starts_on,ends_on)&status=eq.live&order=name.asc')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=ff650e75"></script>
+<script src="bookd-api.js?v=36e4aca6"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

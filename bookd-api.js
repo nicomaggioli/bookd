@@ -1256,7 +1256,7 @@ var TALL = 140;
 var PINNED = '.reveal-stage';
 var EDIT = '[class^="pe-"], [class*=" pe-"]';
 var EASE_IN = '#how, .hc-chaos';
-var VEIL = { black: 'linear-gradient(#000000 0,rgba(0,0,0,.86) 60px,rgba(0,0,0,.5) 150px,rgba(0,0,0,.16) 230px,rgba(0,0,0,0) 300px)' };
+var VEIL = { black: 'linear-gradient(rgba(0,0,0,.6) 0,rgba(0,0,0,.3) 50px,rgba(0,0,0,.1) 100px,rgba(0,0,0,0) 140px)' };
 var LOOK = {
 light: { img: 'url(' + PAPER + ')', blend: 'multiply', n: 1 },
 red: { img: 'url(' + INK + '),url(' + PAPER + ')', blend: 'screen,multiply', n: 2 },
@@ -1298,6 +1298,11 @@ y += e.offsetTop || 0;
 return { x: x, y: y };
 }
 function mod(v) { return ((Math.round(v) % TILE) + TILE) % TILE; }
+var wiped = typeof MutationObserver !== 'undefined' ? new MutationObserver(function () {
+for (var i = 0; i < done.length; i++) {
+if (done[i].bg && done[i].el.isConnected && !done[i].el.style.getPropertyValue('background-image')) { if (!mutating) { mutating = true; try { line(); } finally { mutating = false; } } return; }
+}
+}) : null;
 function dress(el, k, fade) {
 var L = LOOK[k];
 var cs = getComputedStyle(el);
@@ -1311,19 +1316,24 @@ put(el, 'background-blend-mode', rep('normal', veil.length).concat([L.blend], re
 el.style.setProperty('--pp-img', L.img);
 el.style.setProperty('--pp-blend', L.blend);
 el.setAttribute('data-paper', k);
+if (wiped) wiped.observe(el, { attributes: true, attributeFilter: ['style'] });
 var held = false;
 for (var p = el.parentElement; p && !held; p = p.parentElement) {
 var pp = getComputedStyle(p).position;
 held = pp === 'sticky' || pp === 'fixed';
 }
-var rec = { el: el, n: L.n, rest: rest, bg: true, pre: rep('0px 0px', veil.length), pin: held };
+var rec = { el: el, n: L.n, rest: rest, bg: true, pre: rep('0px 0px', veil.length), pin: held, k: k, fade: fade };
 for (var idx = 0; idx < done.length; idx++) {
-if (done[idx].el === el) { done[idx] = rec; return; }
+if (done[idx].el === el) { if (done[idx].pin) rec.pin = true; done[idx] = rec; return; }
 }
 done.push(rec);
 }
 function line() {
 var coords = [];
+for (var r = 0; r < done.length; r++) {
+var o = done[r];
+if (o.bg && o.el.isConnected && !o.el.style.getPropertyValue('background-image')) dress(o.el, o.k, o.fade);
+}
 for (var i = done.length - 1; i >= 0; i--) {
 if (!done[i].el.isConnected) { done.splice(i, 1); continue; }
 coords.push([done[i], done[i].pin ? { x: 0, y: 0 } : where(done[i].el)]);
@@ -1542,7 +1552,7 @@ for (x = p.r + (p.b - p.t) * p.sr; x >= p.l + (p.b - p.t) * p.sl; x -= st) ctx.l
 for (y = p.b; y >= p.t; y -= st) ctx.lineTo(p.l + (y - p.t) * p.sl + rip(s + 4, y) * p.side - edge(3, y), y);
 ctx.closePath();
 }
-function draw(img, seedText, pos, ratio) {
+function draw(img, seedText, pos, ratio, holes) {
 var iw = img.naturalWidth || img.width;
 var ih = img.naturalHeight || img.height;
 if (!iw || !ih) return null;
@@ -1599,6 +1609,18 @@ g.addColorStop(1, 'rgba(0,0,0,.13)');
 o.fillStyle = g;
 o.fillRect(0, 0, CW, CH);
 o.restore();
+if (holes) {
+var hc = document.createElement('canvas');
+hc.width = CW;
+hc.height = CH;
+var hx = hc.getContext('2d');
+hx.fillRect(X0, Y0, PW, PH);
+hx.globalCompositeOperation = 'destination-out';
+hx.drawImage(img, sx, sy, sw, sh, X0, Y0, PW, PH);
+o.globalCompositeOperation = 'destination-out';
+o.drawImage(hc, 0, 0);
+o.globalCompositeOperation = 'source-over';
+}
 var cx = (p.l + p.r) / 2, cy = (p.t + p.b) / 2;
 ctx.save();
 ctx.translate(cx, cy);
@@ -1633,7 +1655,7 @@ try { URL.revokeObjectURL(u); } catch (e) {}
 }
 function tear(url, opts) {
 opts = opts || {};
-var key = url + '|' + (opts.seed || '') + '|' + (opts.pos || '') + '|' + (opts.ratio || '');
+var key = url + '|' + (opts.seed || '') + '|' + (opts.pos || '') + '|' + (opts.ratio || '') + (opts.holes ? '|holes' : '');
 if (made[key]) return made[key];
 var p = new Promise(function (done) {
 if (!url || typeof document === 'undefined') { done(''); return; }
@@ -1648,7 +1670,7 @@ plain.src = url;
 };
 img.onload = function () {
 try {
-var canvas = draw(img, opts.seed || url, opts.pos, opts.ratio);
+var canvas = draw(img, opts.seed || url, opts.pos, opts.ratio, !!opts.holes);
 if (!canvas) { done(''); return; }
 canvas.toBlob(function (b) { done(b ? URL.createObjectURL(b) : ''); }, 'image/webp', 0.92);
 } catch (e) {
