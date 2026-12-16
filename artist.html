@@ -178,7 +178,6 @@ button.k6trk:focus-visible .k6tplay{background:#ffffff;color:#000000}
 .k6dates b{color:#000000;font-size:1em;line-height:1;font-weight:700;letter-spacing:-.04em;text-transform:none;white-space:nowrap}
 .k6dwhat{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4em;min-width:0;color:#ffffff;font-size:1em;line-height:1;font-weight:700;letter-spacing:-.04em;text-transform:uppercase}
 .k6dwhat > span{overflow-wrap:anywhere;text-wrap:balance}
-.k6dwhat small{flex-basis:100%;margin:2px 0 4px;font-size:15px;line-height:1.2;font-weight:700;letter-spacing:0;text-transform:none}
 .k6dstat{justify-self:end;font-size:19px;line-height:1.1;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .k6dbooked{color:#000000}
 @container k6tour (min-width:700px){.k6dates{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.k6dates,.k6dates li{column-gap:clamp(16px,calc(2.4 * var(--vw)),40px)}.k6dates li{grid-column:1 / -1;grid-template-columns:subgrid}}
@@ -385,16 +384,28 @@ html .footrow a:hover{color:#d31110}
 .k6ttitle,.k6dwhat{text-transform:none;letter-spacing:-.035em}
 .k6dates{margin-top:26px;border-top:1px solid rgba(0,0,0,.35)}
 .k6dates li{font-size:clamp(24px,calc(2.5 * var(--vw)),36px)}
-@container k6tour (max-width:699.98px){.k6dates li{padding:.46em 0 .44em;align-items:baseline}.k6dates b{margin-bottom:.1em}}
-.k6dstat{font-size:15px;letter-spacing:0;text-transform:none}
+@container k6tour (max-width:699.98px){.k6dates li{padding:.46em 0 .44em}.k6dates b{margin-bottom:.1em}}
+.k6dates li{align-items:baseline}
+.k6dstat{font-size:clamp(15px,calc(1.25 * var(--vw)),18px);letter-spacing:-.01em;text-transform:none}
 .k6nodates{margin-top:18px}
-.k6fine{display:block;margin-top:26px;max-width:36em}
-.k6fine > div{padding:0 0 .85em}
-.k6fine h3{display:inline;margin:0 .3em 0 0;font-size:var(--t-body);line-height:1.5;letter-spacing:0}
-.k6fine h3::after{content:"."}
-.k6fine > div > p{display:inline}
-.k6fine p,.k6lines li{max-width:30em;font-size:var(--t-body);line-height:1.5;text-wrap:pretty}
-.k6lines li + li{margin-top:.5em}
+.k6fine{display:block;margin-top:26px;container:k6fine / inline-size}
+.k6fine > div{padding:0}
+.k6lead,.k6fine .k6lead{max-width:22em;margin:0 0 .8em;font-size:clamp(20px,calc(1.8 * var(--vw)),26px);line-height:1.25;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.k6term{margin:0 0 .7em}
+.k6fine .k6term h3{display:inline;margin:0 .3em 0 0;font-size:var(--t-body);line-height:1.5;letter-spacing:0}
+.k6fine .k6term h3::after{content:"."}
+.k6fine .k6term p{display:inline}
+.k6fine p,.k6lines li{font-size:var(--t-body);line-height:1.5;text-wrap:pretty}
+.k6terms p{max-width:34em}
+.k6fine .k6costfoot{max-width:none;margin:1.4em 0 0;font-size:14px}
+.k6fine .k6costfoot + .k6costfoot{margin-top:6px}
+.k6need{margin-top:clamp(44px,calc(4.4 * var(--vw)),64px)}
+.k6lines{margin:0}
+.k6lines li{max-width:30em;break-inside:avoid}
+.k6lines li + li{margin-top:.6em}
+@container k6fine (min-width:640px){.k6lines{columns:2;column-gap:5%}.k6lines li{padding-bottom:.6em}.k6lines li + li{margin-top:0}}
+.k6riderbtn{margin-top:24px}
+@container k6fine (min-width:640px){.k6riderbtn{margin-top:16px}}
 .k6req .lede{font-size:var(--t-body);line-height:1.5}
 @media (min-width:1180px){
 html:not([data-panel]) .k6hero .wrap,html:not([data-panel]) .k6sec .wrap{max-width:1440px}
@@ -405,7 +416,6 @@ html:not([data-panel]) .k6copy{grid-column:1;grid-row:1;align-self:end;margin:0}
 html:not([data-panel]) .k6aboutbody,html:not([data-panel]) .k6songs > *,html:not([data-panel]) .k6tour > .wrap > *,html:not([data-panel]) .k6costs > .wrap > *{grid-column:2;min-width:0}
 html:not([data-panel]) .k6songs > .k6sh,html:not([data-panel]) .k6tour > .wrap > .k6sh,html:not([data-panel]) .k6costs > .wrap > .k6sh{grid-column:1;grid-row:1 / span 12}
 html:not([data-panel]) .k6links,html:not([data-panel]) .k6dates,html:not([data-panel]) .k6nodates,html:not([data-panel]) .k6fine,html:not([data-panel]) .k6songs .lede{margin-top:0}
-html:not([data-panel]) .k6fine > div:nth-child(-n+2){padding-top:0}
 html:not([data-panel]) .k6req > .wrap:has(> #req-h){grid-template-rows:auto auto minmax(0,1fr)}
 html:not([data-panel]) .k6req > .wrap > #req-h{grid-column:1;grid-row:1}
 html:not([data-panel]) .k6req > .wrap > #req-h + .lede{grid-column:1;grid-row:2;max-width:22em}
@@ -529,7 +539,7 @@ html:not([data-panel]) .k6req > .wrap > #req-h ~ .k6notone{grid-column:1 / -1}
 <div class="wrap">
 <h2 id="tour-h" class="h2 k6sh">tour dates</h2>
 <sc-if value="{{hasTour}}" hint-placeholder-val="{{ true }}">
-<ul class="k6dates" role="list"><sc-for list="{{tour}}" as="d" hint-placeholder-count="3"><li><b>{{d.when}}</b><span class="k6dwhat"><span>{{d.city}}</span><sc-if value="{{d.hasMore}}" hint-placeholder-val="{{ false }}"><small>{{d.more}}</small></sc-if></span><span class="{{d.cls}}">{{d.tag}}</span></li></sc-for></ul>
+<ul class="k6dates" role="list"><sc-for list="{{tour}}" as="d" hint-placeholder-count="3"><li><b>{{d.when}}</b><span class="k6dwhat"><span>{{d.city}}</span></span><span class="{{d.cls}}">{{d.note}}</span></li></sc-for></ul>
 </sc-if>
 <sc-if value="{{noTour}}" hint-placeholder-val="{{ false }}"><p class="k6nodates">No dates posted yet. Ask about any&nbsp;night.</p></sc-if>
 <sc-if value="{{reqOn}}" hint-placeholder-val="{{ true }}"><a class="btn k6book" href="{{hrefs.request}}"><span>Book {{dj.name}} for your&nbsp;event</span></a></sc-if>
@@ -540,23 +550,25 @@ html:not([data-panel]) .k6req > .wrap > #req-h ~ .k6notone{grid-column:1 / -1}
 <div class="wrap">
 <h2 class="h2 k6sh">fine print</h2>
 <div class="k6fine">
-<div id="{{ids.needs}}">
-<h3>Technical rider</h3>
-<p>{{riderNote}}</p>
+<div class="k6terms">
+<p class="k6lead">You pay nothing to ask. The price comes with the offer, from the&nbsp;artist.</p>
+<div class="k6term"><h3>Booking fee</h3><p>7% by bank transfer or 10% by card, on top of the DJ's&nbsp;rate.</p></div>
+<div class="k6term"><h3>Deposit and payment</h3><p>50% to lock the date. The rest 7 days before the&nbsp;party.</p></div>
+<sc-for list="{{fineMore}}" as="x" hint-placeholder-count="0"><div class="k6term"><h3>{{x.h}}</h3><p>{{x.t}}</p></div></sc-for>
+<p class="k6costfoot">These terms are the same on every BOOKD booking.<sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}"> Read the <a href="terms.html#terms">full&nbsp;terms</a>.</sc-if></p>
+<sc-if value="{{demoOn}}" hint-placeholder-val="{{ false }}"><p class="k6costfoot">Preview: the tour dates, some of the sets and some of the fine print on this page are samples.</p></sc-if>
+</div>
+<div id="{{ids.needs}}" class="k6need">
+<h3 class="k6lead">What {{dj.first}}&nbsp;needs.</h3>
+<sc-if value="{{noRider}}" hint-placeholder-val="{{ false }}"><p>{{riderNote}}</p></sc-if>
 <sc-if value="{{hasRider}}" hint-placeholder-val="{{ true }}">
 <ul class="k6lines" role="list"><sc-for list="{{rider}}" as="r" hint-placeholder-count="5"><li>{{r.t}}</li></sc-for></ul>
 </sc-if>
 <sc-if value="{{hasRiderLink}}" hint-placeholder-val="{{ false }}">
-<a class="btn btn-lg go k6riderbtn" href="{{riderLink}}" target="_blank" rel="noopener noreferrer">See the rider<span class="vh">&nbsp;(opens in a new tab)</span></a>
+<a class="btn btn-lg go k6riderbtn" href="{{riderLink}}" target="_blank" rel="noopener noreferrer">See the full rider<span class="vh">&nbsp;(opens in a new tab)</span></a>
 </sc-if>
 </div>
-<div><h3>The price</h3><p>It comes with the offer, from the artist. You pay nothing to&nbsp;ask.</p></div>
-<div><h3>Booking fee</h3><p>7% by bank transfer or 10% by card, on top of the DJ's&nbsp;rate.</p></div>
-<div><h3>Deposit and payment</h3><p>50% to lock the date. The rest 7 days before the&nbsp;party.</p></div>
-<sc-for list="{{fineMore}}" as="x" hint-placeholder-count="0"><div><h3>{{x.h}}</h3><p>{{x.t}}</p></div></sc-for>
 </div>
-<p class="k6costfoot">These terms are the same on every BOOKD booking.<sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}"> Read the <a href="terms.html#terms">full&nbsp;terms</a>.</sc-if></p>
-<sc-if value="{{demoOn}}" hint-placeholder-val="{{ false }}"><p class="k6costfoot" style="margin-top: 6px;">Preview: the tour dates, some of the sets and some of the fine print on this page are samples.</p></sc-if>
 </div>
 </section>
 
@@ -1468,8 +1480,7 @@ var f = s.form;
 var liveSite = !!(typeof window !== 'undefined' && window.BOOKD && window.BOOKD.ready), canAsk = !!k6Ask(d);
 var ask = k6AskCard(s.ask, dj, liveSite && window.BOOKD.who ? window.BOOKD.who.role : '');
 var look = d.look || {}, second = typeof look.image === 'string' ? look.image.replace(/^\s+|\s+$/g, '') : '';
-var riderNote = rider.length ? 'Straight from ' + artistPoss + '\u00a0rider.'
-: d.riderLink ? artistPoss + ' full rider opens in a new\u00a0tab.'
+var riderNote = d.riderLink ? artistPoss + ' full rider opens in a new\u00a0tab.'
 : (d.riderNote || 'No rider listed\u00a0yet.');
 var dockOn = s.heroOut && (on || (!s.formIn && !s.pastForm && !s.sent));
 var dockCompact = dockOn ? !!s.formIn : !!this.dockCompact;
@@ -1478,9 +1489,10 @@ var edit = !!this.ed;
 if (edit || (pvMode && !hasSets)) dockOn = false;
 var word = String(dj.first || dj.name || '').toLowerCase();
 var day = function (iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso || '')); return m ? K6_MON[+m[2] - 1] + ' ' + (+m[3]) : ''; };
-var tour = dj.dates.map(function (t) { var a = day(t.from), b = day(t.to), more = !!b && b !== a; return { when: a, city: t.city, more: more ? 'Until ' + b : '', hasMore: more, tag: 'In town', cls: 'k6dstat' }; }).filter(function (t) { return t.when && t.city; });
+var tour = dj.dates.map(function (t) { var a = day(t.from), b = day(t.to), more = !!b && b !== a; return { when: a, city: t.city, more: more ? 'Until ' + b : '', cls: 'k6dstat' }; }).filter(function (t) { return t.when && t.city; });
 var demo = !pvMode && k6Demo(dj.slug);
 if (demo && !tour.length) tour = k6Sample('tours', dj.slug);
+tour = tour.map(function (t) { return { when: t.when, city: t.city, note: /k6dbooked/.test(t.cls) ? t.tag : t.more, cls: t.cls }; });
 return Object.assign({
 col: { cls: 'k6clg', a: dj.img || K6_BLANK, b: second || dj.img || K6_BLANK, word: word, wk: Math.min(1, 3.3 / Math.max(1, word.length)).toFixed(3) },
 tour: tour, hasTour: tour.length > 0, noTour: !tour.length && !edit, fineMore: demo ? k6Sample('fine') : [], demoOn: demo, demoSets: demo ? k6Sample('sets', dj.slug) : [],
@@ -1498,7 +1510,7 @@ hasAbout: edit || bio.length > 0,
 bio: bio.map(function (t) { return { t: t }; }),
 hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url }; }), linksAria: artistPoss + ' links',
 costAria: 'How you pay and what ' + dj.first + ' needs',
-riderNote: riderNote, hasRider: rider.length > 0, rider: rider.map(function (t) { return { t: t }; }),
+riderNote: riderNote, hasRider: rider.length > 0, noRider: !rider.length, rider: rider.map(function (t) { return { t: t }; }),
 hasRiderLink: !!d.riderLink, riderLink: d.riderLink || '',
 formRef: this.formRef,
 form: f, set: this.setters, fieldRef: this.fieldRef,
