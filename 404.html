@@ -7,7 +7,7 @@
 <script>(function () {
 var p = location.pathname, root = /\.github\.io$/.test(location.hostname) ? '/' + (p.split('/')[1] || '') + '/' : '/';
 var q = p.replace(/\/+$/, ''), name = q.slice(q.lastIndexOf('/') + 1).replace(/\.html?$/i, '').toLowerCase(), to = root + (name === 'index' ? '' : name);
-if (q.slice(0, q.lastIndexOf('/') + 1) === root && ["about","account","admin","artist","artists","contact","dashboard","inbox","index","julian-gjaci","kozlow","login","roster","schloss","terms","waitlist"].indexOf(name) > -1 && to !== p) { location.replace(to + location.search + location.hash); return; }
+if (q.slice(0, q.lastIndexOf('/') + 1) === root && ["about","account","admin","artist","artists","contact","dashboard","inbox","index","julian-gjaci","kozlow","login","moodboard","roster","roster-new","schloss","terms","waitlist"].indexOf(name) > -1 && to !== p) { location.replace(to + location.search + location.hash); return; }
 if (p.slice(0, p.lastIndexOf('/') + 1) === root) return;
 var b = document.createElement('base'); b.href = root; document.head.appendChild(b);
 document.addEventListener('click', function (e) {
