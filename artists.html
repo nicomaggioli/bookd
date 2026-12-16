@@ -31,10 +31,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}</style>
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=084c0afc" as="script">
+<link rel="preload" href="bookd-api.js?v=afcd75ed" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -122,6 +123,8 @@ html .ja-card .field:has([aria-invalid="true"]){box-shadow:inset 0 0 0 2px #d311
 .jh-base{position:relative;display:inline-block;width:0;height:0;vertical-align:baseline}
 .jh-pics{position:absolute;left:.05em;bottom:0;display:grid;grid-template-columns:19% 16.5% minmax(0,1fr);column-gap:3%;align-items:start;width:var(--w)}
 .jh-pics img{display:block;width:100%;height:auto;object-fit:cover;border-radius:calc(10px * var(--round,1))}
+.jh-p1,.jh-p2{clip-path:inset(0);transition:clip-path .75s cubic-bezier(.23,1,.32,1)}.jh-p2{transition-delay:.09s}
+@starting-style{.jh-p1,.jh-p2{clip-path:inset(100% 0 0 0)}}
 .jh-p1{grid-column:2;aspect-ratio:4 / 5}.jh-p2{grid-column:3;aspect-ratio:1.64}
 .jh-h1{position:relative;z-index:1;display:inline;margin:0;font-size:1em;line-height:inherit;letter-spacing:inherit;text-transform:uppercase;color:#d31110}
 .jh-lede{width:38.5%;margin:clamp(24px,calc(3.2 * var(--u)),46px) 0 0;max-width:none;font-size:var(--t-body);line-height:1.5;font-weight:500;text-wrap:pretty}
@@ -331,12 +334,12 @@ html .footrow a:hover{color:#d31110}
 <div class="ja-card">
 <sc-if value="{{formOn}}" hint-placeholder-val="{{ true }}">
 <div class="ja-form" role="group" aria-label="Artist application" onKeyDown="{{apKey}}">
-<div class="ja-f"><label class="field"><span class="field-l">Artist or crew name</span><input type="text" name="name" value="{{ap.name}}" onInput="{{apSet.name}}" ref="{{apRef.name}}" autocomplete="nickname" aria-required="true" aria-invalid="{{apInv.name}}" aria-describedby="{{apDesc.name}}" placeholder="What goes on the flyer"></label><sc-if value="{{apErrOn.name}}" hint-placeholder-val="{{ false }}"><span id="err-name" class="ferr" role="alert">Add your artist or crew&nbsp;name.</span></sc-if></div>
-<div class="ja-f"><label class="field"><span class="field-l">Email</span><input type="email" name="email" value="{{ap.email}}" onInput="{{apSet.email}}" ref="{{apRef.email}}" autocomplete="email" aria-required="true" aria-invalid="{{apInv.email}}" aria-describedby="{{apDesc.email}}" placeholder="you@example.com"></label><sc-if value="{{apErrOn.email}}" hint-placeholder-val="{{ false }}"><span id="err-email" class="ferr" role="alert">Add an email we can reach you&nbsp;at.</span></sc-if></div>
+<div class="ja-f"><label class="field"><span class="field-l">Artist or crew name</span><input enterkeyhint="send" type="text" name="name" value="{{ap.name}}" onInput="{{apSet.name}}" ref="{{apRef.name}}" autocomplete="nickname" aria-required="true" aria-invalid="{{apInv.name}}" aria-describedby="{{apDesc.name}}" placeholder="What goes on the flyer"></label><sc-if value="{{apErrOn.name}}" hint-placeholder-val="{{ false }}"><span id="err-name" class="ferr" role="alert">Add your artist or crew&nbsp;name.</span></sc-if></div>
+<div class="ja-f"><label class="field"><span class="field-l">Email</span><input enterkeyhint="send" type="email" name="email" value="{{ap.email}}" onInput="{{apSet.email}}" ref="{{apRef.email}}" autocomplete="email" aria-required="true" aria-invalid="{{apInv.email}}" aria-describedby="{{apDesc.email}}" placeholder="you@example.com"></label><sc-if value="{{apErrOn.email}}" hint-placeholder-val="{{ false }}"><span id="err-email" class="ferr" role="alert">Add an email we can reach you&nbsp;at.</span></sc-if></div>
 <div class="ja-f ja-wide"><label class="field"><span class="field-l">Links to 2 or 3 sets</span><textarea name="set_links" rows="3" value="{{ap.links}}" onInput="{{apSet.links}}" ref="{{apRef.links}}" aria-required="true" aria-invalid="{{apInv.links}}" aria-describedby="{{apDesc.links}}" placeholder="SoundCloud, Mixcloud or YouTube. One per line. No demo CDs, please."></textarea></label><sc-if value="{{apErrOn.links}}" hint-placeholder-val="{{ false }}"><span id="err-set_links" class="ferr" role="alert">Add a link to at least one&nbsp;set.</span></sc-if></div>
-<label class="field"><span class="field-l">Home city</span><input type="text" name="home_city" value="{{ap.city}}" onInput="{{apSet.city}}" autocomplete="address-level2" placeholder="Miami, FL"></label>
-<label class="field"><span class="field-l">Where you're playing next</span><input type="text" name="upcoming" value="{{ap.next}}" onInput="{{apSet.next}}" placeholder="New York, next weekend"></label>
-<label class="field ja-wide"><span class="field-l">Fee range</span><input type="text" name="fee_range" value="{{ap.fee}}" onInput="{{apSet.fee}}" placeholder="Like $5,000 to $7,000"></label>
+<label class="field"><span class="field-l">Home city</span><input enterkeyhint="send" type="text" name="home_city" value="{{ap.city}}" onInput="{{apSet.city}}" autocomplete="address-level2" placeholder="Miami, FL"></label>
+<label class="field"><span class="field-l">Where you're playing next</span><input enterkeyhint="send" type="text" name="upcoming" value="{{ap.next}}" onInput="{{apSet.next}}" placeholder="New York, next weekend"></label>
+<label class="field ja-wide"><span class="field-l">Fee range</span><input enterkeyhint="send" type="text" name="fee_range" value="{{ap.fee}}" onInput="{{apSet.fee}}" placeholder="Like $5,000 to $7,000"></label>
 <div class="ja-send"><sc-if value="{{apFailOn}}" hint-placeholder-val="{{ false }}"><span class="ferr" role="alert">{{apFailText}}</span></sc-if><button type="button" class="btn-main" aria-busy="{{apBusy}}" onClick="{{sendApply}}">{{apLabel}}</button><sc-if value="{{apSoonNote}}" hint-placeholder-val="{{ false }}"><p class="soon-line">Applications open soon. Nothing gets sent&nbsp;yet.</p></sc-if></div>
 <p class="ja-login">Already on the roster? <a href="login.html#dj">Log&nbsp;in</a></p>
 <p class="ja-fine fine">Sending this means you agree to the <a href="terms.html#terms">terms</a> and the <a href="terms.html#privacy">privacy&nbsp;policy</a>.</p>
@@ -557,7 +560,7 @@ apDoneText: 'The BOOKD team listens to every set and replies within 5 days. Keep
 <script src="bookd-config.js?v=67731ce7"></script>
 <script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'artists',content:g('site_content?select=kind,k,v&page=eq.artists')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=084c0afc"></script>
+<script src="bookd-api.js?v=afcd75ed"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

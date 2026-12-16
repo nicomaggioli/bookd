@@ -31,10 +31,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}</style>
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=084c0afc" as="script">
+<link rel="preload" href="bookd-api.js?v=afcd75ed" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -191,6 +192,7 @@ html.nav6-open{overflow:hidden;scrollbar-gutter:stable}
 .rw video{filter:grayscale(1) brightness(2.3) contrast(1.06)}
 .rw > .rt-yc img,.rw > :active img,.rw > :active video,.rt:has(.rt-name a:focus-visible) img{filter:none}
 @media (hover:hover) and (pointer:fine){.rw > :hover img,.rw > :hover video{filter:none}}
+.rw > [data-lit] img,.rw > [data-lit] video{filter:none}
 .rw-title{position:sticky;top:calc(68px + 1.6 * var(--u));z-index:30;height:0;margin:0;line-height:0;pointer-events:none}
 .rw-logo,.rw-mark{display:block;width:calc(90 * var(--u));height:auto;transform:translateY(calc(1.6 * var(--u)))}
 .rw-logo{fill:#ffffff}
@@ -223,6 +225,7 @@ html[data-glass] .rw-glass i{opacity:1;background:rgba(255,255,255,.22);transiti
 .r6-go{min-height:48px;font-size:15px;padding:0 18px}
 .r6-under{gap:10px 16px;scroll-margin-top:84px}
 .r6-count{flex:0 1 auto;font-size:14px;font-weight:400}
+@media (min-width:1241px){.r6-chips{flex-wrap:nowrap;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}.r6-chips::-webkit-scrollbar{display:none}.r6-chips .chip{flex:none;padding:0 clamp(10px,calc(.95 * var(--vw)),16px)}}
 .rw-lede{position:absolute;left:calc(81.11 * var(--u));top:calc(48 * var(--u));width:calc(17 * var(--u));margin:0;font-family:'Inter',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.42;font-weight:500;color:rgba(255,255,255,.82)}
 .foot6 .bigmark{display:none}
 @media (max-width:1240px){
@@ -334,8 +337,8 @@ html .footrow a:hover{color:#d31110}
 <section id="lineup" class="r6-wall" aria-labelledby="r6-h">
 <div class="rw-tools">
 <form class="r6-find" id="find" aria-label="Filter the roster" onSubmit="{{noSubmit}}" onKeyDown="{{findKey}}">
-<label class="field r6-where"><span class="field-l">Where</span><input type="text" name="city" value="{{where}}" onInput="{{setWhere}}" ref="{{whereRef}}" autocomplete="address-level2" placeholder="{{wherePh}}"></label>
-<div class="qf-when" onBlur="{{calBlur}}"><label class="field"><span class="field-l">When</span><input type="text" id="qfwhen" name="date" value="{{when}}" onInput="{{setWhen}}" onFocus="{{calIn}}" onClick="{{calShow}}" onKeyDown="{{whenKey}}" inputmode="{{whenMode}}" placeholder="{{whenEx}}" role="combobox" aria-haspopup="dialog" aria-controls="qfcal" aria-expanded="{{calExp}}"></label><sc-if value="{{calOpen}}"><div class="qf-cal" id="qfcal" role="dialog" aria-label="Choose a date" tabindex="-1" onPointerDown="{{calHold}}" onKeyDown="{{calKey}}"><div class="qf-cal-h"><span class="qf-cal-t" aria-live="polite">{{calTitle}}</span><span class="qf-cal-n"><button type="button" class="qf-cal-b" aria-label="Previous month" aria-disabled="{{calPrevOff}}" onClick="{{calPrev}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 L7 10 L12.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="qf-cal-b" aria-label="Next month" onClick="{{calNext}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 4.5 L13 10 L7.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></span></div><div class="qf-cal-w" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="qf-cal-g"><sc-for list="{{calDays}}" as="d"><button type="button" class="{{d.cls}}" data-d="{{d.key}}" tabindex="{{d.tab}}" aria-label="{{d.lab}}" aria-pressed="{{d.on}}" aria-disabled="{{d.off}}" aria-hidden="{{d.hide}}" onClick="{{d.pick}}">{{d.n}}</button></sc-for></div></div></sc-if></div>
+<label class="field r6-where"><span class="field-l">Where</span><input enterkeyhint="search" type="text" name="city" value="{{where}}" onInput="{{setWhere}}" ref="{{whereRef}}" autocomplete="address-level2" placeholder="{{wherePh}}"></label>
+<div class="qf-when" onBlur="{{calBlur}}"><label class="field"><span class="field-l">When</span><input enterkeyhint="search" type="text" id="qfwhen" name="date" value="{{when}}" onInput="{{setWhen}}" onFocus="{{calIn}}" onClick="{{calShow}}" onKeyDown="{{whenKey}}" inputmode="{{whenMode}}" placeholder="{{whenEx}}" role="combobox" aria-haspopup="dialog" aria-controls="qfcal" aria-expanded="{{calExp}}"></label><sc-if value="{{calOpen}}"><div class="qf-cal" id="qfcal" role="dialog" aria-label="Choose a date" tabindex="-1" onPointerDown="{{calHold}}" onKeyDown="{{calKey}}"><div class="qf-cal-h"><span class="qf-cal-t" aria-live="polite">{{calTitle}}</span><span class="qf-cal-n"><button type="button" class="qf-cal-b" aria-label="Previous month" aria-disabled="{{calPrevOff}}" onClick="{{calPrev}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 L7 10 L12.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="qf-cal-b" aria-label="Next month" onClick="{{calNext}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 4.5 L13 10 L7.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></span></div><div class="qf-cal-w" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="qf-cal-g"><sc-for list="{{calDays}}" as="d"><button type="button" class="{{d.cls}}" data-d="{{d.key}}" tabindex="{{d.tab}}" aria-label="{{d.lab}}" aria-pressed="{{d.on}}" aria-disabled="{{d.off}}" aria-hidden="{{d.hide}}" onClick="{{d.pick}}">{{d.n}}</button></sc-for></div></div></sc-if></div>
 <label class="field"><span class="field-l">Sound</span><select name="genre" value="{{sound}}" onInput="{{setSound}}"><option value="">Anything good</option><option value="Afro / Amapiano">Afro / Amapiano</option><option value="House / Tech house">House / Tech house</option><option value="Techno / EBM">Techno / EBM</option><option value="Disco">Disco</option><option value="R&amp;B">R&amp;B</option></select></label>
 <button class="btn btn-lg go r6-go" type="button" onClick="{{showLineup}}">See who's around</button>
 </form>
@@ -373,6 +376,10 @@ root.setAttribute('data-glass', '');
 }
 function soon() { if (!on) { on = true; requestAnimationFrame(cut); } }
 ['pointermove', 'pointerout', 'scroll', 'resize'].forEach(function (n) { addEventListener(n, soon, { passive: true }); }); })();</script>
+<script>(function () { if (!window.IntersectionObserver || !window.matchMedia || matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+var eye = new IntersectionObserver(function (list) { list.forEach(function (e) { if (e.isIntersecting) e.target.setAttribute('data-lit', ''); else e.target.removeAttribute('data-lit'); }); }, { rootMargin: '-49% 0px -49% 0px' }), met = new WeakSet(), wait = 0;
+function find() { [].forEach.call(document.querySelectorAll('.rw > *'), function (t) { if (!met.has(t) && t.querySelector('img,video')) { met.add(t); eye.observe(t); } }); }
+new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(find, 80); }).observe(document.documentElement, { childList: true, subtree: true }); addEventListener('load', find); })();</script>
 <script>(function () { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 var on = false; function f() { on = false; var v = document.querySelector('.rw-vid'); if (!v) return; var r = v.getBoundingClientRect(), seen = r.bottom > 0 && r.top < innerHeight; v.muted = true; if (seen && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!seen && !v.paused) v.pause(); }
 function q() { if (!on) { on = true; requestAnimationFrame(f); } } addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); addEventListener('load', q); })();</script>
@@ -1030,7 +1037,7 @@ return Object.assign(V, r6CalVals(this, V.setWhen));
 <script src="bookd-config.js?v=67731ce7"></script>
 <script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'roster',content:g('site_content?select=kind,k,v&page=eq.roster'),djs:g('djs?select=name,slug,first_name,sound,genres,home_city,bio,cover_path,cover_alt,cover_pos,find_label,find_url,links,rider_lines,rider_note,rider_link,plays_on,room_needs,table_needs,arrival,hospitality,soundcloud_url,mixcloud_url,youtube_url,look_bg,look_image,look_record,look_sign,status,open_to_requests,dj_tracks(position,title,url),tour_dates(city,starts_on,ends_on)&status=eq.live&order=name.asc')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=084c0afc"></script>
+<script src="bookd-api.js?v=afcd75ed"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

@@ -30,10 +30,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}</style>
 <noscript><style>html,body{margin:0;background:#d31110}.bookd-plain{min-height:100vh;background:#d31110}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=084c0afc" as="script">
+<link rel="preload" href="bookd-api.js?v=afcd75ed" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -111,7 +112,7 @@ linear-gradient(to top left,rgba(0,0,0,0) calc(50% - 9px),rgba(0,0,0,.05) calc(5
 .env-card{animation:env-rise .95s cubic-bezier(.2,.9,.25,1) .25s backwards}
 .env-flap{animation:env-open .5s ease .05s backwards;transform-origin:50% 100%}
 }
-@keyframes env-rise{from{transform:translateY(34%)}}
+@keyframes env-rise{from{transform:translateY(34%);clip-path:inset(-60px -60px calc(34% + 32px) -60px)}to{transform:none;clip-path:inset(-60px -60px calc(0% + 32px) -60px)}}
 @keyframes env-open{from{transform:scaleY(.2);opacity:.4}}
 .wl-note a:focus-visible{outline:0;color:#d31110}
 @media (hover: hover) and (pointer: fine){.wl-note a:hover{color:#d31110}}
@@ -134,7 +135,7 @@ html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:
 <form class="wl-form" onSubmit="{{join}}" noValidate="" aria-label="Join the waitlist">
 <div class="wl-pill">
 <label class="vh" for="wl-email">Email</label>
-<input id="wl-email" type="email" name="email" value="{{email}}" onInput="{{setEmail}}" ref="{{emailRef}}" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Your email" aria-invalid="{{emailBad}}" aria-describedby="wl-note">
+<input enterkeyhint="go" id="wl-email" type="email" name="email" value="{{email}}" onInput="{{setEmail}}" ref="{{emailRef}}" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Your email" aria-invalid="{{emailBad}}" aria-describedby="wl-note">
 <button class="wl-go" type="submit" aria-busy="{{busy}}">{{goLabel}}</button>
 </div>
 <p id="wl-note" class="{{noteCls}}" role="{{noteRole}}">{{note}}<sc-if value="{{privacyOn}}" hint-placeholder-val="{{ true }}"> <a href="terms.html#privacy">Privacy</a></sc-if></p>
@@ -177,7 +178,26 @@ this.emailRef = function (el) { self.emailEl = el; if (el && self.wantEmail) { s
 this.headRef = function (el) { self.headEl = el; };
 }
 componentDidUpdate() {
+if (this.rise && this.state.done) { var rise = this.rise; this.rise = null; rise(); }
 if (this.wantHead && this.headEl && this.headEl.focus) { this.wantHead = false; this.headEl.focus(); }
+}
+answer(done) {
+var self = this, card = this.headEl && this.headEl.closest ? this.headEl.closest('.env-card') : null;
+var still = !card || !card.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function say() { self.wantHead = true; self.setState({ busy: false, done: done, bad: false, fail: '' }); }
+if (still) { say(); return; }
+var out = { transform: 'none', clipPath: 'inset(-60px -60px calc(0% + 32px) -60px)' }, inside = { transform: 'translateY(36%)', clipPath: 'inset(-60px -60px calc(36% + 32px) -60px)' }, tall = getComputedStyle(card).height;
+var down = card.animate([out, inside], { duration: 340, easing: 'cubic-bezier(.77,0,.175,1)', fill: 'forwards' });
+down.onfinish = function () {
+if (self.gone) return;
+self.rise = function () {
+var ease = { duration: 700, easing: 'cubic-bezier(.2,.9,.25,1)' };
+card.animate([{ height: tall }, { height: getComputedStyle(card).height }], ease);
+card.animate([inside, out], ease);
+down.cancel();
+};
+say();
+};
 }
 componentWillUnmount() {
 this.gone = true;
@@ -206,11 +226,11 @@ if (self.emailEl && self.emailEl.focus) self.emailEl.focus();
 return;
 }
 var api = wlLive();
-if (!api) { self.wantHead = true; self.setState({ done: wlSoon() ? 'soon' : 'in', bad: false, fail: '' }); return; }
+if (!api) { self.answer(wlSoon() ? 'soon' : 'in'); return; }
 self.setState({ busy: true, bad: false, fail: '' });
 api.join({ email: em }).then(function (r) {
 if (self.gone) return;
-if (r && r.ok) { self.wantHead = true; self.setState({ busy: false, done: 'in' }); }
+if (r && r.ok) self.answer('in');
 else self.setState({ busy: false, fail: (r && r.code) || 'unknown' });
 });
 }
@@ -220,7 +240,7 @@ else self.setState({ busy: false, fail: (r && r.code) || 'unknown' });
 <script src="bookd-config.js?v=67731ce7"></script>
 <script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'waitlist',content:g('site_content?select=kind,k,v&page=eq.waitlist')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=084c0afc"></script>
+<script src="bookd-api.js?v=afcd75ed"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

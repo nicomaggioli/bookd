@@ -31,10 +31,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}</style>
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=084c0afc" as="script">
+<link rel="preload" href="bookd-api.js?v=afcd75ed" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -158,15 +159,14 @@ html[data-bookd-wait] .first-paint:has(.first-paint-end){display:block}
 [data-letters]{position:relative;display:block}
 .lt-src{display:block}
 [data-letters]:has(> .lt-show) > .lt-src{position:absolute;inset:0;opacity:0}
-.lt-show{position:relative;z-index:1;display:block}
+.lt-show{position:relative;z-index:1;display:block;-webkit-user-select:none;user-select:none}
 .lt-word{display:inline-block;white-space:nowrap}
 .lt{--p:clamp(0,(var(--in,1) - var(--s)) / .5,1);--q:calc((1 - var(--p)) * (1 - var(--p)) * (1 - var(--p)));display:inline-block;transform:translate(calc(var(--x) * var(--q) * 1em),calc(var(--y) * var(--q) * 1em)) rotate(calc(var(--r) * var(--q) * 1deg))}
-.lt > i{display:inline-block;font-style:normal;transition:transform .6s cubic-bezier(.2,1.8,.4,1),color .45s}
+.lt > i{display:inline-block;font-style:normal;transform-origin:50% 92.8%;transition:color .35s}
 .jp-link:focus-visible .lt > i{color:#000000}
 @media (hover:hover) and (pointer:fine){
 .jp-photo:hover .jp-img{transform:scale(1.02)}
-.jp-h .lt:hover > i{transform:translateY(-.1em) rotate(-4deg);color:#000000;transition-duration:.1s}
-.jp-h .lt:nth-child(even):hover > i{transform:translateY(-.1em) rotate(4deg)}
+.jp-photo:hover .lt > i{transition-duration:.12s}
 }
 @media print{.lt{transform:none !important}}
 @media (max-width:760px){
@@ -546,7 +546,7 @@ html .frow a:hover{color:#d31110}
 <div class="heroh1"><span class="iv-kick">Less chasing</span><span class="iv-big"><span>More</span> <span>booking</span></span></div>
 <p>Tell us where and when, we will show you who's available, hear a set, then book them in one&nbsp;chat</p>
 </div>
-<div class="qf"><div class="qf-grid"><span class="qf-f qf-wide"><span class="qf-l">Where</span><input type="text" name="city" value="Brooklyn, NY" autocomplete="off"></span><div class="qf-when"><span class="qf-f"><span class="qf-l">When</span><input type="text" name="date" value="" autocomplete="off"></span></div><span class="qf-f"><span class="qf-l">Sound</span><select autocomplete="off"><option>Anything good</option></select></span></div><button class="qf-go" type="button">Find my DJ</button></div>
+<div class="qf"><div class="qf-grid"><span class="qf-f qf-wide"><span class="qf-l">Where</span><input enterkeyhint="search" type="text" name="city" value="Brooklyn, NY" autocomplete="off"></span><div class="qf-when"><span class="qf-f"><span class="qf-l">When</span><input enterkeyhint="search" type="text" name="date" value="" autocomplete="off"></span></div><span class="qf-f"><span class="qf-l">Sound</span><select autocomplete="off"><option>Anything good</option></select></span></div><button class="qf-go" type="button">Find my DJ</button></div>
 </div>
 
 </div>
@@ -609,7 +609,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 <h1 class="heroh1"><span class="iv-kick">Less chasing</span><span class="iv-big"><span>More</span> <span>booking</span></span></h1>
 <p>Tell us where and when, we will show you who's available, hear a set, then book them in one&nbsp;chat</p>
 </div>
-<form class="qf" id="find" onSubmit="{{findDJ}}" onKeyDown="{{findKey}}" aria-label="Find a DJ"><div class="qf-grid"><label class="qf-f qf-wide"><span class="qf-l">Where</span><input type="text" name="city" value="{{where}}" onInput="{{setWhere}}" onFocus="{{whereIn}}" ref="{{whereRef}}" autocomplete="address-level2" placeholder="City or neighborhood"></label><div class="qf-when" onBlur="{{calBlur}}"><label class="qf-f"><span class="qf-l">When</span><input type="text" id="qfwhen" name="date" value="{{when}}" onInput="{{setWhen}}" onFocus="{{calIn}}" onClick="{{calShow}}" onKeyDown="{{whenKey}}" inputmode="{{whenMode}}" placeholder="{{whenEx}}" role="combobox" aria-controls="qfcal" aria-haspopup="dialog" aria-expanded="{{calExp}}"></label><sc-if value="{{calOpen}}"><div class="qf-cal" id="qfcal" role="dialog" aria-label="Choose a date" tabindex="-1" onPointerDown="{{calHold}}" onKeyDown="{{calKey}}"><div class="qf-cal-h"><span class="qf-cal-t" aria-live="polite">{{calTitle}}</span><span class="qf-cal-n"><button type="button" class="qf-cal-b" aria-label="Previous month" aria-disabled="{{calPrevOff}}" onClick="{{calPrev}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 L7 10 L12.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="qf-cal-b" aria-label="Next month" onClick="{{calNext}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 4.5 L13 10 L7.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></span></div><div class="qf-cal-w" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="qf-cal-g"><sc-for list="{{calDays}}" as="d"><button type="button" class="{{d.cls}}" data-d="{{d.key}}" tabindex="{{d.tab}}" aria-label="{{d.lab}}" aria-pressed="{{d.on}}" aria-disabled="{{d.off}}" aria-hidden="{{d.hide}}" onClick="{{d.pick}}">{{d.n}}</button></sc-for></div></div></sc-if></div><label class="qf-f"><span class="qf-l">Sound</span><select name="genre" value="{{sound}}" onInput="{{setSound}}"><option value="">Anything good</option><option value="Afro / Amapiano">Afro / Amapiano</option><option value="House / Tech house">House / Tech house</option><option value="Techno / EBM">Techno / EBM</option><option value="Disco">Disco</option><option value="R&amp;B">R&amp;B</option></select></label></div><button class="qf-go" type="submit">Find my DJ</button></form>
+<form class="qf" id="find" onSubmit="{{findDJ}}" onKeyDown="{{findKey}}" aria-label="Find a DJ"><div class="qf-grid"><label class="qf-f qf-wide"><span class="qf-l">Where</span><input enterkeyhint="search" type="text" name="city" value="{{where}}" onInput="{{setWhere}}" onFocus="{{whereIn}}" ref="{{whereRef}}" autocomplete="address-level2" placeholder="City or neighborhood"></label><div class="qf-when" onBlur="{{calBlur}}"><label class="qf-f"><span class="qf-l">When</span><input enterkeyhint="search" type="text" id="qfwhen" name="date" value="{{when}}" onInput="{{setWhen}}" onFocus="{{calIn}}" onClick="{{calShow}}" onKeyDown="{{whenKey}}" inputmode="{{whenMode}}" placeholder="{{whenEx}}" role="combobox" aria-controls="qfcal" aria-haspopup="dialog" aria-expanded="{{calExp}}"></label><sc-if value="{{calOpen}}"><div class="qf-cal" id="qfcal" role="dialog" aria-label="Choose a date" tabindex="-1" onPointerDown="{{calHold}}" onKeyDown="{{calKey}}"><div class="qf-cal-h"><span class="qf-cal-t" aria-live="polite">{{calTitle}}</span><span class="qf-cal-n"><button type="button" class="qf-cal-b" aria-label="Previous month" aria-disabled="{{calPrevOff}}" onClick="{{calPrev}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 L7 10 L12.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" class="qf-cal-b" aria-label="Next month" onClick="{{calNext}}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 4.5 L13 10 L7.5 15.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></span></div><div class="qf-cal-w" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="qf-cal-g"><sc-for list="{{calDays}}" as="d"><button type="button" class="{{d.cls}}" data-d="{{d.key}}" tabindex="{{d.tab}}" aria-label="{{d.lab}}" aria-pressed="{{d.on}}" aria-disabled="{{d.off}}" aria-hidden="{{d.hide}}" onClick="{{d.pick}}">{{d.n}}</button></sc-for></div></div></sc-if></div><label class="qf-f"><span class="qf-l">Sound</span><select name="genre" value="{{sound}}" onInput="{{setSound}}"><option value="">Anything good</option><option value="Afro / Amapiano">Afro / Amapiano</option><option value="House / Tech house">House / Tech house</option><option value="Techno / EBM">Techno / EBM</option><option value="Disco">Disco</option><option value="R&amp;B">R&amp;B</option></select></label></div><button class="qf-go" type="submit">Find my DJ</button></form>
 </div>
 
 </section>
@@ -644,7 +644,7 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 </div></div>
 <div class="jp-photo">
 <img class="jp-img" src="assets/a3b47faf510a0c058d8cbd64749f217b.webp" alt="" width="2250" height="1300" loading="lazy" decoding="async">
-<div class="jp-in"><h2 id="jp-h" class="jp-h"><a class="jp-link" href="artists.html"><span data-letters><span class="lt-src">Join the roster</span></span></a></h2></div>
+<div class="jp-in"><h2 id="jp-h" class="jp-h"><a class="jp-link" href="artists.html"><span data-letters data-levels><span class="lt-src">Join the roster</span></span></a></h2></div>
 </div>
 </section>
 
@@ -1305,7 +1305,7 @@ apKey: function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 
 <script src="bookd-config.js?v=67731ce7"></script>
 <script>(function(){try{var c=window.BOOKD_CONFIG,n=window.name;if(!c||!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch||!window.Promise||n==='bookd-studio'||n==='bookd-preview')return;var u=String(c.supabaseUrl);while(u.slice(-1)==='/')u=u.slice(0,-1);u+='/rest/v1/';var g=function(q){return fetch(u+q,{headers:{apikey:c.supabaseAnonKey}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.BOOKD_EARLY={page:'index',content:g('site_content?select=kind,k,v&page=eq.index'),djs:g('djs?select=name,slug,first_name,sound,genres,home_city,bio,cover_path,cover_alt,cover_pos,find_label,find_url,links,rider_lines,rider_note,rider_link,plays_on,room_needs,table_needs,arrival,hospitality,soundcloud_url,mixcloud_url,youtube_url,look_bg,look_image,look_record,look_sign,status,open_to_requests,dj_tracks(position,title,url),tour_dates(city,starts_on,ends_on)&status=eq.live&order=name.asc')}}catch(e){}})();</script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=084c0afc"></script>
+<script src="bookd-api.js?v=afcd75ed"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>

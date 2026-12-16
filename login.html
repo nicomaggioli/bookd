@@ -30,10 +30,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}</style>
 <noscript><style>html,body{margin:0;background:#000000}.bookd-plain{min-height:100vh;background:#000000}.bookd-plain div{box-sizing:border-box;max-width:680px;margin:0 auto;padding:56px 24px;font:400 17px/1.5 Inter,sans-serif;color:#ffffff}.bookd-plain h1{font-size:40px;line-height:1.05;margin:0 0 20px}.bookd-plain p{margin:0 0 16px}.bookd-plain ul{list-style:none;margin:32px 0;padding:0}.bookd-plain li{margin:0}.bookd-plain a{display:inline-block;padding:10px 0;color:#ffffff;font-weight:700;text-decoration:none}</style></noscript>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
-<link rel="preload" href="bookd-api.js?v=084c0afc" as="script">
+<link rel="preload" href="bookd-api.js?v=afcd75ed" as="script">
 <link rel="preload" href="dc-runtime.js?v=1dcd9375" as="script">
 <link rel="preconnect" href="https://nmkfpsdmdibmrffpdjdv.supabase.co" crossorigin>
 <script>window.BOOKD_ARTIST_PAGES=["julian-gjaci","kozlow","schloss"]</script>
@@ -249,16 +250,16 @@ html .footrow a:hover{color:#d31110}
 <p class="lg-sub">{{cardSub}}</p>
 <div class="lg-fields">
 <sc-if value="{{isSignup}}" hint-placeholder-val="{{ false }}">
-<label class="field"><span class="field-l">Your name</span><input type="text" name="display_name" value="{{name}}" onInput="{{setName}}" ref="{{nameRef}}" autocomplete="name" placeholder="{{namePh}}" aria-required="true" aria-invalid="{{nameInv}}" aria-describedby="{{nameDesc}}"></label>
+<label class="field"><span class="field-l">Your name</span><input enterkeyhint="go" type="text" name="display_name" value="{{name}}" onInput="{{setName}}" ref="{{nameRef}}" autocomplete="name" placeholder="{{namePh}}" aria-required="true" aria-invalid="{{nameInv}}" aria-describedby="{{nameDesc}}"></label>
 <sc-if value="{{nameErrOn}}" hint-placeholder-val="{{ false }}"><span id="err-display_name" class="ferr" role="alert">{{nameErr}}</span></sc-if>
 </sc-if>
 <sc-if value="{{emailOn}}" hint-placeholder-val="{{ true }}">
-<label class="field"><span class="field-l">Email</span><input type="email" name="email" value="{{email}}" onInput="{{setEmail}}" ref="{{emailRef}}" autocomplete="email" placeholder="you@example.com" aria-required="true" aria-invalid="{{emailInv}}" aria-describedby="{{emailDesc}}"></label>
+<label class="field"><span class="field-l">Email</span><input enterkeyhint="go" type="email" name="email" value="{{email}}" onInput="{{setEmail}}" ref="{{emailRef}}" autocomplete="email" placeholder="you@example.com" aria-required="true" aria-invalid="{{emailInv}}" aria-describedby="{{emailDesc}}"></label>
 <sc-if value="{{emailErrOn}}" hint-placeholder-val="{{ false }}"><span id="err-email" class="ferr" role="alert">{{emailErr}}</span></sc-if>
 </sc-if>
 <sc-if value="{{pwOn}}" hint-placeholder-val="{{ true }}">
 <div class="lg-pw">
-<label class="field"><span class="field-l">{{pwLabel}}</span><input type="{{pwType}}" name="password" value="{{pw}}" onInput="{{setPw}}" ref="{{pwRef}}" autocomplete="{{pwAuto}}" aria-required="true" aria-invalid="{{pwInv}}" aria-describedby="{{pwDesc}}"></label>
+<label class="field"><span class="field-l">{{pwLabel}}</span><input enterkeyhint="go" type="{{pwType}}" name="password" value="{{pw}}" onInput="{{setPw}}" ref="{{pwRef}}" autocomplete="{{pwAuto}}" aria-required="true" aria-invalid="{{pwInv}}" aria-describedby="{{pwDesc}}"></label>
 <button class="lg-show" type="button" onClick="{{toggleShow}}">{{showLabel}}<span class="vh">&nbsp;password</span></button>
 </div>
 <sc-if value="{{pwErrOn}}" hint-placeholder-val="{{ false }}"><span id="err-password" class="ferr" role="alert">{{pwErr}}</span></sc-if>
@@ -653,7 +654,7 @@ startOver: function () { var api = lgLive(); if (api) api.signOut(); self.wantNa
 }</script>
 <script src="bookd-config.js?v=67731ce7"></script>
 <script src="bookd-supabase.js?v=bcb55476"></script>
-<script src="bookd-api.js?v=084c0afc"></script>
+<script src="bookd-api.js?v=afcd75ed"></script>
 <script src="dc-runtime.js?v=1dcd9375"></script>
 </body>
 </html>
