@@ -762,7 +762,7 @@ chips: r6Chips(self, chips, function (label) { return s.where.trim().toLowerCase
 gridHead: headOff ? 'The roster' : !total ? 'The roster is filling up.' : (!n ? 'Nobody fits that yet.' : "Here's who fits."),
 countLine: !total ? 'Nobody is on the roster yet. Check back soon.'
 : bad ? "We couldn't read that date. Try something like " + R6_NB(self.whenEx) + '.'
-: !filtered || typing ? (s.asked === r6Key(s) ? 'Showing\u00a0everyone.' : "Add a city or a date to see who's around.")
+: !filtered || typing ? (s.asked === r6Key(s) ? 'Showing\u00a0everyone.' : '')
 : n ? 'Showing DJs' + (s.sound ? ' who list ' + snd : '') + (place ? ' around ' + place : '') + (when ? ' on ' + when : '') + (place ? ', no travel fee.' : '.')
 : (s.sound && !listed ? 'Nobody on the roster lists ' + snd + ' yet.'
 : s.sound && place && !iso ? 'Nobody based in ' + place + ' lists ' + snd + ' yet.'
