@@ -401,10 +401,10 @@ return;
 draw();
 }
 var SECNAMES = {
-index: { top: 'Top of the page', intown: 'Meet the roster', how: 'How it works', 'how:before': 'The group chat', artists: 'For DJs' },
-roster: { wrap: 'Top of the page', lineup: 'Under the roster' },
-artists: { jh: 'Top of the page', 'deal:before': 'What a DJ sees before saying yes', deal: 'What it costs', jq: 'Questions', apply: 'Application form' },
-about: { ab: 'About' }, contact: { ct: 'Contact' }, waitlist: { env: 'Waitlist' }, terms: {}
+index: { top: 'Top of the page', how: 'How it works', 'how:before': 'The group chat', join: 'Join the roster poster' },
+roster: { lineup: 'Top of the page', jr: 'Join the roster band' },
+artists: { jh: 'Top of the page', deal: 'What a DJ sees before saying yes', js: 'Joining is free and questions', apply: 'Application form' },
+about: { ab: 'Top of the page', 'ab-more': 'The idea', abx: 'How it works' }, contact: { ct: 'Contact' }, waitlist: { env: 'Waitlist' }, terms: {}
 };
 function draw() {
 var box = $('fields'), p = page, list = units[p] || [];
@@ -412,9 +412,11 @@ box.textContent = '';
 if (!list.length) { box.appendChild(el('p', { class: 'msg', text: nowidow('That page didn’t open, so there is nothing to show. Try again in a moment.') })); $('count').textContent = ''; return; }
 var have = { text: {}, image: {}, video: {} }, lost = [];
 list.forEach(function (u) { if (have[u.kind]) have[u.kind][u.k] = 1; });
+var bare = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9%$]+/g, ''); };
+var onPage = bare(list.filter(function (u) { return u.kind === 'text'; }).map(function (u) { return u.k; }).join(' '));
 ['text', 'image', 'video'].forEach(function (kind) {
 var sv = (saved[p] && saved[p][kind]) || {}, dr = (draft[p] && draft[p][kind]) || {}, k;
-for (k in sv) if (sv[k] && !have[kind][k] && dr[k] !== '') lost.push({ kind: kind, k: k, v: sv[k] });
+for (k in sv) if (sv[k] && !have[kind][k] && dr[k] !== '' && !(kind === 'text' && bare(sv[k]).length > 3 && onPage.indexOf(bare(sv[k])) >= 0)) lost.push({ kind: kind, k: k, v: sv[k] });
 });
 if (lost.length) {
 var lostBox = el('div', { class: 'sub' }, [
