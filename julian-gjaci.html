@@ -423,6 +423,38 @@ html:not([data-panel]) .k6req > .wrap > #req-h{grid-column:1;grid-row:1}
 html:not([data-panel]) .k6req > .wrap > #req-h + .lede{grid-column:1;grid-row:2;max-width:22em}
 html:not([data-panel]) .k6req > .wrap > #req-h ~ .k6card{grid-column:2;grid-row:1 / span 3;margin-top:-14px}
 html:not([data-panel]) .k6req > .wrap > #req-h ~ .k6notone{grid-column:1 / -1}
+}
+.k6sets{background-color:#ffffff;color:#000000;--rule:#000000;--word:#d31110;--rip:#ffffff}
+.k6about + .k6sets{padding-top:0}
+.k6about:has(+ .k6sets){padding-bottom:clamp(40px,calc(4 * var(--vw)),64px)}
+.k6links .btn{color:#000000}
+.k6tracks{border-top-color:rgba(0,0,0,.2)}
+.k6tracks li{border-bottom-color:rgba(0,0,0,.2)}
+.k6trk{color:#000000}
+button.k6trk:focus-visible .k6tplay{background:#000000;color:#ffffff}
+.k6tout{background:#000000;color:#ffffff}
+.k6emb{background:rgba(0,0,0,.06)}
+html .k6sets .k6find{background:#000000;color:#ffffff}
+.k6songs .lede{color:rgba(0,0,0,.72)}
+@media (hover:hover) and (pointer:fine){button.k6trk:hover .k6tplay{background:#000000;color:#ffffff}}
+@media (min-width:1180px){
+html:not([data-panel]) main#main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0;align-items:start}
+html:not([data-panel]) main#main > *{grid-column:1 / -1}
+html:not([data-panel]) main#main > .k6hero{grid-column:1;grid-row:1 / span 2;align-self:stretch;padding:48px 0 clamp(48px,calc(5 * var(--vw)),80px)}
+html:not([data-panel]) .k6hero .wrap{position:sticky;top:96px;display:flex;flex-direction:column;align-items:flex-start;padding-right:0}
+html:not([data-panel]) .k6hero .k6pics{width:min(100%,calc((100 * var(--svh) - 170px) * 298 / 330));margin:0}
+html:not([data-panel]) .k6hero .k6copy{align-self:flex-start;margin:22px 0 0}
+html:not([data-panel]) main#main > .k6about{grid-column:2;grid-row:1;align-self:stretch;padding:48px 0 clamp(32px,calc(3 * var(--vw)),48px)}
+html:not([data-panel]) main#main > .k6sets{grid-column:2;grid-row:2;align-self:stretch;padding:0 0 clamp(64px,calc(6 * var(--vw)),104px)}
+html:not([data-panel]) main#main > .k6hero + .k6sets{grid-row:1 / span 2;padding-top:48px}
+html:not([data-panel]) .k6about > .wrap,html:not([data-panel]) .k6sets > .wrap{display:block;padding-left:clamp(32px,calc(4 * var(--vw)),72px)}
+html:not([data-panel]) .k6songs{display:block}
+html:not([data-panel]) .k6songs > .k6sh{font-size:clamp(28px,calc(2.4 * var(--vw)),38px)}
+html:not([data-panel]) .k6songs > *{grid-column:auto}
+html:not([data-panel]) .k6links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:14px}
+html:not([data-panel]) .k6songs .k6tracks{margin-top:24px}
+html:not([data-panel]) .k6songs .lede{margin-top:14px}
+html:not([data-panel]) .k6songs .k6trk{font-size:clamp(22px,calc(1.9 * var(--vw)),30px)}
 }</style>
 </helmet>
 <div style="min-height: calc(100 * var(--vh)); display: flex; flex-direction: column; background: #000000;">
@@ -828,6 +860,8 @@ var K6_FIELDS = ['date', 'where', 'guests', 'budget', 'msg'];
 function k6Blank() { return { date: '', where: '', guests: '', budget: '', msg: '' }; }
 var K6_FIXED = BOOKD_DJS.filter(function (a) { return a && a.slug && a.status !== 'draft'; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
 var K6_SC = 'https://w.soundcloud.com/player/?url=';
+var K6_NAMES = { soundcloud: 'SoundCloud', youtube: 'YouTube', spotify: 'Spotify', applemusic: 'Apple Music', mixcloud: 'Mixcloud', bandcamp: 'Bandcamp', instagram: 'Instagram', tiktok: 'TikTok', beatport: 'Beatport', residentadvisor: 'Resident Advisor', ra: 'RA', twitch: 'Twitch' };
+function k6LinkName(t) { t = String(t || ''); var k = t.toLowerCase().replace(/[^a-z]/g, ''); return K6_NAMES[k] || t; }
 var K6_SC_OPTS = '&auto_play=true&color=%23d31110&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false';
 var K6_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var K6_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1515,7 +1549,7 @@ hasSets: hasSets, noSets: !hasSets, setsSoon: !hasSets && !demo, songs: sets.map
 hasFind: !hasSets && !!(d.find && d.find.url), find: d.find || { label: '', url: '' },
 hasAbout: edit || bio.length > 0,
 bio: bio.map(function (t) { return { t: t }; }),
-hasLinks: links.length > 0, links: links.map(function (l) { return { label: l.label, url: l.url }; }), linksAria: artistPoss + ' links',
+hasLinks: links.length > 0, links: links.map(function (l) { return { label: k6LinkName(l.label), url: l.url }; }), linksAria: artistPoss + ' links',
 costAria: 'How you pay and what ' + dj.first + ' needs',
 riderNote: riderNote, hasRider: rider.length > 0, noRider: !rider.length, rider: rider.map(function (t) { return { t: t }; }),
 hasRiderLink: !!d.riderLink, riderLink: d.riderLink || '',

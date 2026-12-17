@@ -503,6 +503,7 @@ componentDidMount() {
 var h = typeof location !== 'undefined' ? location.hash : '';
 if (h === '#dj') this.setState({ role: 'dj' });
 else if (h === '#reset') this.setMode('reset');
+else if (h === '#signup') this.setMode('signup');
 else if (h === '#new-password') this.setMode('newpw');
 else if (h === '#dj-new-password') { this.setState({ role: 'dj' }); this.setMode('newpw'); }
 else if (/^#claim=[0-9a-f]{16}$/.test(h)) { this.setState({ role: 'dj', viaLink: true }); this.setMode('signup'); }

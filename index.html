@@ -332,7 +332,7 @@ footer nav{display:flex;flex-wrap:nowrap;column-gap:clamp(12px,calc(4.5 * var(--
 .hc-d{padding-bottom:0}
 }
 @media (min-height:640px) and (max-height:2400px) and (prefers-reduced-motion: no-preference){
-.hc{height:calc(428 * var(--svh));background:#000000}
+.hc{height:calc(498 * var(--svh));background:#000000}
 .hc-pin{position:sticky;top:68px;height:calc(100 * var(--svh) - 68px);overflow:hidden;background:#000000}
 .hc-chaos,.hc-calm{position:absolute;inset:0;height:auto}
 .hc-calm{display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none}
@@ -363,6 +363,13 @@ footer nav{display:flex;flex-wrap:nowrap;column-gap:clamp(12px,calc(4.5 * var(--
 .hc-pin:has(:focus-visible) .hc-steps li .hc-d{opacity:1}
 .hc-pin:has(:focus-visible) .hc-end{opacity:1;pointer-events:auto}
 .hc-pin:has(:focus-visible) .hc-last{opacity:1;transform:none}
+html .hc .hc-pin .hc-roster{display:none}
+.hc-pop{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 var(--gut);color:#d31110;text-align:center;text-decoration:none;font-size:clamp(64px,min(calc(20 * var(--vw)),calc(22 * var(--svh))),230px);line-height:.86;font-weight:700;letter-spacing:-.05em;opacity:0;pointer-events:none;transform:scale(.06);transition:opacity .15s ease-out,transform .2s ease-out,color .15s ease-out}
+.hc-pop span{display:block;white-space:nowrap}
+.hc.hc-pop-on .hc-pop,.hc-pin:has(.hc-pop:focus-visible) .hc-pop{opacity:1;pointer-events:auto;transform:none;transition:opacity .1s ease-out,transform .7s cubic-bezier(.2,1.45,.35,1),color .15s ease-out}
+.hc-pin:has(.hc-pop:focus-visible) .hc-pop{transition:none}
+.hc.hc-pop-on .hc-calm,.hc-pin:has(.hc-pop:focus-visible) .hc-calm{opacity:.07;transition:opacity .35s ease-out}
+.hc-pop:focus-visible{outline:0}
 }
 @media (max-width:760px){
 .navgrid{grid-template-columns:auto 1fr !important}
@@ -510,20 +517,25 @@ html .frow a:hover{color:#d31110}
 .hc-h{font-size:clamp(17px,calc(1.35 * var(--vw)),20px);line-height:1.15;letter-spacing:-.02em}
 .hc-pics{order:9;display:block}
 .hc-pics img{display:none}
-.hc-roster{width:100%;font-size:18px}
+.hc-roster{display:block;width:max-content;max-width:100%;margin:0;padding:0;color:#d31110;font-size:clamp(40px,min(calc(5.2 * var(--vw)),calc(8 * var(--vh))),84px);line-height:.92;font-weight:700;letter-spacing:-.04em;text-decoration:none;transition:color .15s ease-out}
+.hc-roster:focus-visible{outline:0;color:#000000}
+.hc-roster-2{display:none}
+:where(.hc-pop){display:none}
+@media (hover:hover) and (pointer:fine){.hc-roster:hover{color:#000000}}
 @media (max-width:960px) and (min-height:740px){
 .hc-pics{order:0;display:grid;grid-template-columns:0 24% minmax(0,1fr);column-gap:12px;align-items:start}
 .hc-pics img{display:block;width:100%;object-fit:cover;border-radius:calc(10px * var(--round,1))}
 .hc-p1{grid-column:2;height:calc(11.5 * var(--svh))}
 .hc-p2{grid-column:3;height:calc(18 * var(--svh))}
-.hc-roster{grid-column:3;grid-row:2;margin-top:12px}
+.hc-pics .hc-roster{display:none}
+.hc-roster.hc-roster-2{display:block;font-size:clamp(34px,calc(10 * var(--vw)),62px)}
 }
 @media (min-width:961px){
 .hc-in{position:relative;display:block;padding-top:clamp(24px,calc(4 * var(--vh)),40px);padding-bottom:clamp(24px,calc(4 * var(--vh)),40px)}
 .hc-h{position:absolute;left:clamp(16px,calc(4 * var(--vw)),48px);top:clamp(24px,calc(4 * var(--vh)),40px);max-width:9.5em;margin:-.14em 0 0}
 .hc-pics{position:relative;display:grid;grid-template-columns:28% 16.5% minmax(0,1fr);gap:0 3%;align-items:start}
 .hc-pics img{display:block;width:100%;object-fit:cover;border-radius:calc(10px * var(--round,1))}
-.hc-roster{position:absolute;grid-column:3;grid-row:1;top:100%;left:0;right:0;width:auto;margin-top:6.0606%}
+.hc-roster{position:absolute;grid-column:3;grid-row:1;top:100%;left:0;right:auto;margin-top:6.0606%}
 .hc-p1{grid-column:2;height:clamp(150px,calc(25 * var(--vh)),240px)}
 .hc-p2{grid-column:3;height:clamp(240px,calc(45 * var(--vh)),430px)}
 .hc-steps{--ts:clamp(54px,min(calc(6.5 * var(--vw)),calc(10.2 * var(--vh))),94px);position:relative;display:block;box-sizing:border-box;max-width:40em;margin:calc(-17 * var(--vh)) 0 0;padding-top:calc(var(--ts) * 3.72 + 26px);}
@@ -640,14 +652,15 @@ if (f) f.value = 'SunMonTueWedThuFriSat'.substr(d.getDay() * 3, 3) + ', ' + 'Jan
 </div>
 <div class="hc-calm">
 <div class="hc-in">
-<div class="hc-pics"><img class="hc-p1" src="assets/cb9f4e1b3c7b2c6fee2fd907ddc2efd4.webp" alt="" width="620" height="775" loading="lazy" decoding="async"><img class="hc-p2" src="assets/3afa8d5301cfe1c81fde51f710580b6e.webp" alt="" width="1500" height="904" loading="lazy" decoding="async"><a class="btn btn-lg go hc-roster" href="roster.html">See the roster</a></div>
+<div class="hc-pics"><img class="hc-p1" src="assets/cb9f4e1b3c7b2c6fee2fd907ddc2efd4.webp" alt="" width="620" height="775" loading="lazy" decoding="async"><img class="hc-p2" src="assets/3afa8d5301cfe1c81fde51f710580b6e.webp" alt="" width="1500" height="904" loading="lazy" decoding="async"><a class="hc-roster" href="roster.html">See the&nbsp;roster.</a></div>
 <h2 id="hc-h" class="hc-h">Or you could just do&nbsp;this.</h2>
-<ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Tell the DJ the date, the room, the budget and the&nbsp;vibe.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">They answer in the chat with a price, a set length and a&nbsp;rider.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Sign and pay 50% to lock the date. The rest is due 7 days before the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up and the soundtrack to your night is locked&nbsp;in.</span></li></ol>
+<ol class="hc-steps"><li><span class="hc-t">Send a&nbsp;request.</span><span class="hc-d">Tell the DJ the date, the room, the budget and the&nbsp;vibe.</span></li><li><span class="hc-t">Get an&nbsp;offer.</span><span class="hc-d">They answer in the chat with a price, a set length and a&nbsp;rider.</span></li><li><span class="hc-t">Sign and&nbsp;pay.</span><span class="hc-d">Sign and pay 50% to lock the date. The rest is due 7 days before the&nbsp;party.</span></li><li><span class="hc-t">Dance.</span><span class="hc-d">They show up and the soundtrack to your night is locked&nbsp;in.</span></li></ol><a class="hc-roster hc-roster-2" href="roster.html">See the&nbsp;roster.</a>
 <div class="hc-end">
 <div class="hc-last" aria-hidden="true"><img class="hc-av" loading="lazy" src="assets/14758040895c5040c3e276ee03fdee88.jpg" alt="" decoding="async"><span class="hc-bt"><span class="hc-n">Maya</span>ok it's bookd.</span></div>
 </div>
 </div>
 </div>
+<a class="hc-pop" href="roster.html"><span>See the</span> <span>roster.</span></a>
 </div>
 </section>
 
@@ -919,15 +932,15 @@ this.chatsEl = null; this.chatsRaf = 0; this.layRaf = 0; this.chatsRO = null;
 this.sda = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()') && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 this.sdaLay = function () {
 var el = hc.chatsEl, root = document.documentElement; if (!el || !el.firstElementChild) return;
-var top = el.getBoundingClientRect().top + (window.scrollY || 0), run = Math.max(1, el.offsetHeight - el.firstElementChild.offsetHeight);
+var top = el.getBoundingClientRect().top + (window.scrollY || 0), run = Math.max(1, el.offsetHeight - el.firstElementChild.offsetHeight - el.offsetHeight * 70 / 498);
 root.style.setProperty('--hcm0', (top + run * 0.03 / 0.91).toFixed(1) + 'px'); root.style.setProperty('--hcm1', (top + run * 0.31 / 0.91).toFixed(1) + 'px');
 };
 this.chatsTick = function () {
 hc.chatsRaf = 0;
 var el = hc.chatsEl; if (!el || !el.firstElementChild) return;
-var pin = el.firstElementChild, pinned = getComputedStyle(pin).position === 'sticky', p = 1, run = 0;
+var pin = el.firstElementChild, pinned = getComputedStyle(pin).position === 'sticky', p = 1, run = 0, tail = 0;
 if (!el.hcB) { el.hcB = Array.prototype.slice.call(el.querySelectorAll('.hc-b')); el.hcT = el.hcB.map(function (b) { return parseFloat(b.getAttribute('data-t')); }); el.hcLi = Array.prototype.slice.call(el.querySelectorAll('.hc-steps li')); el.hcUn = el.querySelector('.hc-unn'); el.hcUb = el.querySelector('.hc-un'); }
-if (pinned) { var r = el.getBoundingClientRect(), ph = pin.getBoundingClientRect().height; run = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - ph))); p = 0.09 + 0.91 * run; }
+if (pinned) { var r = el.getBoundingClientRect(), ph = pin.getBoundingClientRect().height, tl = r.height * 70 / 498, base = Math.max(1, r.height - ph - tl); run = Math.min(1, Math.max(0, -r.top / base)); p = 0.09 + 0.91 * run; tail = Math.min(1, Math.max(0, (-r.top - base) / Math.max(1, tl))); }
 var m = pinned ? Math.min(1, Math.max(0, (p - 0.12) / 0.28)) : 1;
 m = m * m * (3 - 2 * m);
 var sda = pinned && hc.sda && !hc.reduce;
@@ -942,6 +955,7 @@ if ((n > 0) !== el.hcUb.hasAttribute('data-on')) { if (n > 0) el.hcUb.setAttribu
 el.classList.toggle('hc-muted', pinned && p >= 0.46 && p < 0.52);
 el.classList.toggle('hc-cut', pinned && p >= 0.52);
 el.classList.toggle('hc-done', !pinned || p >= 0.9);
+el.classList.toggle('hc-pop-on', pinned && tail >= 0.12);
 el.hcLi.forEach(function (li, i) { var on = !pinned || p >= 0.56 + i * 0.09; if (on !== li.hasAttribute('data-on')) { if (on) li.setAttribute('data-on', ''); else li.removeAttribute('data-on'); } });
 };
 this.chatsScroll = function () { if (!hc.chatsRaf) hc.chatsRaf = requestAnimationFrame(hc.chatsTick); };
