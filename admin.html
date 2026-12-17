@@ -1530,9 +1530,14 @@ window.addEventListener('beforeunload', this.onLeave);
 window.addEventListener('resize', this.onSize);
 this.navSize();
 this.start();
+var self = this;
+this.bookTick = setInterval(function () { if (self.state.tab === 'bookings' && document.visibilityState === 'visible') self.loadBookings(true); }, 15000);
+this.onSeenBook = function () { if (document.visibilityState === 'visible' && self.state.tab === 'bookings') self.loadBookings(true); };
+document.addEventListener('visibilitychange', this.onSeenBook);
 }
 componentWillUnmount() {
 this.gone = true;
+clearInterval(this.bookTick); document.removeEventListener('visibilitychange', this.onSeenBook);
 clearTimeout(this.copyT);
 clearTimeout(this.pvCopyT);
 this.dlgBehind(false);
@@ -1601,7 +1606,7 @@ self.setState({ phase: 'error', loadCode: (r && r.code) || 'unknown' });
 return;
 }
 var list = r.artists || [];
-self.setState({ phase: 'ready', artists: list, tab: self.mode === 'database' && window.location.hash === '#applications' ? 'apps' : 'roster' });
+self.setState({ phase: 'ready', artists: list, tab: self.mode !== 'database' ? 'roster' : window.location.hash === '#applications' ? 'apps' : window.location.hash === '#bookings' ? 'bookings' : 'roster' });
 self.loadApps();
 self.loadBookings();
 var want = e6Route(window.location.hash);
@@ -1683,19 +1688,24 @@ if (box && this.navH !== h) { this.navH = h; box.style.setProperty('--e6-navh', 
 return h;
 }
 setTab(t, fromAddress) {
+if (this.mode === 'database' && t === 'bookings' && this.state.bookPhase === 'ready') this.loadBookings(true);
 if (this.mode !== 'database' || this.state.tab === t) return;
 this.setState({ tab: t });
 if (!fromAddress) { try { window.history.replaceState(null, '', t === 'apps' ? '#applications' : (t === 'bookings' ? '#bookings' : '#roster')); } catch (e) {} }
 if (t === 'apps' && this.state.appsPhase === 'error') this.loadApps();
 if (t === 'bookings' && (this.state.bookPhase === 'idle' || this.state.bookPhase === 'error')) this.loadBookings();
 }
-loadBookings() {
+loadBookings(quiet) {
 var self = this, P = typeof window !== 'undefined' && window.BOOKD ? window.BOOKD.payments : null;
 if (this.mode !== 'database' || !P) return;
-this.setState({ bookPhase: 'loading' });
+quiet = quiet && this.state.bookPhase === 'ready';
+if (quiet && this.bookReading) return;
+this.bookReading = true;
+if (!quiet) this.setState({ bookPhase: 'loading' });
 P.adminList().then(function (r) {
+self.bookReading = false;
 if (self.gone) return;
-if (!r || !r.ok) { self.setState({ bookPhase: 'error' }); return; }
+if (!r || !r.ok) { if (!quiet) self.setState({ bookPhase: 'error' }); return; }
 self.setState({ bookPhase: 'ready', bookings: r.bookings || [] });
 });
 }

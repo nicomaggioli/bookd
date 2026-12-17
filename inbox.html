@@ -875,6 +875,10 @@ if (typeof window !== 'undefined') {
 var qs = new URLSearchParams(window.location.search || '');
 var paid = qs.get('paid'), pm = qs.get('pm');
 var bannerFor = String(window.location.hash || '').replace(/^#/, '');
+if (paid === 'deposit' || paid === 'full' || paid === 'balance') this.setState({ paidFor: bannerFor, paidKind: paid, paidAt: Date.now() });
+var paidLine = paid === 'deposit' ? (pm === 'ach' ? 'Bank transfer started. Your date will lock as soon as it clears (2-4 business days).' : 'Deposit received. Locking your date now...')
+: paid === 'full' ? 'Payment received. Locking your date now...' : paid === 'balance' ? (pm === 'ach' ? 'Final bank transfer started. Clears in 2-4 business days.' : 'Remaining balance received. Updating your booking...') : '';
+if (paidLine) this.setState({ paidBannerText: paidLine });
 if (paid === 'deposit') this.setState({ payBannerFor: bannerFor, payBanner: pm === 'ach' ? 'Bank transfer started. Your date will lock as soon as it clears (2-4 business days).' : 'Deposit received. Locking your date now...' });
 else if (paid === 'full') this.setState({ payBannerFor: bannerFor, payBanner: 'Payment received. Locking your date now...' });
 else if (paid === 'balance') this.setState({ payBannerFor: bannerFor, payBanner: pm === 'ach' ? 'Final bank transfer started. Clears in 2-4 business days.' : 'Remaining balance received. Updating your booking...' });
@@ -1300,10 +1304,13 @@ var djSigned = !!(contract && contract.dj_signed_at);
 var mySigned = isDj ? djSigned : hostSigned;
 var paySummaryOn = !closed && isAgreedState && !!money;
 var signFormOn = detailsOk && !closed && !past && !depProcessing && ((status === 'accepted' && !mySigned) || (status === 'booked' && isDj && !djSigned));
-var payDepositBtnOn = detailsOk && !closed && !past && !isDj && status === 'accepted' && hostSigned && djSigned && !depProcessing;
+var paidJust = !!st.paidFor && st.paidFor === req.id && (Date.now() - (st.paidAt || 0) < 180000);
+var stripeWait = paidJust && (st.paidKind === 'balance' ? status === 'booked' : status === 'accepted');
+if (stripeWait) signFormOn = false;
+var payDepositBtnOn = detailsOk && !closed && !past && !isDj && status === 'accepted' && hostSigned && djSigned && !depProcessing && !stripeWait;
 var waitDj = detailsOk && !isDj && status === 'accepted' && hostSigned && !djSigned;
 var hostFirst = detailsOk && !isDj && status === 'accepted' && !hostSigned && !djSigned;
-var payBalanceBtnOn = detailsOk && !closed && !isDj && status === 'booked' && !balProcessing;
+var payBalanceBtnOn = detailsOk && !closed && !isDj && status === 'booked' && !balProcessing && !stripeWait;
 var payMethodPickerOn = !isDj && !cardOnly && (signFormOn || payDepositBtnOn || payBalanceBtnOn);
 var problemFlagged = detailsOk && !!st.problemFlagged;
 var reviewOpen = detailsOk && status === 'paid' && req.payoutStatus !== 'paid' && daysTo <= 0;
@@ -1413,7 +1420,7 @@ showBox: showBox, canCallOff: canCallOff, callOffRef: this.callOffRef,
 callOffLabel: canCancelPaid ? 'Cancel booking' : 'Call it off',
 boxLine: boxLine,
 boxSubOn: !!boxSub, boxSub: boxSub,
-payBannerOn: !!st.payBanner && (!st.payBannerFor || st.payBannerFor === req.id), payBannerText: st.payBanner,
+payBannerOn: !!st.payBanner && (!st.payBannerFor || st.payBannerFor === req.id) && !(paidJust && !stripeWait && st.payBanner === st.paidBannerText), payBannerText: st.payBanner,
 payMethodPickerOn: payMethodPickerOn, pmAchOn: payMethod === 'ach' ? 'true' : 'false', pmCardOn: payMethod === 'card' ? 'true' : 'false',
 pickAch: function () { self.setState({ payMethod: 'ach', payErr: '' }); },
 pickCard: function () { self.setState({ payMethod: 'card', payErr: '' }); },
