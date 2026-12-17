@@ -67,11 +67,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d311
 .skip{position:absolute;left:16px;top:-80px;z-index:70;background:#d31110;color:#ffffff;padding:10px 14px;font-weight:700;text-decoration:none;border-radius:calc(999px * var(--round,1))}
 .skip:focus{top:12px;outline:0}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
-.wl-page{position:relative;min-height:calc(100 * var(--vh));min-height:calc(100 * var(--svh));display:flex;flex-direction:column;background:#000000;color:#ffffff}
-.wl-load{position:fixed;inset:0;z-index:60;background:#d8d8d9 url("assets/ec0a6d3d1a3d4e357cd512341885d13e.webp") 50% 60%/cover no-repeat;cursor:pointer;animation:wl-load-out .6s cubic-bezier(.23,1,.32,1) 3.2s forwards}
+.wl-page{position:relative;min-height:calc(100 * var(--vh));min-height:calc(100 * var(--svh));overflow:hidden;background:#d8d8d9 url("assets/ec0a6d3d1a3d4e357cd512341885d13e.webp") 50% 60%/cover no-repeat;color:#000000}
+.wl{--w:clamp(270px,min(calc(28 * var(--vw)),calc(44 * var(--svh))),400px);position:absolute;right:clamp(20px,calc(3.4 * var(--vw)),56px);bottom:clamp(44px,calc(5.6 * var(--svh)),60px);display:grid;grid-template-columns:var(--w);grid-template-areas:"logo" "swap";row-gap:clamp(12px,calc(1.6 * var(--svh)),18px)}
+.wl-logo{grid-area:logo;display:block;line-height:0}
+.wl-logo svg{display:block;width:100%;height:auto;fill:#d31110}
+.wl-load-h{grid-area:swap;align-self:start;margin:0;font-size:calc(var(--w) * .085);line-height:1;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:#d31110;animation:wl-load-out .35s ease-out 2s forwards}
 @keyframes wl-load-out{to{opacity:0;visibility:hidden}}
-.wl-skip .wl-load{display:none}
-.wl-load-h{position:absolute;right:clamp(20px,calc(3.4 * var(--vw)),56px);bottom:clamp(22px,calc(4 * var(--svh)),48px);margin:0;font-size:clamp(30px,min(calc(3.4 * var(--vw)),calc(5.6 * var(--svh))),52px);line-height:1;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:#d31110}
 .wl-dots i{font-style:normal}
 @media (prefers-reduced-motion: no-preference){
 .wl-dots i{animation:wl-dot 1.5s ease-in-out infinite}
@@ -79,53 +80,50 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d311
 .wl-dots i:nth-child(3){animation-delay:.4s}
 }
 @keyframes wl-dot{0%,60%,100%{opacity:1}30%{opacity:.15}}
-@media (max-aspect-ratio:5/4),(max-height:480px){
-.wl-load{background:#d8d8d9 url("assets/853c4f4043ba574eff8e66166cd69d1a.webp") 50% 0/100% auto no-repeat}
-.wl-load-h{bottom:calc(clamp(22px,calc(4 * var(--svh)),48px) + env(safe-area-inset-bottom,0px))}
-}
-@media (prefers-reduced-motion: reduce){.wl-load{animation-delay:1.6s}.wl-act{animation-delay:1.7s !important}}
-.wl{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:clamp(28px,calc(6 * var(--svh)),64px) var(--gut) calc(clamp(28px,calc(6 * var(--svh)),64px) + env(safe-area-inset-bottom,0px))}
-.wl-act{width:100%;max-width:460px}
+.wl-act{grid-area:swap;align-self:start;min-width:0;animation:wl-drop .65s cubic-bezier(.3,1.35,.5,1) 2.15s both}
+@keyframes wl-drop{from{opacity:0;transform:translateY(-26px);visibility:hidden}to{opacity:1;transform:none;visibility:visible}}
 .wl-form{margin:0}
 .wl-pill{display:flex;align-items:stretch;gap:6px}
-.wl-pill input{flex:1 1 auto;min-width:0;height:56px;box-sizing:border-box;margin:0;padding:0 16px;border:0;border-radius:calc(14px * var(--round,1));background:#ffffff;font:400 17px 'Inter',sans-serif;letter-spacing:-0.01em;color:#000000;outline:none;-webkit-appearance:none;appearance:none}
+.wl-pill input{flex:1 1 auto;min-width:0;height:52px;box-sizing:border-box;margin:0;padding:0 14px;border:0;border-radius:calc(14px * var(--round,1));background:#ffffff;font:400 16px 'Inter',sans-serif;letter-spacing:-0.01em;color:#000000;outline:none;-webkit-appearance:none;appearance:none}
 .wl-pill input:focus{box-shadow:inset 0 0 0 2px #d31110}
 .wl-pill input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #d31110}
 .wl-pill input::placeholder{color:rgba(0,0,0,.55);opacity:1}
-.wl-go{flex:none;min-height:56px;padding:0 30px;border:0;border-radius:calc(999px * var(--round,1));background:#d31110;color:#ffffff;font:700 17px 'Inter',sans-serif;letter-spacing:-0.01em;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.wl-go{flex:none;min-height:52px;padding:0 26px;border:0;border-radius:calc(999px * var(--round,1));background:#d31110;color:#ffffff;font:700 16px 'Inter',sans-serif;letter-spacing:-0.01em;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .wl-go:active{transform:translateY(1px)}
 .wl-go[aria-busy="true"]{opacity:.6;cursor:progress}
-.wl-act{text-align:center}
-.wl-tag{margin:18px 0 0;font-size:14px;line-height:1.4;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffffff}
-.wl-note{margin:8px 0 0;min-height:20px;font-size:14px;line-height:1.45;color:rgba(255,255,255,.72)}
-.wl-note a{color:#ffffff;font-weight:700}
+.wl-tag{margin:12px 0 0;font-size:13px;line-height:1.4;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#000000}
+.wl-note{margin:4px 0 0;min-height:19px;font-size:13px;line-height:1.45;color:rgba(0,0,0,.72)}
+.wl-note a{color:#000000;font-weight:700}
 .wl-note a:focus-visible{outline:0;color:#d31110}
 .wl-err{color:#d31110;font-weight:700}
-.wl-code{position:absolute;right:var(--gut);bottom:calc(clamp(10px,calc(2.4 * var(--svh)),24px) + env(safe-area-inset-bottom,0px));padding:12px 4px;font-size:14px;line-height:1.45;font-weight:700;color:rgba(255,255,255,.72);text-decoration:none;transition:color .15s ease-out;animation:wl-in .6s cubic-bezier(.23,1,.32,1) 3.5s both}
-.wl-skip .wl-code{animation:none}
-@media (prefers-reduced-motion: reduce){.wl-code{animation-delay:1.7s !important}}
+.wl-code{position:absolute;right:clamp(20px,calc(3.4 * var(--vw)),56px);bottom:calc(clamp(4px,calc(1.2 * var(--svh)),14px) + env(safe-area-inset-bottom,0px));padding:12px 0;font-size:13px;line-height:1.45;font-weight:700;color:rgba(0,0,0,.72);text-decoration:none;transition:color .15s ease-out;animation:wl-drop .65s cubic-bezier(.3,1.35,.5,1) 2.15s both}
 .wl-code:focus-visible{outline:0;color:#d31110}
 @media (hover:hover) and (pointer:fine){.wl-code:hover,.wl-note a:hover{color:#d31110}}
-.wl-done-h{margin:0 auto;font-size:clamp(30px,calc(3 * var(--vw)),44px);line-height:1;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:#d31110;text-wrap:balance;outline:none}
-.wl-done-p{margin:12px 0 0;font-size:14px;line-height:1.4;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffffff}
-.wl-again{margin-top:22px;min-height:48px;padding:0 24px;border:0;border-radius:calc(999px * var(--round,1));background:#ffffff;color:#000000;font:700 15px 'Inter',sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:background .15s,color .15s}
+.wl-done-h{margin:0;font-size:calc(var(--w) * .07);line-height:1;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:#d31110;text-wrap:balance;outline:none}
+.wl-done-p{margin:8px 0 0;font-size:13px;line-height:1.4;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#000000}
+.wl-again{margin-top:12px;min-height:44px;padding:0 24px;border:0;border-radius:calc(999px * var(--round,1));background:#000000;color:#ffffff;font:700 15px 'Inter',sans-serif;letter-spacing:-0.01em;cursor:pointer;transition:background .15s,color .15s}
 .wl-again:active{transform:translateY(1px)}
-.wl-act{animation:wl-in .6s cubic-bezier(.23,1,.32,1) 3.5s both}
-.wl-skip .wl-act{animation:none}
-@keyframes wl-in{from{opacity:0;transform:translateY(10px);visibility:hidden}to{opacity:1;transform:none;visibility:visible}}
+@media (min-aspect-ratio:5001/4000) and (max-height:819px) and (min-height:481px){
+.wl{grid-template-columns:clamp(280px,calc(var(--w) * 1.02),380px) auto;grid-template-rows:52px auto;grid-template-areas:"act logo" "act swap";column-gap:clamp(24px,calc(2.5 * var(--vw)),36px);align-items:start}
+.wl-act{grid-area:act;align-self:start}
+.wl-logo svg{width:auto;height:52px}
+.wl-load-h{font-size:30px}
+}
+@media (max-aspect-ratio:5/4),(max-height:480px){
+.wl-page{display:flex;flex-direction:column;background:#d8d8d9 url("assets/853c4f4043ba574eff8e66166cd69d1a.webp") 50% 0/100% auto no-repeat}
+.wl-page::before{content:"";display:block;flex:none;height:calc(100 * var(--vw) * 600 / 906 + 20px)}
+.wl{--w:min(360px,calc(100 * var(--vw) - 2 * var(--gut)));position:static;margin:auto 0;padding:0 var(--gut) calc(64px + env(safe-area-inset-bottom,0px));align-self:flex-start}
+}
 @media (max-width:360px){.wl-go{padding:0 18px}}</style>
 <style>html body *,html body *:hover,html body *:focus{text-decoration-line:none !important}
 html p a:not([class]),html dd a:not([class]),html li a:not([class]),html span a:not([class]){font-weight:700}</style>
 </helmet>
-<div class="{{pageCls}}">
+<div class="wl-page">
 <a class="skip" href="#main">Skip to content</a>
-<sc-if value="{{loadOn}}" hint-placeholder-val="{{ true }}">
-<div class="wl-load" aria-hidden="true" onClick="{{skipLoad}}">
-<p class="wl-load-h">Loading<span class="wl-dots"><i>.</i><i>.</i><i>.</i></span></p>
-</div>
-</sc-if>
-<main id="main" class="wl" aria-labelledby="wl-h" data-bg="black">
+<main id="main" class="wl" aria-labelledby="wl-h" data-bg="light">
 <h1 id="wl-h" class="vh">BOOKD is loading. Be first to know when it&nbsp;opens.</h1>
+<span class="wl-logo" role="img" aria-label="BOOKD"><svg viewBox="85.18 459.21 1179.63 161.57" aria-hidden="true" focusable="false"><path d="M1205.65,591.81c0-16.32,12.92-28.22,29.58-28.22s29.58,11.9,29.58,28.22-12.58,28.56-29.58,28.56-29.58-11.9-29.58-28.56Z"></path><path d="M418.27,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM529.45,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M529.45,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM529.45,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.53-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM529.45,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM529.45,497.86c-33.6,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M636.3,539.83c0-44.98,47.25-77.83,111.18-77.83s110.87,32.85,110.87,77.83-47.56,78.05-110.87,78.05-111.18-32.85-111.18-78.05ZM747.47,584.8c33.66,0,60.53-18.08,60.53-44.98s-26.87-44.76-60.53-44.76-60.84,18.08-60.84,44.76,26.87,44.98,60.84,44.98Z"></path><path d="M747.47,620.67c-31.56,0-60.4-8.02-81.21-22.59-21.16-14.81-32.81-35.5-32.81-58.25s11.65-43.27,32.81-58.06c20.83-14.55,49.67-22.56,81.21-22.56s59.99,8.01,80.82,22.56c21.21,14.82,32.89,35.44,32.89,58.06s-11.68,43.4-32.89,58.25c-20.81,14.57-49.52,22.59-80.82,22.59ZM747.47,464.79c-30.37,0-58.04,7.65-77.91,21.53-19.62,13.71-30.42,32.71-30.42,53.5s10.8,39.97,30.42,53.7c19.86,13.9,47.53,21.56,77.91,21.56s57.67-7.66,77.52-21.56c19.67-13.77,30.5-32.84,30.5-53.7s-10.83-39.76-30.5-53.5c-19.87-13.88-47.41-21.53-77.53-21.53ZM747.47,587.6c-36.9,0-63.68-20.09-63.68-47.77s26.78-47.55,63.68-47.55,63.37,20,63.37,47.55-26.65,47.77-63.37,47.77ZM747.47,497.86c-33.61,0-58,17.65-58,41.96s24.39,42.18,58,42.18,57.69-17.74,57.69-42.18-24.26-41.96-57.69-41.96Z"></path><path d="M911.46,539.97v77.56h-49.1v-154.96h49.1v73.37l77.51-73.37h56.52l-79.37,74.04,81.22,80.92h-58.68l-77.21-77.56Z"></path><path d="M1054.41,620.37h-66.9l-3.05-3.07-70.16-70.64v73.71h-54.79v-160.65h54.79v69.6l73.54-69.6h64.86l-82.45,76.91,84.16,83.74ZM989.81,611.62h50.45l-78.29-75.04,76.29-71.17h-48.17l-76.64,72.54,76.35,73.66ZM865.2,611.62h43.42v-146.2h-43.42v146.2Z"></path><path d="M1038.07,462.57h75.35c67.01,0,110.56,30.29,110.56,76.28s-42.93,75.61-106.24,75.61h-4.63l-12.35-33.65h12.66c36.44,0,60.22-16.6,60.22-42.4s-24.09-42.18-60.22-42.18h-26.25v119.4h-49.1v-153.05Z"></path><path d="M1117.74,620.37h-6.62l-14.44-42.41h16.73c34.86,0,57.38-15.53,57.38-39.56s-22.52-39.34-57.38-39.34h-23.41v121.31h-54.79v-160.65h78.2c33.42,0,61.78,7.4,82.03,21.4,20.52,14.19,31.37,34.16,31.37,57.73,0,46.92-43.83,81.52-109.08,81.52ZM1115.1,611.62h2.65c61.84,0,103.39-29.24,103.39-72.76s-42.28-73.44-107.72-73.44h-72.51v149.28h43.42v-121.31h29.09c37.72,0,63.06,18.09,63.06,45.02s-24.75,45.25-63.06,45.25h-8.59l10.27,27.97Z"></path><path d="M85.18,460.31h287.36c42.68,0,56.54,17.29,56.54,34.79v2.26c0,19.14-19.73,39-29.37,41.26,12.72,1.8,30.55,3.97,35.36,28.11v2.47c0,24.09-13.96,51.58-61.76,51.58H85.18v-160.48ZM240.92,498.76v24.59h114.7c11.6,0,14.95-5.62,14.95-12.18v-.47c0-6.79-3.34-11.94-14.95-11.94h-114.7ZM240.92,555.98v26.35h118.24c14.55,0,17.31-7.2,17.31-13.18v-.62c0-6.59-2.95-12.56-17.31-12.56h-118.24Z"></path></svg></span>
+<p class="wl-load-h" aria-hidden="true">Loading<span class="wl-dots"><i>.</i><i>.</i><i>.</i></span></p>
 <div class="wl-act">
 <sc-if value="{{formOn}}" hint-placeholder-val="{{ true }}">
 <form class="wl-form" onSubmit="{{join}}" noValidate="" aria-label="Join the waitlist">
@@ -167,7 +165,7 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 var self = this;
-this.state = { email: '', bad: false, fail: '', busy: false, done: '', skip: false };
+this.state = { email: '', bad: false, fail: '', busy: false, done: '' };
 this.emailEl = null; this.headEl = null; this.wantEmail = false; this.wantHead = false;
 this.emailRef = function (el) { self.emailEl = el; if (el && self.wantEmail) { self.wantEmail = false; if (el.focus) el.focus(); } };
 this.headRef = function (el) { self.headEl = el; };
@@ -188,15 +186,14 @@ return {
 doneHead: isIn ? "You're on the\u00a0list." : 'Not open\u00a0yet.',
 doneSub: isIn ? "We'll email you when BOOKD\u00a0opens." : 'Nothing was saved. Check back\u00a0soon.',
 formOn: !s.done,
-loadOn: !s.skip && !s.done, pageCls: s.skip || s.done ? 'wl-page wl-skip' : 'wl-page',
-skipLoad: function () { self.setState({ skip: true }); }, doneOn: !!s.done, againLabel: isIn ? 'Add another email' : 'Back',
+doneOn: !!s.done, againLabel: isIn ? 'Add another email' : 'Back',
 email: s.email, emailBad: s.bad ? 'true' : 'false',
 busy: s.busy ? 'true' : 'false', goLabel: s.busy ? 'One sec' : 'Join',
 note: s.bad ? (s.email.trim() ? "That email doesn't look\u00a0right." : 'Add your email\u00a0first.') : s.fail ? wlFail(s.fail) : soon ? '' : 'One email when we\u00a0open.',
 noteCls: err ? 'wl-note wl-err' : 'wl-note', noteRole: err ? 'alert' : 'note', privacyOn: !err && !soon,
 emailRef: this.emailRef, headRef: this.headRef,
 setEmail: function (e) { self.setState({ email: e.target.value, bad: false, fail: '' }); },
-again: function () { self.wantEmail = true; self.setState({ skip: true, done: '', email: self.state.done === 'soon' ? self.state.email : '', bad: false, fail: '', busy: false }); },
+again: function () { self.wantEmail = true; self.setState({ done: '', email: self.state.done === 'soon' ? self.state.email : '', bad: false, fail: '', busy: false }); },
 join: function (e) {
 if (e && e.preventDefault) e.preventDefault();
 var st = self.state, em = st.email.trim();
