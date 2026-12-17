@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}</style>
+<style>html{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea,label{touch-action:manipulation}button,.btn,.btn-main{-webkit-user-select:none;user-select:none}#mnav{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.23,1,.32,1)}.mscrim{transition:opacity .2s ease-out}@starting-style{#mnav{clip-path:inset(0 0 100% 0)}.mscrim{opacity:0}}@media (max-width:760px){html .footrow,html .frow{justify-content:center;text-align:center}html .footrow>span,html .frow>span{flex-basis:100%}html .footrow nav,html .frow nav{justify-content:center}}</style>
 <link rel="preload" href="bookd-config.js?v=67731ce7" as="script">
 <link rel="preload" href="bookd-supabase.js?v=bcb55476" as="script">
 <link rel="preload" href="bookd-api.js?v=afcd75ed" as="script">
@@ -122,7 +122,7 @@ html{scroll-padding-top:88px}
 .ac-fine{margin:0;font-size:14px;line-height:1.45;color:rgba(0,0,0,.7)}
 .ac-group{margin:0 0 2px;font-size:15px;font-weight:700}
 .ac-tog{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:52px;padding:6px 0;border:0;background:none;color:#000000;font:400 17px/1.35 'Inter',sans-serif;text-align:left;cursor:pointer}
-.ac-sw{position:relative;flex:none;width:48px;height:28px;border-radius:calc(999px * var(--round,1));background:#a2a5a4;transition:background .2s}
+.ac-sw{position:relative;flex:none;width:48px;height:28px;border-radius:999px;background:#a2a5a4;transition:background .2s}
 .ac-sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#ffffff;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .ac-tog[aria-checked="true"] .ac-sw{background:#000000}
 .ac-tog[aria-checked="true"] .ac-sw::after{transform:translateX(20px)}
