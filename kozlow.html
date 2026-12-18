@@ -64,7 +64,7 @@ body{margin:0;background:#000000;font-family:'Inter',Helvetica,Arial,sans-serif;
 h1,h2,h3,h4{text-wrap:balance}
 a{color:inherit}
 :root{--r-card:calc(20px * var(--round,1));--r-bar:calc(16px * var(--round,1));--r-field:calc(14px * var(--round,1));--gut:clamp(16px,calc(4 * var(--vw)),48px);--sec:clamp(64px,calc(8 * var(--vw)),110px)}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #d31110;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{outline:2px solid #d31110;outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--gut);box-sizing:border-box}
 .h2{margin:0;font-size:clamp(35px,calc(4.44 * var(--vw)),68px);line-height:.9;font-weight:700;letter-spacing:-.04em;text-wrap:balance}

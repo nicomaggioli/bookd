@@ -74,7 +74,7 @@ html.cqz{--q:calc(1 / var(--bz))}
 body{margin:0;background:#000000;font-family:'Inter',Helvetica,Arial,sans-serif;color:#ffffff;text-wrap:pretty}
 h1,h2,h3{text-wrap:balance}
 a{color:inherit}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:2px solid #d31110;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{outline:2px solid #d31110;outline-offset:3px}
 html{scroll-padding:88px 0 80px}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .go{background:#d31110;color:#ffffff;border:0;cursor:pointer;text-decoration:none}
